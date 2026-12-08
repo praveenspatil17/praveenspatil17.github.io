@@ -11,7 +11,7 @@ website:
   # TODO: set once the domain / hosting is fixed (needed for RSS, citations, social cards)
   site-url: "https://praveenspatil17.github.io/"
   # TODO: point to the GitHub repository of this site
-  repo-url: "https://github.com/USERNAME/physics-site"
+  repo-url: "https://github.com/praveenspatil17/praveenspatil17.github.io"
   repo-actions: [source, issue]
   open-graph: true
   search:
@@ -38,7 +38,7 @@ website:
         href: notes/index.xml
         aria-label: "RSS feed for notes"
       - icon: github
-        href: https://github.com/USERNAME
+        href: https://github.com/praveenspatil17
         aria-label: "GitHub"
   page-footer:
     left: "© 2026 Praveen S. Patil · Text CC BY 4.0 · Code MIT"
