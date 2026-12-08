@@ -9,7 +9,7 @@ website:
   title: "Praveen S. Patil"
   description: "Precision flavour physics, QCD and hadronic uncertainties: open tools and technical notes."
   # TODO: set once the domain / hosting is fixed (needed for RSS, citations, social cards)
-  site-url: "https://example.org"
+  site-url: "https://praveenspatil17.github.io/"
   # TODO: point to the GitHub repository of this site
   repo-url: "https://github.com/USERNAME/physics-site"
   repo-actions: [source, issue]
