@@ -35,6 +35,18 @@ python -m pytest tests/   # physics checks
 
 The Pyodide widget needs the page to be served over http(s) (it fetches `assets/py/zmap.py`), so use `quarto preview` rather than opening the HTML file directly. Until Pyodide loads, or if it can't, the widget uses a JavaScript reference implementation of the same formulas. The status dot turns green once Python is computing.
 
+## Home page: where things live
+
+- `index.qmd` holds the whole home page. Each part is marked with a comment banner:
+  - **HERO**: the name is the page `title:`; the position line reads `person.position` and `person.affiliation` from `_variables.yml`; edit the one-paragraph summary directly.
+  - **RESEARCH AT A GLANCE**: one `::: {.paper}` block per paper (figure, kicker, title, result, authors, links). To add a paper, copy a whole block.
+  - **ALSO HERE / LATEST NOTES**: Tools and Notes cards, then the three newest notes (automatic).
+- The three figures are inline SVG generated from the numbers in the papers by `_templates/mkfigs.py`. To change a figure, edit `_templates/mkfigs.py` (or the text in `_templates/home.template.qmd`) and regenerate:
+  `python _templates/mkfigs.py _templates/home.template.qmd index.qmd`
+  (Small text edits can also be made directly in `index.qmd`; they are lost if you regenerate later.)
+- Figure colours and sizes: the "Paper figures" block at the end of `assets/css/site.css`.
+- Full paper list: `research.qmd`. Positions and education: `about.qmd`. INSPIRE, ORCID, arXiv and GitHub links: `_variables.yml`.
+
 ## Writing a note
 
 1. `cp -r _templates/new-note.qmd notes/posts/my-slug/index.qmd` (create the folder first).

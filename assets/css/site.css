@@ -126,3 +126,54 @@ table.validation td:last-child, table.validation th:last-child { white-space: no
 #quarto-announcement.alert { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); }
 .quarto-post .listing-title { margin-bottom: .1rem; }
 .quarto-post .listing-subtitle { color: var(--muted); font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: .9rem; }
+
+/* ---------- Home: hero (markdown version) ---------- */
+.home #title-block-header { margin: clamp(16px, 3vw, 36px) 0 .3rem; }
+.home h1.title { font-size: clamp(2.2rem, 5vw, 3.25rem); line-height: 1.05; font-weight: 700; margin: 0; }
+.hero { padding-top: 0; }
+.hero .role { display: block; }
+.hero p:has(> .role) { margin: 0 0 1rem; }
+.hero .lede p { font-size: 1.2rem; max-width: 42em; margin: 0 0 1.25rem; }
+.hero .actions p { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+
+/* ---------- Home: research at a glance ---------- */
+.glance-sub { display: block; color: var(--muted); font-family: "IBM Plex Sans", system-ui, sans-serif; margin: -.4rem 0 1.25rem; }
+.chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; margin: 0 0 2.75rem; }
+.paper { position: relative; border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; padding-bottom: 1rem; }
+.paper > section { display: flex; flex-direction: column; flex: 1; margin: 0; }
+.paper .pfig { background: var(--field); border-radius: 10px 10px 0 0; padding: 10px 8px 4px; }
+.paper .pfig svg { display: block; width: 100%; height: auto; }
+.paper p:has(> .kicker) { margin: .9rem 1.1rem .2rem; }
+.paper .kicker { font: 600 .8rem "IBM Plex Sans", system-ui, sans-serif; color: var(--accent); }
+.paper h3 { font-size: 1.12rem; line-height: 1.3; margin: 0 1.1rem .55rem; }
+.paper p { font-size: .98rem; margin: 0 1.1rem .6rem; }
+.paper .authors { font: .86rem "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+.paper section > p:last-child { margin-top: auto; margin-bottom: 0; font: .9rem "IBM Plex Sans", system-ui, sans-serif; }
+.paper:not(:last-child)::after { content: "→"; position: absolute; right: -1.85rem; top: 86px; font: 1.5rem "IBM Plex Sans", system-ui, sans-serif; color: var(--muted); }
+@media (max-width: 960px) {
+  .chain { grid-template-columns: minmax(0, 1fr); max-width: 600px; gap: 2.6rem; }
+  .paper:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -2.25rem; transform: translateX(-50%); }
+}
+.pillars-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.pillar h3 { margin-top: 0; }
+.pillar p:last-child { margin: auto 0 0; }
+
+/* Paper figures (SVG): colours follow the theme */
+.pfig svg text { font: 12px "IBM Plex Sans", system-ui, sans-serif; fill: var(--ink); }
+.pfig .m { fill: var(--muted); }
+.pfig .a { fill: var(--accent); font-weight: 600; }
+.pfig .p { fill: var(--pole); }
+.pfig .ok { fill: var(--ok); }
+.pfig .t { font-weight: 600; font-size: 14px; }
+.pfig .ax { stroke: var(--muted); stroke-width: 1; fill: none; }
+.pfig .band { fill: var(--accent); fill-opacity: .18; stroke: none; }
+.pfig .curve { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+.pfig .guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; }
+.pfig .lcsr { fill: var(--accent); fill-opacity: .14; }
+.pfig .cut { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.pfig .dot { fill: var(--ink); }
+.pfig .phys { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.pfig .pole { stroke: var(--pole); stroke-width: 2; fill: none; }
+.pfig .arc, .pfig .arc-head { stroke: var(--ink); stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.pfig .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.pfig .link { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-linecap: round; }

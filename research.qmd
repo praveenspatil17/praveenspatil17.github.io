@@ -3,17 +3,26 @@ title: "Research"
 subtitle: "Papers, talks and code"
 ---
 
-::: {.callout-note appearance="simple"}
-Placeholder page. The complete, always-current publication list lives on INSPIRE-HEP; this page keeps a short curated selection.
-:::
+My work is on rare $B$ decays where hadronic physics limits the precision: $B$-meson light-cone distribution amplitudes, local and non-local form factors from light-cone sum rules, and SMEFT analyses of $b\to s$ and $s\to d$ transitions. The complete, always-current list is on [INSPIRE-HEP]({{< var links.inspire >}}) and [arXiv]({{< var links.arxiv >}}).
 
-## Publications
+## Papers
 
-Full list on [INSPIRE-HEP]({{< var links.inspire >}}) and [arXiv]({{< var links.arxiv >}}).
+<!-- Newest first. Format: title, authors, journal + arXiv links, one line on the result. -->
 
-### Selected papers
+**Correlated $b\to s$ and $s\to d$ rare semileptonic transitions in the Standard Model Effective Field Theory**\
+N. Das, R. Mandal, P. S. Patil\
+[arXiv:2605.23759](https://arxiv.org/abs/2605.23759) (2026)\
+SMEFT fit to $b\to s\,(\mu^+\mu^-,\nu\bar\nu)$ and $s\to d\,(\mu^+\mu^-,\nu\bar\nu)$ with complex Wilson coefficients; flavour-universal couplings conflict with rare-kaon limits, while $U(3)^5$ and $U(2)^5$ restore the CKM hierarchy. Also: $B\to K^{(*)}\nu\bar\nu$ distributions in $q^2$ and $q^2_{\rm rec}$, and CP asymmetries in $B\to K^{(*)}\mu^+\mu^-$.
 
-*To be added. Suggested format per entry: authors, title, journal reference, arXiv link, and a one-line statement of the result.*
+**Investigating non-local contributions in $B_s\to\phi\bar\ell\ell$ including higher-twist effects**\
+M. S. A. Alam Khan, R. Mandal, P. S. Patil, I. Ray\
+[JHEP 07 (2025) 068](<https://doi.org/10.1007/JHEP07(2025)068>) · [arXiv:2502.08427](https://arxiv.org/abs/2502.08427)\
+Twist-5 and twist-6 three-particle $B_s$-meson LCDAs enhance the charm-loop form factors by about an order of magnitude; a hadronic dispersion relation gives a $q^2$-dependent correction to $C_9$. Local form factors are updated with the same higher-twist contributions.
+
+**Probing the inverse moment of $B_s$-meson distribution amplitude via $B_s\to\eta_s$ form factors**\
+R. Mandal, P. S. Patil, I. Ray\
+[JHEP 06 (2024) 212](<https://doi.org/10.1007/JHEP06(2024)212>) · [arXiv:2402.16737](https://arxiv.org/abs/2402.16737)\
+$\lambda_{B_s} = 480 \pm 92$ MeV (exponential model) from LCSR form factors matched to HPQCD at $q^2 = 0$, with the $\eta_s$ decay constant from two-point sum rules including finite $m_s$ effects.
 
 ## Talks
 

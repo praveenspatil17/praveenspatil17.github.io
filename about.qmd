@@ -3,10 +3,6 @@ title: "About"
 toc: false
 ---
 
-::: {.callout-note appearance="simple"}
-Placeholder page. Replace the bio below with your own text; names and links are set in `_variables.yml`.
-:::
-
 **{{< var person.name >}}** · {{< var person.position >}}, {{< var person.affiliation >}}
 
 ## Research
@@ -21,9 +17,11 @@ My work sits at the interface of precision flavour physics, QCD and hadronic phy
 - quark–hadron duality violations
 - precision determinations of CKM elements, in particular $|V_{cb}|$
 
-## Short bio
+## Positions and education
 
-*To be written: PhD (institution, year, advisor), current position, previous positions.*
+- 2026–present: Postdoctoral researcher, IIT Gandhinagar
+- 2022–2026: PhD, IIT Gandhinagar
+- 2019–2021: Master's, IIT Hyderabad
 
 ## Contact
 

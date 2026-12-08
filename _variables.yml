@@ -5,14 +5,14 @@
 person:
   name: "Praveen S. Patil"
   position: "Postdoctoral researcher"
-  affiliation: "Institution to be added"
+  affiliation: "IIT Gandhinagar"
   email: "name@example.org"
 
 links:
-  inspire: "https://inspirehep.net/"
-  orcid: "https://orcid.org/"
-  arxiv: "https://arxiv.org/a/"
-  github: "https://github.com/USERNAME"
+  inspire: "https://inspirehep.net/authors/2771620"
+  orcid: "https://orcid.org/0000-0003-0793-4108"
+  arxiv: "https://arxiv.org/search/?searchtype=author&query=Patil%2C+Praveen+S"
+  github: "https://github.com/praveenspatil17"
   cv: "/files/cv.pdf"
 
 suite:
