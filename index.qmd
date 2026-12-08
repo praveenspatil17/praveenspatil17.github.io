@@ -1,54 +1,96 @@
 ---
-title: "Tools"
-subtitle: "FFX — Form-Factor Explorer (working name)"
+pagetitle: "Praveen S. Patil · Flavour physics & QCD"
+description: "Open tools and technical notes on precision flavour physics, hadronic form factors, and analyticity and unitarity constraints."
+page-layout: full
+title-block-style: none
 toc: false
+listing:
+  id: latest-notes
+  contents: notes/posts
+  sort: "date desc"
+  type: default
+  max-items: 3
+  fields: [title, subtitle, date, categories, description]
+  date-format: "D MMMM YYYY"
+  categories: false
+  sort-ui: false
+  filter-ui: false
 ---
 
-A small, carefully validated toolkit for hadronic form factors in semileptonic and rare $B$ decays. Everything runs in your browser (Python via [Pyodide](https://pyodide.org)); the same code will ship as an installable Python package so that every result can be reproduced offline.
-
-::: {.callout-note appearance="simple"}
-All modules are placeholders except the **conformal-map prototype** in module C, which tests the in-browser Python pipeline.
-:::
-
 ```{=html}
-<ul class="principles">
-  <li><strong>Conventions stated</strong>Basis, kinematic variable, t₊, t₀, pole list and χ inputs are shown with every result.</li>
-  <li><strong>Validated</strong>Each input set must reproduce the numbers quoted in its source paper before it is listed.</li>
-  <li><strong>Reproducible</strong>Every result has a permalink and a copyable Python snippet.</li>
-  <li><strong>Inputs credited</strong>The papers behind whatever you selected are listed, ready to cite.</li>
-</ul>
+<section class="hero">
+  <h1>Praveen S. Patil</h1>
+  <p class="role">Postdoctoral researcher · Theoretical particle physics</p>
+  <p class="lede">I work on precision flavour physics and QCD: B- and D-meson phenomenology, hadronic form factors, and the analyticity and unitarity constraints that control their uncertainties.</p>
+  <div class="actions">
+    <a class="btn btn-accent" href="tools/index.html">Explore the tools</a>
+    <a class="btn btn-quiet" href="notes/index.html">Read the notes</a>
+  </div>
+</section>
 
-<div class="modules">
-  <article class="module">
-    <span class="letter">Module A · <span class="chip planned">Planned</span></span>
-    <h3><a href="library.html">Form-factor library</a></h3>
-    <p>Published lattice-QCD and LCSR form-factor sets with full covariances: evaluate, plot, compare and export.</p>
-    <div class="companions">Companion notes<a href="../notes/posts/ff-conventions-rosetta/index.html">A conventions Rosetta stone for B→D* form factors</a></div>
-  </article>
-  <article class="module">
-    <span class="letter">Module B · <span class="chip planned">Planned</span></span>
-    <h3><a href="converter.html">Parametrisation converter</a></h3>
-    <p>BGL ↔ BCL ↔ CLN-type parametrisations and basis changes, with the exact kinematic endpoint relations checked automatically.</p>
-    <div class="companions">Companion notes<a href="../notes/posts/ff-conventions-rosetta/index.html">A conventions Rosetta stone for B→D* form factors</a></div>
-  </article>
-  <article class="module">
-    <span class="letter">Module C · <span class="chip prototype">Prototype</span></span>
-    <h3><a href="unitarity.html">Unitarity &amp; dispersive-bound checker</a></h3>
-    <p>Saturation of dispersive bounds per J<sup>P</sup> channel, and a z-plane map of thresholds, poles and the physical region.</p>
-    <div class="companions">Companion notes<a href="../notes/posts/choice-of-t0/index.html">Why the choice of t₀ matters</a><a href="../notes/posts/subthreshold-cuts/index.html">Sub-threshold cuts in the z-expansion</a></div>
-  </article>
-  <article class="module">
-    <span class="letter">Module D · <span class="chip planned later">Later</span></span>
-    <h3><a href="playground.html">Phenomenology playground</a></h3>
-    <p>|V<sub>cb</sub>|, R(D<sup>(*)</sup>) and angular observables from a chosen form-factor set and public measurements.</p>
-    <div class="companions">Companion notes<span>None yet</span></div>
-  </article>
-</div>
+<figure class="emblem" aria-label="Conformal map from the cut t-plane to the unit z-disk">
+  <div class="emblem-grid">
+    <svg viewBox="0 96 460 118" role="img" aria-label="t-plane with the semileptonic region, sub-threshold poles, and the cut starting at t-plus">
+      <text class="lbl-m" x="14" y="112">t-plane</text>
+      <line class="ax" x1="20" y1="160" x2="350" y2="160"/>
+      <line class="phys" x1="70" y1="160" x2="170" y2="160"/>
+      <g class="pole">
+        <path d="M262 152 l16 16 M278 152 l-16 16"/>
+        <path d="M302 152 l16 16 M318 152 l-16 16"/>
+      </g>
+      <path class="cut" d="M350 160 l6 -8 l8 16 l8 -16 l8 16 l8 -16 l8 16 l8 -16 l8 16 l8 -16 l8 16 l8 -16 l6 8"/>
+      <circle cx="350" cy="160" r="4.5" fill="currentColor"/>
+      <text class="lbl-a" x="120" y="136" text-anchor="middle">0 ≤ t ≤ t₋</text>
+      <text class="lbl-p" x="290" y="136" text-anchor="middle">poles</text>
+      <text class="lbl-m" x="404" y="136" text-anchor="middle">cut</text>
+      <text class="lbl" x="70" y="188" text-anchor="middle">0</text>
+      <text class="lbl" x="170" y="188" text-anchor="middle">t₋</text>
+      <text class="lbl" x="350" y="188" text-anchor="middle">t₊</text>
+    </svg>
+    <div class="maparrow" aria-hidden="true"><span class="mapname">z(t; t₊, t₀)</span><span class="arr"></span></div>
+    <svg viewBox="0 0 460 300" role="img" aria-label="Unit z-disk: the cut maps to the circle, t-plus to minus one, t-zero to the origin">
+      <text class="lbl-m" x="14" y="28">z-plane</text>
+      <circle class="disk" cx="230" cy="150" r="120"/>
+      <line class="ax" x1="80" y1="150" x2="380" y2="150"/>
+      <line class="phys" x1="230" y1="150" x2="252" y2="150"/>
+      <g class="pole">
+        <path d="M157 142 l16 16 M173 142 l-16 16"/>
+        <path d="M185 142 l16 16 M201 142 l-16 16"/>
+      </g>
+      <circle cx="110" cy="150" r="4.5" fill="currentColor"/>
+      <circle cx="350" cy="150" r="4.5" fill="currentColor"/>
+      <circle cx="230" cy="150" r="3.5" fill="currentColor"/>
+      <text class="lbl-a" x="246" y="126">0 ≤ t ≤ t₋</text>
+      <text class="lbl-p" x="179" y="126" text-anchor="middle">poles</text>
+      <text class="lbl-m" x="446" y="40" text-anchor="end">cut ↦ |z| = 1</text>
+      <text class="lbl" x="102" y="178" text-anchor="end">t₊</text>
+      <text class="lbl" x="358" y="178">t → −∞</text>
+      <text class="lbl" x="230" y="178" text-anchor="middle">t₀ ↦ 0</text>
+    </svg>
+  </div>
+  <figcaption>Schematic. The conformal map sends the cut t-plane onto the unit disk: the cut wraps onto |z| = 1, the threshold t₊ goes to z = −1 and t₀ to the origin. Positions are illustrative, not to scale.</figcaption>
+</figure>
+
+<section class="pillars">
+  <div class="pillar">
+    <h3>Tools</h3>
+    <p>Form factors, parametrisation converters and dispersive-bound checks that run in the browser, with explicit conventions and reproducible output.</p>
+    <a class="more" href="tools/index.html">Tools →</a>
+  </div>
+  <div class="pillar">
+    <h3>Notes</h3>
+    <p>Technical notes on conventions, analyticity and hadronic uncertainties. Each note documents the tool it belongs to.</p>
+    <a class="more" href="notes/index.html">Notes →</a>
+  </div>
+  <div class="pillar">
+    <h3>Research</h3>
+    <p>Papers, talks and code, with links to INSPIRE-HEP and arXiv.</p>
+    <a class="more" href="research.html">Research →</a>
+  </div>
+</section>
 ```
 
-## Roadmap
+## Latest notes
 
-1. Package skeleton and one validated set ($B\to D$, BGL), reproducing published numbers.
-2. Modules A–C for $b\to c$ transitions; first tool release with a DOI.
-3. $b\to s$ transitions ($B\to K^{(*)}$, $B_s\to\phi$) and HEPData inputs.
-4. Module D, and a server back end only if a calculation needs one.
+::: {#latest-notes}
+:::
