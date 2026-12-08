@@ -1,0 +1,30 @@
+---
+# Copy this file to notes/posts/<short-slug>/index.qmd and edit.
+title: "Title of the note"
+subtitle: "One line on what it settles"
+date: 2026-12-08                 # YYYY-MM-DD; listings sort on this
+categories: [conventions]        # topic tags shown on the Notes page
+tool: [unitarity]                # library | converter | unitarity | playground
+                                 # -> the note appears on that tool's page automatically
+description: "One or two sentences shown in listings and link previews."
+# draft: true                    # uncomment to keep it off the site while writing
+---
+
+::: {.companion-tool}
+**Companion tool:** [Tool name](../../../tools/unitarity.qmd). One line on how the two connect.
+:::
+
+## Section
+
+Text with maths: $z(t_0) = 0$ and display equations
+
+$$
+f(t) = \frac{1}{B(t)\,\phi(t)} \sum_{n=0}^{N} a_n\, z(t)^n .
+$$
+
+Citations use keys from references.bib: [@BGL1996].
+
+## References
+
+::: {#refs}
+:::

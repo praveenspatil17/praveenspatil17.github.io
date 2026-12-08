@@ -1,0 +1,61 @@
+---
+title: "Parametrisation converter"
+subtitle: "Module B"
+description: "Convert between BGL, BCL and CLN-type parametrisations and between form-factor bases, with exact endpoint relations checked."
+listing:
+  id: companion-notes
+  contents: "../notes/posts/*/index.qmd"
+  include:
+    tool: "*converter*"
+  type: table
+  fields: [title, date]
+  sort: "date desc"
+  sort-ui: false
+  filter-ui: false
+  date-format: "D MMM YYYY"
+---
+
+::: {.status-row}
+[Planned]{.chip .planned} Placeholder page: scope and checks only.
+:::
+
+## What it will do
+
+- Translate a form-factor set between parametrisations (BGL, BCL, CLN-type) and between bases, propagating the covariance.
+- Switch the kinematic variable between $q^2$ and $w = v_B\cdot v_M$.
+- Report every convention that changes in the translation (normalisations, pole factors, outer functions, $t_\pm$, $t_0$).
+
+## Bases
+
+For $B\to P$: $f_+,\ f_0,\ f_T$.
+
+For $B\to V$: the traditional basis $V,\ A_0,\ A_1,\ A_2$ (and $T_{1,2,3}$); the BGL basis $g,\ f,\ \mathcal F_1,\ \mathcal F_2$ for $B\to D^*$; the HQET basis $h_V,\ h_{A_1},\ h_{A_2},\ h_{A_3}$; and helicity amplitudes. The exact definitions and normalisations used will be fixed in the companion note.
+
+## Endpoint relations checked automatically
+
+These are exact kinematic constraints; a set that violates them beyond its quoted uncertainty is flagged.
+
+$$
+f_+(0) = f_0(0), \qquad T_1(0) = T_2(0),
+$$
+
+$$
+A_0(0) = A_3(0), \qquad A_3(q^2) \equiv \frac{m_B + m_V}{2 m_V}\,A_1(q^2) - \frac{m_B - m_V}{2 m_V}\,A_2(q^2),
+$$
+
+$$
+\mathcal F_1(w=1) = (m_B - m_{D^*})\, f(w=1) \qquad (B\to D^*,\ \text{BGL basis}).
+$$
+
+## Validation targets
+
+::: {.table-scroll}
+| Conversion | Check | Reference | Status |
+|:--|:--|:--|:--|
+| — | round trip A → B → A reproduces input | — | to do |
+:::
+
+## Companion notes
+
+::: {#companion-notes}
+:::

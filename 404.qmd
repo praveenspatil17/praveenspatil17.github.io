@@ -1,0 +1,8 @@
+---
+title: "Page not found"
+toc: false
+---
+
+This page is outside the physical region.
+
+Try the [home page](/), the [tools](/tools/) or the [notes](/notes/).

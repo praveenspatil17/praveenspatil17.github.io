@@ -1,0 +1,23 @@
+# Single place for names, links and other placeholders.
+# Use in any page as {{< var person.name >}}, {{< var suite.name >}}, ...
+# (The navbar title and footer live in _quarto.yml and must be edited there.)
+
+person:
+  name: "Praveen S. Patil"
+  position: "Postdoctoral researcher"
+  affiliation: "Institution to be added"
+  email: "name@example.org"
+
+links:
+  inspire: "https://inspirehep.net/"
+  orcid: "https://orcid.org/"
+  arxiv: "https://arxiv.org/a/"
+  github: "https://github.com/USERNAME"
+  cv: "/files/cv.pdf"
+
+suite:
+  name: "FFX"
+  longname: "Form-Factor Explorer"
+  status: "working name"
+  version: "0.0.1-dev"
+  doi: "Zenodo DOI to be minted at first release"

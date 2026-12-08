@@ -1,0 +1,7 @@
+/_site/
+/.quarto/
+**/*.quarto_ipynb
+__pycache__/
+.pytest_cache/
+.DS_Store
+# keep _freeze/ under version control: CI reuses stored results of executed notes

@@ -1,0 +1,45 @@
+---
+title: "A conventions Rosetta stone for B→D* form factors"
+subtitle: "Outline · draft"
+date: 2026-12-08
+categories: [conventions, B→D*, form factors]
+tool: [library, converter]
+description: "One table that translates between the bases, parametrisations and normalisations in use for B→D* form factors."
+---
+
+::: {.companion-tool}
+**Companion tools:** [Form-factor library](../../../tools/library.qmd) · [Parametrisation converter](../../../tools/converter.qmd). This note fixes the conventions those tools use.
+:::
+
+::: {.callout-warning appearance="simple"}
+Outline only. The headings fix the scope; the text is still to be written.
+:::
+
+## Why conventions diverge
+
+*Scope:* which choices differ between lattice, LCSR and experimental analyses, and which of them change numbers rather than notation.
+
+## Bases
+
+*Scope:* $V,\ A_{0,1,2}$; $g,\ f,\ \mathcal F_1,\ \mathcal F_2$; $h_V,\ h_{A_{1,2,3}}$; helicity amplitudes. Definitions of each from the matrix elements, with signs and phase conventions stated.
+
+## Kinematic variables
+
+*Scope:* $q^2$ versus $w$, and where each is the natural choice.
+
+## Parametrisations
+
+*Scope:* BGL [@BGL1996; @BGL1997], CLN [@CLN1998] and BCL-type [@BCL2009] forms: pole factors, outer functions, normalisation of the unitarity sums.
+
+## The translation table
+
+*Scope:* one table mapping each basis and parametrisation onto the others; the converter implements exactly this table.
+
+## Pitfalls checklist
+
+*Scope:* common pitfalls: mismatched $t_+$, double-counted poles, $\eta_{\rm EW}$ placement, differing $\chi$ inputs.
+
+## References
+
+::: {#refs}
+:::

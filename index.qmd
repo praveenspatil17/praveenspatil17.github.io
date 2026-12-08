@@ -1,0 +1,54 @@
+---
+title: "Tools"
+subtitle: "FFX — Form-Factor Explorer (working name)"
+toc: false
+---
+
+A small, carefully validated toolkit for hadronic form factors in semileptonic and rare $B$ decays. Everything runs in your browser (Python via [Pyodide](https://pyodide.org)); the same code will ship as an installable Python package so that every result can be reproduced offline.
+
+::: {.callout-note appearance="simple"}
+All modules are placeholders except the **conformal-map prototype** in module C, which tests the in-browser Python pipeline.
+:::
+
+```{=html}
+<ul class="principles">
+  <li><strong>Conventions stated</strong>Basis, kinematic variable, t₊, t₀, pole list and χ inputs are shown with every result.</li>
+  <li><strong>Validated</strong>Each input set must reproduce the numbers quoted in its source paper before it is listed.</li>
+  <li><strong>Reproducible</strong>Every result has a permalink and a copyable Python snippet.</li>
+  <li><strong>Inputs credited</strong>The papers behind whatever you selected are listed, ready to cite.</li>
+</ul>
+
+<div class="modules">
+  <article class="module">
+    <span class="letter">Module A · <span class="chip planned">Planned</span></span>
+    <h3><a href="library.html">Form-factor library</a></h3>
+    <p>Published lattice-QCD and LCSR form-factor sets with full covariances: evaluate, plot, compare and export.</p>
+    <div class="companions">Companion notes<a href="../notes/posts/ff-conventions-rosetta/index.html">A conventions Rosetta stone for B→D* form factors</a></div>
+  </article>
+  <article class="module">
+    <span class="letter">Module B · <span class="chip planned">Planned</span></span>
+    <h3><a href="converter.html">Parametrisation converter</a></h3>
+    <p>BGL ↔ BCL ↔ CLN-type parametrisations and basis changes, with the exact kinematic endpoint relations checked automatically.</p>
+    <div class="companions">Companion notes<a href="../notes/posts/ff-conventions-rosetta/index.html">A conventions Rosetta stone for B→D* form factors</a></div>
+  </article>
+  <article class="module">
+    <span class="letter">Module C · <span class="chip prototype">Prototype</span></span>
+    <h3><a href="unitarity.html">Unitarity &amp; dispersive-bound checker</a></h3>
+    <p>Saturation of dispersive bounds per J<sup>P</sup> channel, and a z-plane map of thresholds, poles and the physical region.</p>
+    <div class="companions">Companion notes<a href="../notes/posts/choice-of-t0/index.html">Why the choice of t₀ matters</a><a href="../notes/posts/subthreshold-cuts/index.html">Sub-threshold cuts in the z-expansion</a></div>
+  </article>
+  <article class="module">
+    <span class="letter">Module D · <span class="chip planned later">Later</span></span>
+    <h3><a href="playground.html">Phenomenology playground</a></h3>
+    <p>|V<sub>cb</sub>|, R(D<sup>(*)</sup>) and angular observables from a chosen form-factor set and public measurements.</p>
+    <div class="companions">Companion notes<span>None yet</span></div>
+  </article>
+</div>
+```
+
+## Roadmap
+
+1. Package skeleton and one validated set ($B\to D$, BGL), reproducing published numbers.
+2. Modules A–C for $b\to c$ transitions; first tool release with a DOI.
+3. $b\to s$ transitions ($B\to K^{(*)}$, $B_s\to\phi$) and HEPData inputs.
+4. Module D, and a server back end only if a calculation needs one.

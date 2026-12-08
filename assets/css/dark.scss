@@ -1,0 +1,46 @@
+/*-- scss:defaults --*/
+// Same idea at night: deep ink ground, the cobalt lifted, magenta poles kept.
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+$body-bg: #0c0f1a;
+$body-color: #e8ebf4;
+$primary: #8ea4ff;
+$secondary: #a3a9ba;
+$info: #8ea4ff;
+$link-color: #8ea4ff;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$font-family-serif: "STIX Two Text", "STIX Two", "Times New Roman", serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$font-family-base: $font-family-serif;
+$headings-font-family: $font-family-sans-serif;
+$headings-font-weight: 600;
+$font-size-root: 17px;
+$line-height-base: 1.6;
+
+$navbar-bg: #0c0f1a;
+$navbar-fg: #e8ebf4;
+$navbar-hl: #8ea4ff;
+$footer-bg: #0c0f1a;
+$footer-fg: #a3a9ba;
+$border-color: #2a3150;
+$code-color: #e8ebf4;
+$code-bg: #161c33;
+$toc-color: #a3a9ba;
+$callout-color-note: #8ea4ff;
+
+/*-- scss:rules --*/
+:root {
+  --ink: #e8ebf4;
+  --muted: #a3a9ba;
+  --accent: #8ea4ff;
+  --accent-ink: #0c0f1a;
+  --field: #151b33;
+  --surface: #121729;
+  --line: #2a3150;
+  --pole: #ff6fa8;
+  --ok: #5fd39a;
+  --warn: #f0b35a;
+}

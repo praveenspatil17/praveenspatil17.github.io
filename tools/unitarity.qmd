@@ -1,0 +1,134 @@
+---
+title: "Unitarity & dispersive-bound checker"
+subtitle: "Module C"
+description: "Saturation of dispersive bounds per spin-parity channel, and a z-plane map of thresholds, poles and the physical region."
+listing:
+  id: companion-notes
+  contents: "../notes/posts/*/index.qmd"
+  include:
+    tool: "*unitarity*"
+  type: table
+  fields: [title, date]
+  sort: "date desc"
+  sort-ui: false
+  filter-ui: false
+  date-format: "D MMM YYYY"
+---
+
+::: {.status-row}
+[Prototype]{.chip .prototype} The conformal map below runs in Python in your browser. The saturation checker is planned.
+:::
+
+## Prototype: the conformal map
+
+Pick masses, $t_+$ and $t_0$; add sub-threshold poles to see where they land in the disk. The disk is drawn to scale; the strip below it zooms on the semileptonic region.
+
+```{=html}
+<div class="widget" id="zmap">
+  <div class="engine"><span class="dot" id="zm-dot"></span><span id="zm-engine">Loading the Python runtime (Pyodide)… results below use the JavaScript reference until it is ready.</span></div>
+  <div class="grid">
+    <form id="zm-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div><label for="zm-mB">m<sub>B</sub> [GeV]</label><input id="zm-mB" type="number" step="0.001" min="0" value="5.280" inputmode="decimal"></div>
+        <div><label for="zm-mM">m<sub>M</sub> [GeV]</label><input id="zm-mM" type="number" step="0.001" min="0" value="1.867" inputmode="decimal"></div>
+      </div>
+      <label for="zm-tpmode">t₊</label>
+      <select id="zm-tpmode">
+        <option value="pair">(m_B + m_M)², pair threshold</option>
+        <option value="custom">custom value [GeV²]</option>
+      </select>
+      <input id="zm-tp" type="number" step="0.01" inputmode="decimal" aria-label="custom t-plus in GeV squared" hidden>
+      <label for="zm-t0mode">t₀</label>
+      <select id="zm-t0mode">
+        <option value="tm">t₀ = t₋ (zero recoil)</option>
+        <option value="opt">t₀ = t₀ᵒᵖᵗ (symmetric in z)</option>
+        <option value="zero">t₀ = 0</option>
+        <option value="custom">custom value [GeV²]</option>
+      </select>
+      <input id="zm-t0" type="number" step="0.01" inputmode="decimal" aria-label="custom t-zero in GeV squared" hidden>
+      <label for="zm-poles">Sub-threshold poles: masses in GeV, comma-separated</label>
+      <input id="zm-poles" type="text" placeholder="e.g. 6.3, 6.9">
+      <p class="hint">Default masses are rounded B and D values, for illustration only.</p>
+    </form>
+    <div>
+      <div class="figs">
+        <div class="fig disk"><svg id="zm-disk" role="img" aria-label="Unit z-disk with the physical region and poles"></svg></div>
+        <div class="fig strip"><svg id="zm-strip" role="img" aria-label="Zoom on the semileptonic region along the real z axis"></svg></div>
+      </div>
+      <div class="results" id="zm-results" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="tools-row">
+    <button type="button" id="zm-snippet-btn" aria-expanded="false" aria-controls="zm-snippet">Show Python snippet</button>
+    <button type="button" id="zm-copy-btn">Copy snippet</button>
+    <button type="button" id="zm-link-btn">Copy permalink</button>
+    <span class="copied" id="zm-copied" aria-live="polite"></span>
+  </div>
+  <pre class="snippet" id="zm-snippet" hidden><code></code></pre>
+</div>
+<script src="../assets/js/zmap.js"></script>
+```
+
+## Definitions used
+
+With $M$ the final-state meson,
+
+$$
+t_\pm = (m_B \pm m_M)^2, \qquad
+z(t; t_+, t_0) = \frac{\sqrt{t_+ - t} - \sqrt{t_+ - t_0}}{\sqrt{t_+ - t} + \sqrt{t_+ - t_0}} .
+$$
+
+For real $t < t_+$ the map is real and strictly decreasing in $t$, with $z(t_0) = 0$ and $z \to -1$ as $t \to t_+$; the cut $t \ge t_+$ maps onto $|z| = 1$. Hence $\max_{0\le t\le t_-}|z|$ is attained at an endpoint. The symmetric choice
+
+$$
+t_0^{\rm opt} = t_+\left(1 - \sqrt{1 - t_-/t_+}\right)
+\quad\Longrightarrow\quad z(0) = -\,z(t_-)
+$$
+
+minimises that maximum. For $t_+ = (m_B + m_M)^2$ and $t_0 = t_-$, with $t = m_B^2 + m_M^2 - 2 m_B m_M\, w$,
+
+$$
+z = \frac{\sqrt{w+1} - \sqrt{2}}{\sqrt{w+1} + \sqrt{2}} .
+$$
+
+A pole at $t_p = m_p^2 < t_+$ enters through the Blaschke factor, using the invariance of the map under the disk automorphisms:
+
+$$
+z(t; t_+, t_p) = \frac{z - z_p}{1 - z\, z_p}, \qquad z_p = z(t_p; t_+, t_0).
+$$
+
+In practice $t_+$ is often set to the lowest two-particle threshold of the channel, which can lie below $(m_B + m_M)^2$; the custom $t_+$ option is there for that case.
+
+## Planned: saturation checker
+
+Given a BGL-type set,
+
+$$
+f(t) = \frac{1}{B(t)\,\phi(t)} \sum_{n=0}^{N} a_n\, z(t)^n,
+\qquad \sum_{f \in J^P}\ \sum_{n} |a_n^{f}|^2 \le 1 ,
+$$
+
+the checker will report the saturation of each $J^P$ channel with its uncertainty from the covariance, and will flag the convention choices that change it: $t_+$, $t_0$, the pole list, the outer-function normalisation, and the $\chi$ inputs with their perturbative order. Background: [@BGL1996; @BGL1997; @CLN1998; @BCL2009].
+
+## Validation targets
+
+::: {.table-scroll}
+| Check | Expected | Status |
+|:--|:--|:--|
+| $z(t_0)$ | $0$ exactly | automated (prototype) |
+| $z(t\to t_+)$ | $\to -1$ | automated (prototype) |
+| $t_0 = t_0^{\rm opt}$ | $z(0) + z(t_-) = 0$ | automated (prototype) |
+| $t_0 = t_-$, $t_+ = (m_B+m_M)^2$ | $z$ equals the $w$-form above | automated (prototype) |
+| Blaschke identity | $z(t;t_+,t_p) = (z-z_p)/(1-z z_p)$ | automated (prototype) |
+| Saturation of published fits | values quoted in source papers | to do |
+:::
+
+## Companion notes
+
+::: {#companion-notes}
+:::
+
+## References
+
+::: {#refs}
+:::

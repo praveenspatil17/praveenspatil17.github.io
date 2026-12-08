@@ -1,0 +1,36 @@
+---
+title: "Sub-threshold cuts in the z-expansion"
+subtitle: "Outline · draft"
+date: 2026-12-08
+categories: [analyticity, unitarity bounds]
+tool: [unitarity]
+description: "Where the lowest threshold sits relative to t₊, what branch points below it do to the z-expansion, and how the checker will handle them."
+---
+
+::: {.companion-tool}
+**Companion tool:** [Unitarity & dispersive-bound checker](../../../tools/unitarity.qmd). Use the custom $t_+$ option of the prototype to place the threshold below pair production.
+:::
+
+::: {.callout-warning appearance="simple"}
+Outline only. The headings fix the scope; the text is still to be written.
+:::
+
+## Where $t_+$ sits
+
+*Scope:* the lowest two-particle threshold in each $J^P$ channel versus $(m_B + m_M)^2$.
+
+## Branch points below threshold
+
+*Scope:* anomalous thresholds and other cuts that the standard map does not open onto $|z| = 1$; how to recognise them.
+
+## Consequences for unitarity bounds
+
+*Scope:* what the bound $\sum_n |a_n|^2 \le 1$ assumes, and how it changes when the analytic structure is richer.
+
+## Remedies in the literature
+
+*Scope:* modified outer functions and alternative maps. References to be added after checking each against the original papers.
+
+## Implementation in the checker
+
+*Scope:* what the checker computes and which assumptions it flags.

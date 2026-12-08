@@ -1,0 +1,81 @@
+---
+title: "Form-factor library"
+subtitle: "Module A"
+description: "Published hadronic form-factor sets with covariances: evaluate, plot, compare and export."
+listing:
+  id: companion-notes
+  contents: "../notes/posts/*/index.qmd"
+  include:
+    tool: "*library*"
+  type: table
+  fields: [title, date]
+  sort: "date desc"
+  sort-ui: false
+  filter-ui: false
+  date-format: "D MMM YYYY"
+---
+
+::: {.status-row}
+[Planned]{.chip .planned} Placeholder page: scope and data model only.
+:::
+
+## What it will do
+
+- Evaluate published form-factor sets at any $q^2$ in their validity range, with correlated uncertainty bands from the full covariance.
+- Overlay sets from different collaborations and methods on one plot, in one basis.
+- Export values, covariances and the exact conventions used, as CSV, JSON or a Python snippet.
+
+## Planned coverage
+
+To be confirmed set by set; nothing is listed until it passes validation.
+
+::: {.table-scroll}
+| Transition | Form factors | Input types |
+|:--|:--|:--|
+| $B\to D$, $B_s\to D_s$ | $f_+,\ f_0,\ f_T$ | lattice QCD; combined fits |
+| $B\to D^*$, $B_s\to D_s^*$ | $V,\ A_{0,1,2}$ / $g,\ f,\ \mathcal F_1,\ \mathcal F_2$; $T_{1,2,3}$ | lattice QCD; combined fits |
+| $B\to K$ | $f_+,\ f_0,\ f_T$ | lattice QCD; LCSR; combined fits |
+| $B\to K^*$, $B_s\to\phi$ | $V,\ A_{0,1,2},\ T_{1,2,3}$ | lattice QCD; LCSR; combined fits |
+| $B\to\pi$ | $f_+,\ f_0,\ f_T$ | lattice QCD; LCSR |
+:::
+
+## Data model (draft)
+
+Each set is one versioned record. Every convention is a field, never an assumption hidden in code.
+
+```yaml
+id: example-set                   # placeholder
+transition: "B -> D*"
+source: {arxiv: "", inspire: ""}  # filled from the paper
+parametrisation: BGL
+basis: [g, f, F1, F2]
+conventions:
+  variable: q2                    # or w
+  t_plus: "(m_B + m_D)^2"         # stated explicitly
+  t_0: t_minus
+  poles_GeV: {g: [], f: [], F1: [], F2: []}
+  outer_functions: "as in source, eq. (...)"
+  chi: {"1-": null, "1+": null, "0-": null}
+coefficients: {}                  # central values
+covariance: cov.csv
+validity: {q2_min: 0.0, q2_max: t_minus}
+validation:                       # numbers quoted in the source
+  - {quantity: "", published: null, tolerance: null}
+```
+
+## Validation targets
+
+::: {.table-scroll}
+| Set | Quantity | Published | Tool | Status |
+|:--|:--|--:|--:|:--|
+| — | — | — | — | to do |
+:::
+
+## Companion notes
+
+::: {#companion-notes}
+:::
+
+## How to cite
+
+Cite the original paper of every form-factor set you use; the tool lists them for your selection. Cite the tool itself through its release DOI (to be minted at the first release).

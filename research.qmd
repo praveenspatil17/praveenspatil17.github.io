@@ -1,0 +1,25 @@
+---
+title: "Research"
+subtitle: "Papers, talks and code"
+---
+
+::: {.callout-note appearance="simple"}
+Placeholder page. The complete, always-current publication list lives on INSPIRE-HEP; this page keeps a short curated selection.
+:::
+
+## Publications
+
+Full list on [INSPIRE-HEP]({{< var links.inspire >}}) and [arXiv]({{< var links.arxiv >}}).
+
+### Selected papers
+
+*To be added. Suggested format per entry: authors, title, journal reference, arXiv link, and a one-line statement of the result.*
+
+## Talks
+
+*To be added: title, meeting, place, date, link to slides.*
+
+## Code and data
+
+- **{{< var suite.name >}} — {{< var suite.longname >}}** ({{< var suite.status >}}): form-factor library, parametrisation converter and dispersive-bound checker. See [Tools](tools/index.qmd).
+- Repository and release DOI: *to be added at first release*.

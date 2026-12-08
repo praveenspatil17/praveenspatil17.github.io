@@ -1,0 +1,68 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - assets/js/
+    - assets/py/
+
+website:
+  title: "Praveen S. Patil"
+  description: "Precision flavour physics, QCD and hadronic uncertainties: open tools and technical notes."
+  # TODO: set once the domain / hosting is fixed (needed for RSS, citations, social cards)
+  site-url: "https://example.org"
+  # TODO: point to the GitHub repository of this site
+  repo-url: "https://github.com/USERNAME/physics-site"
+  repo-actions: [source, issue]
+  open-graph: true
+  search:
+    location: navbar
+    type: overlay
+  announcement:
+    content: "This site is under construction: tools and notes are placeholders."
+    type: light
+    dismissable: true
+    position: below-navbar
+  navbar:
+    pinned: false
+    left:
+      - href: tools/index.qmd
+        text: Tools
+      - href: notes/index.qmd
+        text: Notes
+      - href: research.qmd
+        text: Research
+      - href: about.qmd
+        text: About
+    right:
+      - icon: rss
+        href: notes/index.xml
+        aria-label: "RSS feed for notes"
+      - icon: github
+        href: https://github.com/USERNAME
+        aria-label: "GitHub"
+  page-footer:
+    left: "© 2026 Praveen S. Patil · Text CC BY 4.0 · Code MIT"
+    right: "Built with [Quarto](https://quarto.org)"
+
+format:
+  html:
+    theme:
+      light: [cosmo, assets/css/light.scss]
+      dark: [cosmo, assets/css/dark.scss]
+    respect-user-color-scheme: true
+    css: assets/css/site.css
+    toc: true
+    toc-depth: 2
+    html-math-method: mathjax
+    code-copy: true
+    link-external-newwindow: true
+    smooth-scroll: true
+    anchor-sections: true
+
+bibliography: references.bib
+csl: assets/csl/american-physics-society.csl
+
+execute:
+  # Notes with executable Python/Jupyter cells are rendered locally;
+  # CI reuses the stored results in _freeze/ (commit that folder).
+  freeze: auto

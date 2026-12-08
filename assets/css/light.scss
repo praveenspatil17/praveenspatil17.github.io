@@ -1,0 +1,50 @@
+/*-- scss:defaults --*/
+// VOICE  : a well-set physics paper: calm, exact, black on white.
+// IDEA   : the cut t-plane mapped onto the unit z-disk (analyticity as the site's emblem).
+// COLOUR : white ground, cobalt accent (links, the physical region), magenta only for poles.
+// TYPE   : STIX Two Text for reading (matches TeX maths), IBM Plex Sans for UI and headings.
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+$white: #ffffff;
+$body-bg: #ffffff;
+$body-color: #14161c;
+$primary: #2346d6;
+$secondary: #5b6170;
+$info: #2346d6;
+$link-color: #2346d6;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$font-family-serif: "STIX Two Text", "STIX Two", "Times New Roman", serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$font-family-base: $font-family-serif;
+$headings-font-family: $font-family-sans-serif;
+$headings-font-weight: 600;
+$font-size-root: 17px;
+$line-height-base: 1.6;
+
+$navbar-bg: #ffffff;
+$navbar-fg: #14161c;
+$navbar-hl: #2346d6;
+$footer-bg: #ffffff;
+$footer-fg: #5b6170;
+$border-color: #dfe3ec;
+$code-color: #14161c;
+$code-bg: #f3f5fa;
+$toc-color: #5b6170;
+$callout-color-note: #2346d6;
+
+/*-- scss:rules --*/
+:root {
+  --ink: #14161c;
+  --muted: #5b6170;
+  --accent: #2346d6;
+  --accent-ink: #ffffff;
+  --field: #edf1ff;
+  --surface: #f7f8fb;
+  --line: #dfe3ec;
+  --pole: #c2185b;
+  --ok: #1b7f4b;
+  --warn: #9a5b00;
+}

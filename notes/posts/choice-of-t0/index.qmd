@@ -1,0 +1,49 @@
+---
+title: "Why the choice of t₀ matters"
+subtitle: "Outline · draft"
+date: 2026-12-08
+categories: [z-expansion, analyticity]
+tool: [unitarity]
+description: "How t₀ controls the size of |z| over the semileptonic region, and what that means for truncation and for unitarity bounds."
+---
+
+::: {.companion-tool}
+**Companion tool:** [Unitarity & dispersive-bound checker](../../../tools/unitarity.qmd). Its conformal-map prototype lets you vary $t_0$ and see the effect.
+:::
+
+::: {.callout-warning appearance="simple"}
+Outline only. The headings fix the scope; the text is still to be written.
+:::
+
+## The map
+
+The starting point is
+
+$$
+z(t; t_+, t_0) = \frac{\sqrt{t_+ - t} - \sqrt{t_+ - t_0}}{\sqrt{t_+ - t} + \sqrt{t_+ - t_0}} ,
+$$
+
+which sends the cut plane onto the unit disk with $z(t_0) = 0$.
+
+## Three common choices
+
+*Scope:* $t_0 = t_-$, $t_0 = t_0^{\rm opt} = t_+\bigl(1-\sqrt{1-t_-/t_+}\bigr)$ and $t_0 = 0$; the resulting $\max|z|$ for $B\to D$, $B\to D^*$, $B\to K$ and $B\to\pi$.
+
+## Truncation and $|z|_{\max}$
+
+*Scope:* how $|z|_{\max}$ controls the truncation error, and why a smaller $|z|_{\max}$ is not by itself a better fit.
+
+## Interplay with poles and Blaschke factors
+
+*Scope:* how $t_0$ moves $z_p$, and why the Blaschke factor itself is independent of $t_0$.
+
+## Recommendations
+
+*Scope:* what to report so that a fit can be reproduced.
+
+Background: [@BGL1996; @BCL2009].
+
+## References
+
+::: {#refs}
+:::

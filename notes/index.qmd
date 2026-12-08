@@ -1,0 +1,15 @@
+---
+title: "Notes"
+subtitle: "Technical notes on conventions, analyticity and hadronic uncertainties. Each note documents the tool it belongs to."
+toc: false
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: false
+  filter-ui: true
+  feed: true
+  fields: [title, subtitle, date, categories, description]
+  date-format: "D MMMM YYYY"
+---

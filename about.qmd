@@ -1,0 +1,34 @@
+---
+title: "About"
+toc: false
+---
+
+::: {.callout-note appearance="simple"}
+Placeholder page. Replace the bio below with your own text; names and links are set in `_variables.yml`.
+:::
+
+**{{< var person.name >}}** · {{< var person.position >}}, {{< var person.affiliation >}}
+
+## Research
+
+My work sits at the interface of precision flavour physics, QCD and hadronic physics. Current interests:
+
+- B- and D-meson phenomenology and rare decays; $b \to s$ and $s \to d$ FCNC processes
+- SMEFT/WET and the extraction of Wilson coefficients
+- QCD sum rules and light-cone sum rules; hadronic form factors and non-local contributions
+- $z$-expansion, BGL/BCL parametrisations, dispersive bounds and Omnès representations
+- analytic structure: anomalous and sub-threshold cuts, Riemann sheets and resonance poles
+- quark–hadron duality violations
+- precision determinations of CKM elements, in particular $|V_{cb}|$
+
+## Short bio
+
+*To be written: PhD (institution, year, advisor), current position, previous positions.*
+
+## Contact
+
+- Email: {{< var person.email >}}
+- INSPIRE-HEP: <{{< var links.inspire >}}>
+- ORCID: <{{< var links.orcid >}}>
+- GitHub: <{{< var links.github >}}>
+- CV: *link to be added*

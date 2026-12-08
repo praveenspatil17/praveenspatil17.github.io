@@ -1,0 +1,14 @@
+# Options shared by every note in notes/posts/
+author: "Praveen S. Patil"
+toc: true
+toc-depth: 2
+title-block-banner: false
+citation: true          # adds a "Citation" box (BibTeX) at the end of each note; needs site-url
+appendix-cite-as: display
+reference-location: margin
+# Comments via GitHub Discussions (giscus). Fill in after enabling Discussions on the repo:
+# comments:
+#   giscus:
+#     repo: USERNAME/physics-site
+#     category: "Notes"
+#     mapping: pathname
