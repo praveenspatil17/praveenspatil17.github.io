@@ -32,7 +32,7 @@ const FL = (() => {
 
   /* ---------------- particle table ---------------- */
   const QUARK_CHARGE = { u: 2 / 3, c: 2 / 3, t: 2 / 3, d: -1 / 3, s: -1 / 3, b: -1 / 3 };
-  const HIDDEN = { Jpsi: "c", psi2S: "c", Upsilon1S: "b", phi: "s", pi0: "u", eta: "u", rho0: "u", omega: "u" };
+  const HIDDEN = { Jpsi: "c", psi2S: "c", etac: "c", chic1: "c", Upsilon1S: "b", Upsilon2S: "b", Upsilon3S: "b", phi: "s", pi0: "u", eta: "u", etap: "u", rho0: "u", omega: "u" };
   const ANTI_NAME = {
     "e-": "e+", "mu-": "mu+", "tau-": "tau+", nu_e: "nu_ebar", nu_mu: "nu_mubar", nu_tau: "nu_taubar",
     "pi+": "pi-", "K+": "K-", "D+": "D-", "Ds+": "Ds-", "B+": "B-", "Bc+": "Bc-", "Lambdac+": "Lambdacbar-",
@@ -68,11 +68,11 @@ const FL = (() => {
         hidden: HIDDEN[id] || null, colour: 1, pdgid: r.pdgid, mcid: r.mcid, anti: id,
       };
       P[id] = base;
-      const aid = ANTI_NAME[id];
+      const aid = r.anti || ANTI_NAME[id];
       if (aid) {
         base.anti = aid;
         P[aid] = {
-          ...base, id: aid, html: ANTI_HTML[aid], charge: -r.charge, quarks: negQuarks(r.quarks),
+          ...base, id: aid, html: r.antiHtml || ANTI_HTML[aid], charge: -r.charge, quarks: negQuarks(r.quarks),
           B: -r.B, L: L.map((x) => -x), anti: id, mcid: -r.mcid,
         };
       }
@@ -98,6 +98,7 @@ const FL = (() => {
     }
     return null;
   }
+  function nDecays() { return DECAYS.length; }
   function decaysOf(parent) {
     const pc = P[parent] ? P[parent].anti : parent;
     const out = [];
@@ -303,12 +304,12 @@ const FL = (() => {
     const r = { eta: e, seen: false, track: false, muonId: false, p4: null, hyp: null };
     if (t === "nu") { r.why = "neutrino: invisible"; return r; }
     if (t === "q") { r.why = "coloured: cannot exist as a free particle"; return r; }
-    if (t === "tau") { r.why = "τ decays within ~mm into ν + X (τ decays not simulated in v0.1)"; return r; }
+    if (t === "tau") { r.why = "τ decays within ~mm into ν + X"; return r; }
     if (!charged) { // photons, π0 photons, neutrons
       if (t === "gamma" && det.calAcc(e)) {
         const s = det.sigE(f.p4.E), k = Math.max(0, 1 + s * gauss());
         r.p4 = v4(f.p4.E * k, f.p4.px * k, f.p4.py * k, f.p4.pz * k); r.seen = true;
-      } else r.why = t === "gamma" ? "outside calorimeter acceptance" : "neutral hadron: not reconstructed in v0.1";
+      } else r.why = t === "gamma" ? "outside calorimeter acceptance" : "neutral hadron: not reconstructed here";
       return r;
     }
     if (!det.trackAcc(e) || pmag(f.p4) < det.pMinTrack) { r.why = "outside tracking acceptance"; return r; }
@@ -354,7 +355,7 @@ const FL = (() => {
   const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
   const fmtλ = (n) => (n === 0 ? "1" : n === 1 ? "λ" : `λ<sup>${n}</sup>`);
 
-  function check(parentId, dIds) {
+  function check1(parentId, dIds) {
     const par = P[parentId]; const ds = dIds.map((d) => P[d]);
     const out = { checks: [], notes: [], interaction: null, process: null, ckm: null, verdict: "allowed", tags: [] };
     const add = (name, ok, detail, level) => out.checks.push({ name, ok, detail, level: level || (ok ? "ok" : "fail") });
@@ -396,14 +397,19 @@ const FL = (() => {
       out.verdict = "forbidden"; out.pdg = null; return out;
     }
     let best = null;
-    const hasKS = dIds.includes("K0S") || parentId === "K0S";
-    for (const mix of hasKS ? [true, false] : [true]) {
+    // neutral kaons (K0S, K0L) are K0/K0bar mixtures: try each assignment, keep the one with the least flavour change
+    const mixIdx = [];
+    if (par.quarks && par.quarks.mix) mixIdx.push(-1);
+    dIds.forEach((id, i) => { if (P[id].quarks && P[id].quarks.mix) mixIdx.push(i); });
+    const nComb = 1 << Math.min(mixIdx.length, 6);
+    for (let m = 0; m < nComb; m++) {
+      const ch = (i) => { const k = mixIdx.indexOf(i); return k < 0 ? true : !!(m & (1 << k)); };
       const d = {}; FL6.forEach((f) => (d[f] = 0));
-      const q0 = quarksOf(parentId, mix); for (const f in q0) d[f] -= q0[f];
-      dIds.forEach((id) => { const q = quarksOf(id, mix); for (const f in q) d[f] += q[f]; });
+      const q0 = quarksOf(parentId, ch(-1)); for (const f in q0) d[f] -= q0[f];
+      dIds.forEach((id, i) => { const q = quarksOf(id, ch(i)); for (const f in q) d[f] += q[f]; });
       const g = {}; FL6.forEach((f) => (g[f] = 0));
-      dIds.forEach((id) => { const gg = grossOf(id, mix); for (const f in gg) g[f] += gg[f]; });
-      const g0 = grossOf(parentId, mix);
+      dIds.forEach((id, i) => { const gg = grossOf(id, ch(i)); for (const f in gg) g[f] += gg[f]; });
+      const g0 = grossOf(parentId, ch(-1));
       const score = FL6.reduce((a, f) => a + Math.abs(d[f]), 0);
       if (!best || score < best.score) best = { d, g, g0, score };
     }
@@ -425,7 +431,8 @@ const FL = (() => {
         out.process = "annihilation through a virtual photon, γ* → ℓ⁺ℓ⁻";
       } else out.process = em ? "electromagnetic transition" : "strong decay (flavour conserved)";
       // C parity for strong/EM decays between C eigenstates
-      const allC = [par, ...ds].every((x) => x.C === "+" || x.C === "-");
+      // only neutral, flavourless states are C eigenstates (PDG quotes C for a whole isospin family, e.g. ρ(770))
+      const allC = [par, ...ds].every((x) => (x.C === "+" || x.C === "-") && Math.abs(x.charge) < 1e-9 && !Object.keys(x.quarks || {}).length);
       if (allC) {
         const cf = ds.reduce((a, x) => a * (x.C === "+" ? 1 : -1), 1), c0 = par.C === "+" ? 1 : -1;
         add("C parity", cf === c0, `C: ${par.C} → ${cf > 0 ? "+" : "−"}${cf === c0 ? "" : " (strong and EM interactions conserve C)"}`);
@@ -529,13 +536,29 @@ const FL = (() => {
   }
   function fmtQ(x) { if (Math.abs(x - Math.round(x)) < 1e-6) return String(Math.round(x)).replace("-", "−"); const n = Math.round(x * 3); return `${n < 0 ? "−" : ""}${Math.abs(n)}/3`; }
 
+  // Neutral D, B and Bs mesons oscillate, so a final state reachable only from the antiparticle is reached through mixing.
+  const MIXERS = { D0: "D", D0bar: "D", B0: "B", B0bar: "B", Bs0: "Bs", Bs0bar: "Bs" };
+  function check(parentId, dIds) {
+    const r = check1(parentId, dIds);
+    if (r.verdict === "forbidden" && MIXERS[parentId] && P[parentId] && r.checks.filter((c) => !c.ok).every((c) => c.name.startsWith("ΔF"))) {
+      const anti = P[parentId].anti, r2 = check1(anti, dIds);
+      if (r2.verdict === "allowed" || r2.verdict === "suppressed") {
+        r2.tags.push("through mixing");
+        r2.notes.unshift(`${P[parentId].html} cannot reach this final state directly, but it oscillates into ${P[anti].html}, which can. Measurements that do not tag the initial flavour count both.`);
+        r2.pdg = r.pdg || r2.pdg;
+        return r2;
+      }
+    }
+    return r;
+  }
+
   /* ---------------- statistics helpers ---------------- */
   function zAsimov(s, b) { if (s <= 0) return 0; if (b <= 0) return Math.sqrt(2 * s * 10); return Math.sqrt(2 * ((s + b) * Math.log(1 + s / b) - s)); }
 
   return {
     init, P, DECAYS, DET, FRAG, FRAG_RATIOS, ETA_MAX, C_MM_PS, rnd, gauss, expo, poisson, setSeed,
     v4, pmag, mass4, add4, pt, eta, boost, phaseSpace, produce, prodKind, hadronizeB, simulate, check,
-    findDecay, decaysOf, autoDecay, zAsimov,
+    findDecay, decaysOf, nDecays, autoDecay, zAsimov,
   };
 })();
 if (typeof module !== "undefined") module.exports = FL;

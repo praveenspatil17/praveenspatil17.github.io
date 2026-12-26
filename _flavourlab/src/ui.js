@@ -101,28 +101,90 @@
     return it.map(([n, c, s]) => `<span><i style="background:${s ? "transparent" : c};border-top:${s ? `2px ${s} ${c}` : "0"}"></i>${n}</span>`).join("") + `<span>faint = outside acceptance</span>`;
   }
 
+  /* Replay timeline, in units of the whole replay (u from 0 to 1):
+     0 → U_COLL the bunches approach; at U_COLL they collide; tracks then grow outwards at one speed,
+     lighting the detector layers they cross; daughters of a displaced vertex start later, in proportion
+     to the flight distance (exaggerated: real flight times are picoseconds). */
+  const ANIM_MS = 2600, U_COLL = 0.14, U_TRAVEL = 0.52;
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  function startU(f) { const d = Math.hypot(f.vtx[0], f.vtx[1], f.vtx[2]); return U_COLL + 0.12 * Math.min(1, d / 12); }
+  function finishGeo(g) { let L = 0; g.cum = [0]; for (let i = 1; i < g.pts.length; i++) { L += Math.hypot(g.pts[i][0] - g.pts[i - 1][0], g.pts[i][1] - g.pts[i - 1][1]); g.cum.push(L); } g.len = L; return g; }
+  function timeGeos(geos) {
+    const v = Math.max(60, ...geos.map((g) => g.len)) / U_TRAVEL; // pixels per unit of u
+    for (const g of geos) { g.v = v; for (const hh of g.hits) hh.u = g.t0 + g.cum[hh.i] / v; }
+    return geos;
+  }
+  function geosFor(ev, key, build) {
+    if (!ev._geo || ev._geo.key !== key) ev._geo = { key, list: timeGeos(build()) };
+    return ev._geo.list;
+  }
+  const HIT = { trk: "#e8ebf4", rich: "#b9a8ff", ecal: "#5fd39a", hcal: "#f0b35a", mu: "#ff6fa8" };
+  function glow(c, x, y, r, col, a) {
+    if (!(r > 0) || !(a > 0)) return;
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.save(); c.globalAlpha = Math.min(1, a); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore();
+  }
+  // Draw every track up to time u, with its hits; u = 1 is the finished event.
+  function drawGeos(c, geos, u) {
+    for (const g of geos) {
+      const k = u >= 1 ? g.len : Math.max(0, (u - g.t0) * g.v);
+      if (k <= 0 || g.pts.length < 2) continue;
+      c.globalAlpha = g.seen ? 1 : 0.28; c.strokeStyle = g.col; c.lineWidth = g.w; c.setLineDash(g.dash);
+      c.beginPath(); c.moveTo(g.pts[0][0], g.pts[0][1]);
+      let head = g.pts[0];
+      for (let i = 1; i < g.pts.length; i++) {
+        if (g.cum[i] <= k) { c.lineTo(g.pts[i][0], g.pts[i][1]); head = g.pts[i]; continue; }
+        const seg = g.cum[i] - g.cum[i - 1], a = seg > 0 ? (k - g.cum[i - 1]) / seg : 0;
+        head = [g.pts[i - 1][0] + (g.pts[i][0] - g.pts[i - 1][0]) * a, g.pts[i - 1][1] + (g.pts[i][1] - g.pts[i - 1][1]) * a];
+        c.lineTo(head[0], head[1]); break;
+      }
+      c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      if (u < 1 && k < g.len && g.seen) glow(c, head[0], head[1], 10, g.col, 0.9);
+      for (const hh of g.hits) {
+        if (g.cum[hh.i] > k) continue;
+        const age = u >= 1 ? 1 : clamp01((u - hh.u) / 0.07), col = HIT[hh.kind];
+        if (hh.kind === "trk") { c.fillStyle = col; c.globalAlpha = 0.85; c.fillRect(hh.x - 1.5, hh.y - 1.5, 3, 3); }
+        else if (hh.kind === "rich") { c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = 1.2; c.beginPath(); c.arc(hh.x, hh.y, 6, 0, 7); c.stroke(); }
+        else if (hh.kind === "mu") { c.fillStyle = col; c.globalAlpha = 0.95; c.fillRect(hh.x - 2.5, hh.y - 6, 5, 12); }
+        else { const r = 4 + 3.2 * Math.log10(1 + hh.E); c.fillStyle = col; c.globalAlpha = 0.5; c.beginPath(); c.arc(hh.x, hh.y, r, 0, 7); c.fill(); }
+        c.globalAlpha = 1;
+        if (age < 1) glow(c, hh.x, hh.y, hh.kind === "trk" ? 9 : 22, col, 1 - age);
+      }
+    }
+  }
+
   function drawDisplay() {
     const cv = $("#evd"); const { c, w, h } = ctxFor(cv);
     c.fillStyle = "#0b0e19"; c.fillRect(0, 0, w, h);
     const had = S.mode === "missions" && S.mission === "hadron";
     $("#legend").hidden = had;
     if (had) { drawString(c, w, h, S.lastHad, S.hadT ?? 1); $("#dtag").textContent = "Lund string picture · schematic"; return; }
-    if (S.det === "LHCb") drawLHCb(c, w, h, S.lastEv); else drawCMS(c, w, h, S.lastEv);
+    const u = S.anim ? S.anim.u : 1;
+    if (S.det === "LHCb") drawLHCb(c, w, h, S.lastEv, u); else drawCMS(c, w, h, S.lastEv, u);
     $("#dtag").innerHTML = S.det === "LHCb" ? "LHCb-like · top view (x–z) · toy geometry" : "CMS-like · transverse view (x–y) · toy geometry";
-    if (S.lastEv) drawVertexInset(c, w, h, S.lastEv);
+    if (S.lastEv) drawVertexInset(c, w, h, S.lastEv, u);
+    if (S.lastEv && (S.anim || S.trigShown === S.lastEv)) drawOverlay(c, w, h, S.lastEv, u);
   }
 
-  function drawLHCb(c, w, h, ev) {
+  // A soft spray of other particles from the same proton collision (illustrative, not part of the analysis).
+  function makeSpray() {
+    const out = [];
+    for (let i = 0; i < 18; i++) out.push({ tx: (Math.random() - 0.5) * 0.7, q: Math.random() < 0.5 ? -1 : 1, p: 1.5 + 12 * Math.random() ** 2, zEnd: 2 + 12 * Math.random(), phi: Math.random() * 2 * Math.PI, pt: 0.3 + 1.6 * Math.random() ** 1.5, rEnd: 0.6 + 1.6 * Math.random() });
+    return out;
+  }
+  function sprayAlpha(u) { return u < U_COLL ? 0 : 0.42 * (1 - clamp01((u - 0.55) / 0.4)); }
+
+  function drawLHCb(c, w, h, ev, u = 1) {
     const z0 = -0.8, z1 = 20.6, xr = 5.6;
     const s = Math.min((w - 20) / (z1 - z0), (h - 40) / (2 * xr));
+    if (!(s > 0)) return; // canvas not laid out yet
     const ox = 10 - z0 * s, oy = h / 2;
-    const Z = (z) => ox + z * s, Xp = (x) => oy - x * s;
+    const Z = (z) => ox + z * s, Xp = (x) => oy - Math.max(-xr, Math.min(xr, x)) * s;
     const box = (za, zb, xa, label, fill, stroke) => {
       c.fillStyle = fill; c.fillRect(Z(za), Xp(xa), (zb - za) * s, 2 * xa * s);
       if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.strokeRect(Z(za), Xp(xa), (zb - za) * s, 2 * xa * s); }
       if (label && (zb - za) * s > 26) { c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "center"; c.fillText(label, Z((za + zb) / 2), Xp(xa) - 5); }
     };
-    // acceptance cone (300 mrad and 15 mrad)
     c.strokeStyle = "rgba(142,164,255,.25)"; c.setLineDash([5, 5]); c.lineWidth = 1;
     for (const th of [0.3, -0.3, 0.015, -0.015]) { c.beginPath(); c.moveTo(Z(0), Xp(0)); c.lineTo(Z(z1), Xp(Math.tan(th) * z1)); c.stroke(); }
     c.setLineDash([]);
@@ -136,33 +198,59 @@
     box(9.5, 11.9, 3.5, "RICH2", "rgba(255,255,255,.05)", "rgba(255,255,255,.18)");
     box(12.5, 13.3, 3.9, "ECAL", "rgba(95,211,154,.16)");
     box(13.3, 15.0, 4.3, "HCAL", "rgba(240,179,90,.14)");
-    for (let k = 0; k < 4; k++) { const za = 15.3 + k * 1.2; box(za, za + 0.25, 4.2 + k * 0.3, k === 0 ? "" : "", "rgba(255,111,168,.25)"); if (k < 3) box(za + 0.3, za + 1.1, 4.2 + k * 0.3, "", "rgba(255,255,255,.04)"); }
+    for (let k = 0; k < 4; k++) { const za = 15.3 + k * 1.2; box(za, za + 0.25, 4.2 + k * 0.3, "", "rgba(255,111,168,.25)"); if (k < 3) box(za + 0.3, za + 1.1, 4.2 + k * 0.3, "", "rgba(255,255,255,.04)"); }
     c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "center"; c.fillText("Muon", Z(17.2), Xp(5.1) - 5);
     c.fillStyle = "#59607a"; c.textAlign = "left"; c.fillText("z →  (beam axis, m)", Z(0.2), h - 8 > Xp(-5.6) ? Xp(-5.6) + 14 : h - 8);
-    if (!ev) return;
-    const zm = 5.3;
-    for (const f of ev.final) {
-      const p = f.p4, pp = FL.pmag(p), col = colorOf(f), seen = f.det && f.det.seen, t = f.part.track;
-      const zA = f.vtx[2] / 1000, xA = f.vtx[0] / 1000;
-      c.globalAlpha = seen ? 1 : 0.28; c.strokeStyle = col; c.lineWidth = seen ? 2 : 1.4;
-      c.setLineDash(t === "gamma" || t === "n" ? [5, 4] : t === "nu" ? [1.5, 4] : []);
-      let pts = [];
-      if (p.pz <= 0) { const L = 1.5; pts = [[zA, xA], [zA + L * p.pz / pp, xA + L * p.px / pp]]; }
-      else {
-        const tx = p.px / p.pz, q = Math.abs(f.part.charge) > 0.5 ? Math.sign(f.part.charge) : 0;
-        const zEnd = t === "mu" ? (f.det && f.det.muonId ? 19.9 : 15.6) : t === "e" || t === "gamma" ? 12.9 : t === "nu" ? 20.5 : 14.2;
-        if (q && zEnd > zm && zA < zm) {
-          const xk = xA + tx * (zm - zA), tx2 = tx - q * 0.3 * 4.0 / Math.max(pp, 0.3);
-          pts = [[zA, xA], [zm, xk], [zEnd, xk + tx2 * (zEnd - zm)]];
-        } else pts = [[zA, xA], [zEnd, xA + tx * (zEnd - zA)]];
+    // the beams
+    c.strokeStyle = "rgba(255,255,255,.10)"; c.beginPath(); c.moveTo(Z(z0), Xp(0)); c.lineTo(Z(z1), Xp(0)); c.stroke();
+    if (u < 1 && S.anim) {
+      const k = clamp01(u / U_COLL);
+      if (k < 1) { glow(c, Z(z0) + (Z(0) - Z(z0)) * k, Xp(0), 16, "#8ea4ff", 0.9); glow(c, Z(z1) + (Z(0) - Z(z1)) * k, Xp(0), 16, "#ff6fa8", 0.9); }
+      const fl = 1 - clamp01((u - U_COLL) / 0.2);
+      if (u >= U_COLL && fl > 0) { glow(c, Z(0), Xp(0), 26 + 60 * (1 - fl), "#ffffff", fl); }
+      const sa = sprayAlpha(u);
+      if (sa > 0) {
+        const kk = clamp01((u - U_COLL) / U_TRAVEL);
+        c.strokeStyle = "#9aa3b8"; c.lineWidth = 1; c.globalAlpha = sa;
+        for (const sp of S.anim.spray) {
+          const zE = sp.zEnd * kk, zm = 5.3, kink = zE > zm, tx2 = sp.tx - sp.q * 0.3 * 4 / sp.p;
+          c.beginPath(); c.moveTo(Z(0), Xp(0));
+          if (kink) { c.lineTo(Z(zm), Xp(sp.tx * zm)); c.lineTo(Z(zE), Xp(sp.tx * zm + tx2 * (zE - zm))); } else c.lineTo(Z(zE), Xp(sp.tx * zE));
+          c.stroke();
+        }
+        c.globalAlpha = 1;
       }
-      c.beginPath(); pts.forEach(([z, x], i) => { const X0 = Z(z), Y0 = Xp(Math.max(-xr, Math.min(xr, x))); i ? c.lineTo(X0, Y0) : c.moveTo(X0, Y0); }); c.stroke();
-      c.setLineDash([]); c.globalAlpha = 1;
     }
+    if (!ev) return;
+    const geos = geosFor(ev, `L${w}x${h}`, () => ev.final.map((f) => {
+      const p = f.p4, pp = FL.pmag(p), seen = !!(f.det && f.det.seen), t = f.part.track;
+      const g = { f, col: colorOf(f), seen, dash: t === "gamma" || t === "n" ? [5, 4] : t === "nu" ? [1.5, 4] : [], w: seen ? 2 : 1.4, pts: [], hits: [], t0: startU(f) };
+      const zA = f.vtx[2] / 1000, xA = f.vtx[0] / 1000;
+      if (p.pz <= 0) { const L = 1.5; g.pts = [[Z(zA), Xp(xA)], [Z(zA + L * p.pz / pp), Xp(xA + L * p.px / pp)]]; return finishGeo(g); }
+      const tx = p.px / p.pz, q = Math.abs(f.part.charge) > 0.5 ? Math.sign(f.part.charge) : 0, zm = 5.3;
+      const zEnd = t === "mu" ? (f.det && f.det.muonId ? 19.9 : 15.6) : t === "e" || t === "gamma" ? 12.9 : t === "nu" ? 20.5 : 14.2;
+      const kink = q && zEnd > zm && zA < zm, tx2 = kink ? tx - q * 0.3 * 4.0 / Math.max(pp, 0.3) : tx;
+      const xz = (z) => (kink && z > zm ? xA + tx * (zm - zA) + tx2 * (z - zm) : xA + tx * (z - zA));
+      const N = 60;
+      for (let i = 0; i <= N; i++) { const z = zA + (zEnd - zA) * i / N; g.pts.push([Z(z), Xp(xz(z))]); }
+      const st = [];
+      if (q && seen) { [0.12, 0.3, 0.48, 0.66].forEach((z) => st.push([z, "trk"])); st.push([1.6, "rich"], [2.5, "trk"], [7.95, "trk"], [8.6, "trk"], [9.25, "trk"], [10.7, "rich"]); }
+      if ((t === "e" || t === "gamma") && seen) st.push([12.6, "ecal"]);
+      else if (t === "mu") { if (f.det && f.det.muonId) [15.42, 16.62, 17.82, 19.02].forEach((z) => st.push([z, "mu"])); }
+      else if (t !== "nu" && (seen || (t === "n" && f.det && f.det.eta > 2 && f.det.eta < 4.5))) st.push([13.8, "hcal"]);
+      for (const [z, kind] of st) {
+        if (z <= zA + 0.005 || z > zEnd) continue;
+        const i = Math.max(1, Math.min(N, Math.round((z - zA) / (zEnd - zA) * N)));
+        g.hits.push({ i, kind, x: Z(z), y: Xp(xz(z)), E: p.E });
+      }
+      return finishGeo(g);
+    }));
+    drawGeos(c, geos, u);
   }
 
-  function drawCMS(c, w, h, ev) {
+  function drawCMS(c, w, h, ev, u = 1) {
     const R = 7.6, s = (Math.min(w * 0.72, h) - 24) / (2 * R), cx = Math.min(w * 0.38, w / 2), cy = h / 2;
+    if (!(s > 0)) return; // canvas not laid out yet
     const ring = (r1, r2, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(cx, cy, r2 * s, 0, 2 * Math.PI); c.arc(cx, cy, r1 * s, 0, 2 * Math.PI, true); c.fill(); };
     ring(0.03, 1.1, "rgba(142,164,255,.13)");
     ring(1.29, 1.75, "rgba(95,211,154,.16)");
@@ -173,7 +261,6 @@
     c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "left";
     const lab = (t, r) => c.fillText(t, cx + r * s * 0.71 + 4, cy - r * s * 0.71);
     lab("Tracker", 1.0); lab("ECAL", 1.6); lab("HCAL", 2.6); lab("Solenoid 3.8 T", 3.05); lab("Muon stations", 6.0);
-    // r–z inset (wide screens only)
     const showRZ = w > 540;
     const iw = Math.min(210, w * 0.3), ih = iw * 0.62, ix = w - iw - 12, iy = h - ih - 30;
     const zs = iw / 22, ZZ = (z) => ix + iw / 2 + z * zs, RR = (r) => iy + ih - 6 - r * zs;
@@ -183,34 +270,65 @@
       c.fillStyle = "rgba(255,111,168,.18)"; c.fillRect(ZZ(-6.6), RR(7.4), 13.2 * zs, 3.4 * zs);
       c.fillStyle = "#7d859c"; c.fillText("r–z view: |η| < 2.5 tracker", ix + 4, iy + 13);
     }
-    if (!ev) return;
-    for (const f of ev.final) {
-      const p = f.p4, col = colorOf(f), seen = f.det && f.det.seen, t = f.part.track;
-      const q = Math.abs(f.part.charge) > 0.5 ? Math.sign(f.part.charge) : 0, ptv = FL.pt(p);
-      c.globalAlpha = seen ? 1 : 0.28; c.strokeStyle = col; c.lineWidth = seen ? 2 : 1.4;
-      c.setLineDash(t === "gamma" || t === "n" ? [5, 4] : t === "nu" ? [1.5, 4] : []);
-      const rStop = t === "mu" ? (f.det && f.det.muonId ? 7.35 : 3.3) : t === "e" || t === "gamma" ? 1.5 : t === "nu" ? 7.6 : 2.4;
-      let x = f.vtx[0] / 1000, y = f.vtx[1] / 1000, ph = Math.atan2(p.py, p.px), sTot = 0;
-      c.beginPath(); c.moveTo(cx + x * s, cy - y * s);
-      const ds = 0.02;
+    // helix stepping in the solenoid (3.8 T inside, −1.8 T in the return yoke), shared by tracks and spray
+    const helix = (x, y, ph, q, ptv, rStop, onLayer) => {
+      const pts = [[cx + x * s, cy - y * s]], ds = 0.02; let sTot = 0, rPrev = Math.hypot(x, y);
       while (sTot < 14) {
         const r = Math.hypot(x, y); if (r >= rStop) break;
         const B = r < 2.95 ? 3.8 : r < 3.15 ? 0 : -1.8;
         if (q && ptv > 0) ph += -q * 0.3 * B / ptv * ds;
         x += Math.cos(ph) * ds; y += Math.sin(ph) * ds; sTot += ds;
-        c.lineTo(cx + x * s, cy - y * s);
-        if (q && ptv > 0 && B && sTot > 2 * Math.PI * ptv / (0.3 * 3.8) + 0.05) break; // looper
+        pts.push([cx + x * s, cy - y * s]);
+        const rN = Math.hypot(x, y); if (onLayer) onLayer(rPrev, rN, pts.length - 1); rPrev = rN;
+        if (q && ptv > 0 && B && sTot > 2 * Math.PI * ptv / (0.3 * 3.8) + 0.05) break;
       }
-      c.stroke();
-      // r–z inset
-      const th = 2 * Math.atan(Math.exp(-FL.eta(p))), dirz = Math.cos(th), dirr = Math.sin(th);
-      const Lmax = Math.min(dirr > 1e-6 ? Math.min(rStop, 7.4) / dirr : 99, Math.abs(dirz) > 1e-6 ? 10.5 / Math.abs(dirz) : 99);
-      if (showRZ) { c.beginPath(); c.moveTo(ZZ(0), RR(0)); c.lineTo(ZZ(dirz * Lmax), RR(dirr * Lmax)); c.stroke(); }
+      return pts;
+    };
+    if (u < 1 && S.anim) {
+      const k = clamp01(u / U_COLL);
+      if (k < 1) { c.setLineDash([4, 5]); c.lineWidth = 2; c.strokeStyle = "rgba(142,164,255,.8)"; c.beginPath(); c.arc(cx, cy, Math.max(1, (1 - k) * 3.4 * s), 0, 7); c.stroke(); c.strokeStyle = "rgba(255,111,168,.8)"; c.beginPath(); c.arc(cx, cy, Math.max(1, (1 - k) * 2.6 * s), 0, 7); c.stroke(); c.setLineDash([]); }
+      const fl = 1 - clamp01((u - U_COLL) / 0.2);
+      if (u >= U_COLL && fl > 0) glow(c, cx, cy, 26 + 60 * (1 - fl), "#ffffff", fl);
+      const sa = sprayAlpha(u);
+      if (sa > 0) {
+        if (!S.anim.cmsSpray) S.anim.cmsSpray = S.anim.spray.map((sp) => { const pts = helix(0, 0, sp.phi, sp.q, sp.pt, sp.rEnd); const g = finishGeo({ pts }); return g; });
+        const kk = clamp01((u - U_COLL) / U_TRAVEL);
+        c.strokeStyle = "#9aa3b8"; c.lineWidth = 1; c.globalAlpha = sa;
+        for (const g of S.anim.cmsSpray) { const L = g.len * kk; c.beginPath(); c.moveTo(g.pts[0][0], g.pts[0][1]); for (let i = 1; i < g.pts.length && g.cum[i] <= L; i++) c.lineTo(g.pts[i][0], g.pts[i][1]); c.stroke(); }
+        c.globalAlpha = 1;
+      }
+    }
+    if (!ev) return;
+    const LAYERS = [0.04, 0.07, 0.11, 0.16, 0.25, 0.33, 0.43, 0.55, 0.67, 0.79, 0.91, 1.05], MUST = [4.2, 5.1, 6.1, 7.1];
+    const geos = geosFor(ev, `C${w}x${h}`, () => ev.final.map((f) => {
+      const p = f.p4, seen = !!(f.det && f.det.seen), t = f.part.track;
+      const q = Math.abs(f.part.charge) > 0.5 ? Math.sign(f.part.charge) : 0, ptv = FL.pt(p);
+      const g = { f, col: colorOf(f), seen, dash: t === "gamma" || t === "n" ? [5, 4] : t === "nu" ? [1.5, 4] : [], w: seen ? 2 : 1.4, hits: [], t0: startU(f) };
+      const muId = !!(f.det && f.det.muonId);
+      const rStop = t === "mu" ? (muId ? 7.35 : 3.3) : t === "e" || t === "gamma" ? 1.5 : t === "nu" ? 7.6 : 2.4;
+      const pend = [];
+      g.pts = helix(f.vtx[0] / 1000, f.vtx[1] / 1000, Math.atan2(p.py, p.px), q, ptv, rStop, (r0, r1, i) => {
+        if (q && seen) for (const L of LAYERS) if (r0 < L && r1 >= L) pend.push(["trk", i]);
+        if (muId) for (const L of MUST) if (r0 < L && r1 >= L) pend.push(["mu", i]);
+      });
+      const last = g.pts.length - 1;
+      if ((t === "e" || t === "gamma") && seen) pend.push(["ecal", last]);
+      else if (t !== "mu" && t !== "nu" && (seen || (t === "n" && f.det && Math.abs(f.det.eta) < 3))) pend.push(["hcal", last]);
+      g.hits = pend.map(([kind, i]) => ({ kind, i, x: g.pts[i][0], y: g.pts[i][1], E: p.E }));
+      g.rz = (() => { const th = 2 * Math.atan(Math.exp(-FL.eta(p))), dirz = Math.cos(th), dirr = Math.sin(th); const Lmax = Math.min(dirr > 1e-6 ? Math.min(rStop, 7.4) / dirr : 99, Math.abs(dirz) > 1e-6 ? 10.5 / Math.abs(dirz) : 99); return [ZZ(dirz * Lmax), RR(dirr * Lmax)]; })();
+      return finishGeo(g);
+    }));
+    drawGeos(c, geos, u);
+    if (showRZ) for (const g of geos) {
+      const k = u >= 1 ? 1 : clamp01((u - g.t0) * g.v / Math.max(1, g.len));
+      if (k <= 0) continue;
+      c.globalAlpha = g.seen ? 1 : 0.28; c.strokeStyle = g.col; c.lineWidth = g.seen ? 1.6 : 1.1; c.setLineDash(g.dash);
+      c.beginPath(); c.moveTo(ZZ(0), RR(0)); c.lineTo(ZZ(0) + (g.rz[0] - ZZ(0)) * k, RR(0) + (g.rz[1] - RR(0)) * k); c.stroke();
       c.setLineDash([]); c.globalAlpha = 1;
     }
   }
 
-  function drawVertexInset(c, w, h, ev) {
+  function drawVertexInset(c, w, h, ev, u = 1) {
     const heavy = ev.parts.filter((x) => x.end && x.flight > 1e-4);
     if (!heavy.length) return;
     const iw = Math.min(200, w * 0.32), ih = 104, ix = 10, iy = 10;
@@ -222,18 +340,49 @@
     const PT = (v) => { const [a, b] = proj(v); return [ox + a * sc, oy - b * sc]; };
     c.save(); c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
     for (const f of ev.final) {
+      const k = u >= 1 ? 1 : clamp01((u - startU(f)) / 0.12);
+      if (k <= 0) continue;
       const [x0, y0] = PT(f.vtx), p = f.p4; const [dx, dy] = lhcb ? [p.pz, p.px] : [p.px, p.py]; const n = Math.hypot(dx, dy) || 1;
       c.strokeStyle = colorOf(f); c.globalAlpha = f.det && f.det.seen ? 0.95 : 0.3; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (dx / n) * iw * 0.45, y0 - (dy / n) * iw * 0.45); c.stroke();
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (dx / n) * iw * 0.45 * k, y0 - (dy / n) * iw * 0.45 * k); c.stroke();
     }
     c.globalAlpha = 1;
-    for (const x of heavy) { const [a0, b0] = PT(x.vtx), [a1, b1] = PT(x.end); c.strokeStyle = "#fff"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(a0, b0); c.lineTo(a1, b1); c.stroke(); c.setLineDash([]); c.fillStyle = "#fff"; c.beginPath(); c.arc(a1, b1, 2.6, 0, 7); c.fill(); }
+    for (const x of heavy) {
+      const kids = x.children.map((i) => ev.parts[i]), tEnd = kids.length ? Math.min(...kids.map(startU)) : 1, tBeg = startU(x);
+      const k = u >= 1 ? 1 : clamp01((u - tBeg) / Math.max(0.01, tEnd - tBeg));
+      if (k <= 0) continue;
+      const [a0, b0] = PT(x.vtx), [a1, b1] = PT(x.end), ax = a0 + (a1 - a0) * k, by = b0 + (b1 - b0) * k;
+      c.strokeStyle = "#fff"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(a0, b0); c.lineTo(ax, by); c.stroke(); c.setLineDash([]);
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(ax, by, 2.6, 0, 7); c.fill();
+      if (k >= 1 && u < 1) glow(c, a1, b1, 14, "#ffffff", 1 - clamp01((u - tEnd) / 0.08));
+    }
     c.fillStyle = "#ffd6e6"; c.beginPath(); const [px, py] = PT([0, 0, 0]); c.arc(px, py, 3, 0, 7); c.fill();
     c.restore();
     const root = ev.parts[0];
     c.fillStyle = "#c9cfdd"; c.font = `11px ${FONT}`; c.textAlign = "left";
     c.fillText(`vertex zoom (${lhcb ? "z–x" : "x–y"}, mm)`, ix + 6, iy + 13);
     if (root.flight != null) c.fillText(`flight ${root.flight.toFixed(2)} mm · t = ${root.tTrue.toFixed(2)} ps`, ix + 6, iy + ih - 6);
+  }
+
+  // During a replay: the trigger decision and the decay, written on the display (so a recorded clip explains itself).
+  function drawOverlay(c, w, h, ev, u) {
+    const a = clamp01((u - 0.8) / 0.06);
+    c.font = `600 13px ${FONT}`; c.textAlign = "center";
+    if (a > 0) {
+      const txt = ev.trigger ? `Trigger fired: ${ev.trigger}${ev.reco ? ` · m = ${ev.mass.toFixed(3)} GeV` : " · not fully reconstructed"}` : "No trigger: the event is not recorded";
+      const tw = c.measureText(txt).width + 24, y = h - 40;
+      const x = S.det === "CMS" ? Math.max(tw / 2 + 8, Math.min(Math.min(w * 0.38, w / 2), w - tw / 2 - 8 - (w > 540 ? Math.min(210, w * 0.3) + 12 : 0))) : w / 2;
+      c.globalAlpha = a; c.fillStyle = ev.trigger ? "rgba(95,211,154,.18)" : "rgba(255,111,168,.16)"; c.strokeStyle = ev.trigger ? "rgba(95,211,154,.7)" : "rgba(255,111,168,.6)";
+      c.beginPath(); c.roundRect(x - tw / 2, y - 16, tw, 26, 13); c.fill(); c.stroke();
+      c.fillStyle = "#e8ebf4"; c.fillText(txt, x, y + 2); c.globalAlpha = 1;
+    }
+    if (!(S.anim && S.anim.rec)) return;
+    // a recorded clip carries its own labels (the HTML legend and tag are not part of the video)
+    c.font = `11px ${FONT}`; c.textAlign = "right"; c.fillStyle = "rgba(201,207,221,.8)";
+    c.fillText(`Flavour Lab · ${plainName(ev.parts[0].id)} → ${ev.parts[0].children.map((i) => plainName(ev.parts[i].id)).join(" ")} · toy simulation`, w - 12, h - 10);
+    c.fillText(S.det === "LHCb" ? "LHCb-like · top view (x–z) · toy geometry" : "CMS-like · transverse view (x–y) · toy geometry", w - 12, 18);
+    c.textAlign = "left"; let x = 10;
+    for (const [n, col] of [["μ", TRK.mu], ["e", TRK.e], ["π", TRK.pi], ["K", TRK.K], ["p", TRK.p], ["γ", TRK.gamma]]) { c.fillStyle = col; c.fillRect(x, h - 14, 12, 3); c.fillStyle = "rgba(201,207,221,.85)"; c.fillText(n, x + 15, h - 9); x += 34; }
   }
 
   // Lund string schematic for the hadronisation mission
@@ -543,30 +692,56 @@
   }
 
   /* ================= sandbox ================= */
-  const PARENTS = [["Beauty", ["B+", "B-", "B0", "B0bar", "Bs0", "Bs0bar", "Lambdab0", "Lambdab0bar", "Bc+"]], ["Charm & charmonium", ["D0", "D0bar", "D+", "D-", "Ds+", "Lambdac+", "Jpsi", "psi2S", "Upsilon1S"]], ["Light", ["K+", "K-", "K0S", "pi+", "pi0", "rho0", "omega", "phi", "eta", "Lambda", "n", "p"]], ["Leptons", ["tau-", "mu-"]], ["Quarks (try it)", ["b", "c", "t"]]];
+  const PARENTS = [
+    ["Beauty", ["B+", "B-", "B0", "B0bar", "Bs0", "Bs0bar", "Bc+", "Lambdab0", "Lambdab0bar", "Xib-", "Xib0"]],
+    ["Charm", ["D0", "D0bar", "D+", "D-", "Ds+", "Ds-", "D*+", "D*0", "Ds*+", "Lambdac+", "Xic+", "Xic0", "Omegac0"]],
+    ["Quarkonia", ["etac", "Jpsi", "chic1", "psi2S", "Upsilon1S", "Upsilon2S", "Upsilon3S"]],
+    ["Light mesons", ["K+", "K-", "K0S", "K0L", "K*0", "K*+", "pi+", "pi0", "eta", "etap", "rho0", "omega", "phi"]],
+    ["Hyperons & nucleons", ["Lambda", "Sigma+", "Sigma0", "Sigma-", "Xi0", "Xi-", "Omega-", "n", "p"]],
+    ["Leptons", ["tau-", "mu-"]], ["Quarks (try it)", ["b", "c", "t"]]];
   const PALETTE = [
     ["Leptons", ["e-", "e+", "mu-", "mu+", "tau-", "tau+", "nu_e", "nu_ebar", "nu_mu", "nu_mubar", "nu_tau", "nu_taubar"]],
-    ["Photon & light mesons", ["gamma", "pi+", "pi-", "pi0", "K+", "K-", "K0S", "eta", "rho0", "omega", "phi", "K*0", "K*0bar"]],
-    ["Baryons", ["p", "pbar", "n", "nbar", "Lambda", "Lambdabar"]],
-    ["Charm & charmonium", ["D0", "D0bar", "D+", "D-", "Ds+", "Ds-", "Lambdac+", "Lambdacbar-", "Jpsi", "psi2S"]],
+    ["Photon & light mesons", ["gamma", "pi+", "pi-", "pi0", "eta", "etap", "rho0", "rho+", "rho-", "omega", "phi"]],
+    ["Strange mesons", ["K+", "K-", "K0S", "K0L", "K*0", "K*0bar", "K*+", "K*-"]],
+    ["Baryons", ["p", "pbar", "n", "nbar", "Lambda", "Lambdabar", "Sigma+", "Sigma-", "Sigma0", "Xi-", "Xi0", "Omega-"]],
+    ["Charm", ["D0", "D0bar", "D+", "D-", "Ds+", "Ds-", "D*+", "D*-", "D*0", "D*0bar", "Lambdac+", "Lambdacbar-"]],
+    ["Quarkonia", ["etac", "Jpsi", "chic1", "psi2S", "Upsilon1S"]],
     ["Beauty", ["B+", "B-", "B0", "B0bar", "Bs0", "Bs0bar"]],
     ["Quarks & gluon (confinement test)", ["u", "ubar", "d", "dbar", "s", "sbar", "c", "cbar", "b", "bbar", "g"]],
   ];
-  const EXAMPLES = [["Bs0", ["mu+", "mu-"]], ["B+", ["Jpsi", "K+"]], ["B+", ["K+", "e+", "mu-"]], ["Jpsi", ["gamma", "gamma"]], ["B+", ["bbar", "u"]], ["p", ["e+", "pi0"]], ["B0", ["K+", "pi-"]], ["D0", ["K+", "K-"]], ["tau-", ["mu-", "nu_mubar", "nu_tau"]], ["B+", ["K+", "nu_e", "nu_ebar"]], ["Jpsi", ["p", "pbar"]], ["pi0", ["gamma", "gamma", "gamma"]]];
+  const EXAMPLES = [["Bs0", ["mu+", "mu-"]], ["B+", ["Jpsi", "K+"]], ["B+", ["K+", "e+", "mu-"]], ["Jpsi", ["gamma", "gamma"]], ["B+", ["bbar", "u"]], ["p", ["e+", "pi0"]], ["B0", ["K+", "pi-"]], ["D0", ["K+", "K-"]], ["tau-", ["mu-", "nu_mubar", "nu_tau"]], ["B+", ["K+", "nu_e", "nu_ebar"]], ["Jpsi", ["p", "pbar"]], ["pi0", ["gamma", "gamma", "gamma"]], ["Xi-", ["Lambda", "pi-"]], ["D*+", ["D0", "pi+"]], ["mu-", ["e-", "gamma"]], ["Lambdab0", ["Jpsi", "p", "K-"]]];
 
   function buildSandbox() {
     const sel = $("#sbParent");
     sel.innerHTML = PARENTS.map(([g, ids]) => `<optgroup label="${esc(g)}">${ids.map((id) => `<option value="${id}">${esc(plainName(id))}</option>`).join("")}</optgroup>`).join("");
     sel.value = S.sb.parent;
-    sel.onchange = () => { S.sb.parent = sel.value; S.sb.acc = null; renderSandbox(); };
+    sel.onchange = () => { S.sb.parent = sel.value; S.sb.acc = null; $("#sbFilter").value = ""; renderSandbox(); };
+    $("#sbFilter").oninput = () => renderDecayList();
     $("#sbPalette").innerHTML = PALETTE.map(([g, ids]) => `<div class="grp">${esc(g)}</div><div class="chips">${ids.map((id) => `<button class="chip ${P[id].colour !== 1 ? "q" : ""}" data-add="${id}" aria-label="Add ${esc(plainName(id))}">${H(id)}</button>`).join("")}</div>`).join("");
     $("#sbPalette").onclick = (e) => { const b = e.target.closest("[data-add]"); if (!b) return; if (S.sb.ds.length >= 6) return; S.sb.ds.push(b.dataset.add); S.sb.acc = null; renderSandbox(); };
     $("#sbClear").onclick = () => { S.sb.ds = []; S.sb.acc = null; renderSandbox(); };
     $("#sbExamples").innerHTML = EXAMPLES.map(([p, d], i) => `<button data-ex="${i}">${H(p)} → ${d.map(H).join(" ")}</button>`).join("");
-    $("#sbExamples").onclick = (e) => { const b = e.target.closest("[data-ex]"); if (!b) return; const [p, d] = EXAMPLES[+b.dataset.ex]; S.sb.parent = p; S.sb.ds = d.slice(); sel.value = p; S.sb.acc = null; renderSandbox(); };
+    $("#sbExamples").onclick = (e) => { const b = e.target.closest("[data-ex]"); if (!b) return; const [p, d] = EXAMPLES[+b.dataset.ex]; S.sb.parent = p; S.sb.ds = d.slice(); sel.value = p; S.sb.acc = null; $("#sbFilter").value = ""; renderSandbox(); };
+  }
+  const brShort = (d) => {
+    if (d.value == null) return "";
+    const v = d.value, e = Math.floor(Math.log10(Math.abs(v))), sup = (n) => minus(String(n)).replace(/[−0-9]/g, (ch) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["−0123456789".indexOf(ch)]);
+    const num = v >= 0.01 ? `${(100 * v).toPrecision(v >= 0.1 ? 3 : 2)}%` : `${(v / 10 ** e).toFixed(1)}×10${sup(e)}`;
+    return (d.limit ? "< " : "") + num;
+  };
+  function renderDecayList() {
+    const par = S.sb.parent, all = FL.decaysOf(par), q = ($("#sbFilter").value || "").trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    const list = all.filter((d) => { if (!terms.length) return true; const txt = d.daughters.map(plainName).join(" ").toLowerCase() + " " + d.daughters.join(" ").toLowerCase(); return terms.every((t) => txt.includes(t)); });
+    const show = list.slice(0, 80);
+    $("#sbDecH").innerHTML = `Measured decays of ${H(par)}`;
+    $("#sbDecays").innerHTML = show.length ? show.map((d, i) => `<button class="${d.limit ? "lim" : ""}" data-dec="${i}" title="PDG ${esc(d.pdgid)}${d.note ? " · " + esc(d.note) : ""}"><span>${d.daughters.map(H).join(" ")}</span><span class="br">${brShort(d)}</span></button>`).join("") : `<p class="hint">${all.length ? "No mode matches the filter." : "The PDG lists no exclusive mode for this parent that the game can show."}</p>`;
+    $("#sbDecN").textContent = all.length ? `${list.length} of ${all.length} PDG modes${list.length > show.length ? `, first ${show.length} shown: type to filter` : ""}. Click one to load it; upper limits in amber.` : "";
+    $("#sbDecays").onclick = (e) => { const b = e.target.closest("[data-dec]"); if (!b) return; S.sb.ds = show[+b.dataset.dec].daughters.slice(); S.sb.acc = null; renderSandbox(false); };
   }
   function plainName(id) { const d = document.createElement("div"); d.innerHTML = H(id).replace(/<span class="ovl">(.*?)<\/span>/g, "$1̄"); return d.textContent; }
-  function renderSandbox() {
+  function renderSandbox(list = true) {
+    if (list) renderDecayList();
     $("#sbChosen").innerHTML = `<b>${H(S.sb.parent)}</b><span class="arrow">→</span>` + (S.sb.ds.length ? S.sb.ds.map((id, i) => `<button data-rm="${i}" aria-label="Remove ${esc(plainName(id))}">${H(id)} ×</button>`).join("") : `<span class="hint">empty</span>`);
     $("#sbChosen").onclick = (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; S.sb.ds.splice(+b.dataset.rm, 1); S.sb.acc = null; renderSandbox(); };
     renderPanel();
@@ -580,7 +755,7 @@
       ${r.verdict !== "incomplete" ? `<ul class="checks">${r.checks.map((c) => `<li><span class="ic ${c.ok ? "ok" : c.level}">${c.ok ? "✓" : "✗"}</span><span>${esc(c.name)}<small>${c.detail}</small></span></li>`).join("")}</ul>
       <table class="kv"><tr><td>Interaction</td><td>${esc(r.interaction || "—")}</td></tr></table>
       <p style="font-size:.9rem;margin:.4rem 0">${r.process || ""}</p>${r.notes.map((n) => `<p class="hint">${n}</p>`).join("")}
-      <div class="callout" style="margin:.4rem 0">${r.pdg ? `PDG ${DATA.edition}: B = ${pdgBR(r.pdg)} <span class="hint">[${esc(r.pdg.pdgid)}${r.pdg.conjugate ? ", charge conjugate" : ""}]</span>` : "Not in this game's table of measured decays (v0.1 lists 36)."}</div>` : ""}
+      <div class="callout" style="margin:.4rem 0">${r.pdg ? `PDG ${DATA.edition}: B = ${pdgBR(r.pdg)} <span class="hint">[${esc(r.pdg.pdgid)}${r.pdg.conjugate ? ", charge conjugate" : ""}]</span>${r.pdg.note ? `<br><span class="hint">${esc(r.pdg.note)}</span>` : ""}` : `Not among the ${FL.nDecays()} PDG ${DATA.edition} modes imported into this game.`}</div>` : ""}
       <div class="row"><button class="primary" id="sbSim1" ${canSim ? "" : "disabled"}>Simulate 1</button><button id="sbSim500" ${canSim ? "" : "disabled"}>Simulate 500</button></div>
       ${r.verdict === "forbidden-sm" ? `<p class="hint">Simulated as if new physics allowed it, to see what the signal would look like.</p>` : ""}
       ${a ? `<h3 style="margin-top:.5rem">Visible invariant mass</h3><div class="hwrap short"><canvas id="h1"></canvas></div>
@@ -590,18 +765,158 @@
     if (canSim) { $("#sbSim1").onclick = () => sbRun(1); $("#sbSim500").onclick = () => sbRun(500); }
     if (a) drawHist($("#h1"), a.h, { xlabel: "visible mass [GeV]", vline: P[S.sb.parent].mass, vlabel: "parent mass" });
   }
+  // For the display only: the same decay with the parent aimed into the detector's acceptance.
+  function displayEvent(par) {
+    const inAcc = (p4) => { const e = FL.eta(p4); return S.det === "LHCb" ? e > 2.3 && e < 4.6 : Math.abs(e) < 2.2; };
+    for (let k = 0; k < 200; k++) {
+      const p4 = FL.produce(par, FL.prodKind(par));
+      if (!inAcc(p4) || FL.pt(p4) < 2) continue;
+      const ev = FL.simulate({ parent: par, decay: S.sb.ds.slice(), forceDecay: true, p4 }, S.det, { hyp: { K: "K", p: "p" } });
+      if (ev.final.length) return ev;
+    }
+    return null;
+  }
   function sbRun(n) {
     const par = S.sb.parent, M0 = P[par].mass;
     if (!S.sb.acc) S.sb.acc = { n: 0, reco: 0, miss: 0, h: new Hist(0, Math.max(0.5, M0 * 1.15), 60) };
     const a = S.sb.acc;
+    let shown = null;
     for (let i = 0; i < n; i++) {
       const ev = FL.simulate({ parent: par, decay: S.sb.ds.slice(), forceDecay: true }, S.det, { hyp: { K: "K", p: "p" } });
+      if (n === 1 && ev.final.length && !ev.final.some((f) => f.det && f.det.seen)) shown = displayEvent(par);
       if (!ev.final.length) { $("#evinfo").innerHTML = ev.parts[0].blocked ? "Below threshold: the daughters are heavier than the parent." : "This decay cannot be simulated."; return; }
       a.n++; keep(ev, n);
       if (ev.missing) a.miss++;
       if (ev.allSeen && ev.mass != null) { a.h.fill(ev.mass, true); if (ev.reco) a.reco++; }
     }
-    evInfo(S.lastEv); drawDisplay(); renderPanel();
+    if (shown) S.lastEv = shown;
+    evInfo(S.lastEv); renderPanel();
+    if (shown) $("#evinfo").insertAdjacentHTML("beforeend", `<br><span class="hint">That decay missed the detector; the one shown was chosen inside its acceptance for the display and is not counted.</span>`);
+    if (n === 1) startReplay(); else { S.anim = null; cancelAnimationFrame(anim); drawDisplay(); const t = SND.now(); if (t != null) SND.batch(t); }
+  }
+
+  /* ================= sound (Web Audio, synthesised: no audio files) ================= */
+  const SND = (() => {
+    let ac = null, out = null, dest = null, nbuf = null, on = store.get("sound", true);
+    function ctx() {
+      if (!on) return null;
+      try {
+        if (!ac) {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+          ac = new AC(); out = ac.createGain(); out.gain.value = 0.6;
+          const comp = ac.createDynamicsCompressor(); out.connect(comp); comp.connect(ac.destination);
+        }
+        if (ac.state === "suspended") ac.resume();
+        return ac;
+      } catch (e) { return null; }
+    }
+    const env = (g, t, a, d, pk) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(pk, 0.0002), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    function tone(f, t, a, d, pk, type = "sine", f2) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+      env(g, t, a, d, pk); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + 0.05);
+    }
+    function noise(t, dur, pk, freq, q = 1, type = "bandpass", f2) {
+      if (!nbuf) { nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const src = ac.createBufferSource(), bq = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = nbuf;
+      bq.type = type; bq.frequency.setValueAtTime(freq, t); if (f2) bq.frequency.exponentialRampToValueAtTime(f2, t + dur); bq.Q.value = q;
+      env(g, t, 0.006, dur, pk); src.connect(bq); bq.connect(g); g.connect(out); src.start(t); src.stop(t + dur + 0.05);
+    }
+    const play = (fn) => (...a) => { if (ctx()) try { fn(...a); } catch (e) { /* audio is optional */ } };
+    return {
+      get on() { return on; },
+      set(v) { on = v; store.set("sound", v); if (ac) (v ? ac.resume() : ac.suspend()); },
+      now() { const a = ctx(); return a ? a.currentTime : null; },
+      stream() { const a = ctx(); if (!a) return null; if (!dest) { dest = a.createMediaStreamDestination(); out.connect(dest); } return dest.stream; },
+      // bunches approaching, then the collision: a rising hiss, a filtered burst and a low thump
+      collide: play((t) => { noise(Math.max(ac.currentTime, t - 0.3), 0.3, 0.035, 500, 0.8, "bandpass", 3000); noise(t, 0.55, 0.16, 2200, 0.6, "lowpass", 110); tone(72, t, 0.004, 0.5, 0.32, "sine", 36); }),
+      hit: play((t, k = 0) => tone(1450 + 230 * (k % 5), t, 0.002, 0.04, 0.03, "triangle")),
+      rich: play((t) => tone(2300, t, 0.01, 0.2, 0.016, "sine", 3100)),
+      calo: play((t, big) => { noise(t, big ? 0.34 : 0.22, big ? 0.13 : 0.08, big ? 240 : 450, 0.8, "lowpass", 90); tone(big ? 92 : 140, t, 0.004, 0.26, big ? 0.11 : 0.07, "sine", 58); }),
+      muon: play((t, i) => { const f = [659.25, 783.99, 987.77, 1318.51][i % 4]; tone(f, t, 0.004, 0.75, 0.06); tone(f * 2.01, t, 0.004, 0.35, 0.018); }),
+      trigger: play((t, ok) => { if (ok) { tone(783.99, t, 0.01, 0.5, 0.07, "triangle"); tone(1174.66, t + 0.12, 0.01, 0.75, 0.07, "triangle"); } else tone(196, t, 0.01, 0.3, 0.05, "square", 150); }),
+      // the detector hall: a low two-oscillator hum under the replay
+      hum: play((t, dur) => { [55, 55.35, 110.2].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), pk = i === 2 ? 0.008 : 0.022; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + 0.35); g.gain.setValueAtTime(pk, t + dur - 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); }); }),
+      stretch: play((t, dur) => tone(98, t, dur * 0.92, 0.08, 0.05, "sawtooth", 294)),
+      snap: play((t) => { noise(t, 0.12, 0.11, 2600, 1.2); tone(523.25, t, 0.005, 0.55, 0.06, "triangle"); tone(659.25, t + 0.06, 0.005, 0.5, 0.04, "triangle"); }),
+      batch: play((t) => noise(t, 0.25, 0.05, 900, 0.6, "lowpass", 200)),
+    };
+  })();
+
+  /* ================= replay ================= */
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function scheduleSounds(ev) {
+    const t0 = SND.now(); if (t0 == null) return;
+    const T = (u) => t0 + 0.04 + u * ANIM_MS / 1000;
+    SND.hum(T(0), ANIM_MS / 1000 + 0.4);
+    SND.collide(T(U_COLL));
+    const geos = ev._geo ? ev._geo.list : [];
+    const hits = []; geos.forEach((g) => g.hits.forEach((hh) => hits.push(hh)));
+    hits.sort((a, b) => a.u - b.u);
+    const trk = hits.filter((hh) => hh.kind === "trk"), keep = Math.max(1, Math.ceil(trk.length / 30));
+    trk.forEach((hh, i) => { if (i % keep === 0) SND.hit(T(hh.u), i); });
+    let lastRich = -1;
+    hits.forEach((hh) => {
+      if (hh.kind === "rich" && hh.u - lastRich > 0.03) { SND.rich(T(hh.u)); lastRich = hh.u; }
+      else if (hh.kind === "ecal" || hh.kind === "hcal") SND.calo(T(hh.u), hh.kind === "hcal");
+      else if (hh.kind === "mu") SND.muon(T(hh.u), hh.ord || 0);
+    });
+    SND.trigger(T(0.8), !!ev.trigger);
+  }
+  function startReplay(done) {
+    cancelAnimationFrame(anim);
+    if (!S.lastEv) { if (done) done(); return; }
+    if (reduced()) { S.anim = null; drawDisplay(); const t = SND.now(); if (t != null) SND.trigger(t + 0.05, !!S.lastEv.trigger); if (done) done(); return; }
+    S.anim = { u: 0, spray: makeSpray(), rec: !!(done && done.rec) }; S.trigShown = null;
+    drawDisplay(); // builds the track geometry and hit times for this canvas
+    const ev = S.lastEv;
+    if (ev._geo) ev._geo.list.forEach((g) => { let n = 0; g.hits.forEach((hh) => { if (hh.kind === "mu") hh.ord = n++; }); });
+    scheduleSounds(ev);
+    const t0 = performance.now();
+    const step = (now) => {
+      if (S.lastEv !== ev || !S.anim) { S.anim = null; return; }
+      S.anim.u = Math.min(1, (now - t0) / ANIM_MS);
+      drawDisplay();
+      if (S.anim.u < 1) anim = requestAnimationFrame(step);
+      else { S.anim = null; S.trigShown = ev; drawDisplay(); if (done) done(); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  // Inside a Claude artifact the page saves files through the downloads capability; on the website, a plain link.
+  let DL = null;
+  try { if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { DL = d; }, () => {}); } catch (e) { /* not in an artifact */ }
+  // Record the replay of the current event as a short video (canvas + synthesised sound), where the browser allows it.
+  function recordClip() {
+    const link = $("#clipLink"), note = (m) => { $("#evinfo").innerHTML = m; };
+    if (!S.lastEv) { note("Record an event first: press <b>Collide</b> or <b>Simulate</b>."); return; }
+    const cv = $("#evd");
+    if (!window.MediaRecorder || !cv.captureStream) { note("This browser cannot record the display. Use a screen recorder instead."); return; }
+    let stream, rec;
+    try {
+      stream = cv.captureStream(30);
+      const as = SND.on ? SND.stream() : null; if (as) as.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+      const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    } catch (e) { note("Recording is blocked here (for example inside an embedded preview). Open the game in its own tab to record."); return; }
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: "video/webm" });
+      if (link.href && link.href.startsWith("blob:")) URL.revokeObjectURL(link.href);
+      link.href = URL.createObjectURL(blob); link.download = `flavour-lab-${S.det}-${plainName(S.lastEv.parts[0].id).replace(/[^A-Za-z0-9]+/g, "")}.webm`;
+      link.textContent = `Save clip (${Math.max(1, Math.round(blob.size / 1024))} KB)`; link.hidden = false;
+      link.onclick = DL ? (e) => {
+        e.preventDefault();
+        const name = link.download;
+        DL.save({ filename: name, data: blob }).catch(() => blob.arrayBuffer().then((buf) => DL.save({ filename: name, data: new Uint8Array(buf) }))).catch(() => { $("#evinfo").textContent = "The clip was not saved."; });
+      } : null;
+      $("#recBtn").disabled = false;
+    };
+    $("#recBtn").disabled = true; link.hidden = true;
+    rec.start();
+    const fin = () => setTimeout(() => { try { rec.stop(); } catch (e) { $("#recBtn").disabled = false; } }, 700);
+    fin.rec = true;
+    startReplay(fin);
   }
 
   /* ================= rendering & wiring ================= */
@@ -638,27 +953,34 @@
     $("#count").textContent = m.id === "hadron" ? `${a.pairs} b b̄ pairs` : `${a.gen} events · ${S.det}`;
   }
   let anim = null;
+  function playString() {
+    cancelAnimationFrame(anim);
+    const t = SND.now(); if (t != null) { SND.stretch(t + 0.02, 0.6); SND.snap(t + 0.65); }
+    if (reduced()) { S.hadT = 1; drawDisplay(); return; }
+    const t0 = performance.now();
+    const step = (now) => { S.hadT = Math.min(1, (now - t0) / 1400); drawDisplay(); if (S.hadT < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  function replayCurrent() { if (S.mode === "missions" && S.mission === "hadron") { if (S.lastHad) playString(); } else startReplay(); }
   function run(n) {
     if (S.mode === "sandbox") { batchShown = false; const r = FL.check(S.sb.parent, S.sb.ds); if (["allowed", "suppressed", "forbidden-sm"].includes(r.verdict)) sbRun(n); else $("#evinfo").innerHTML = "This decay is forbidden, so there is nothing to simulate. Change the final state."; updateCount(); return; }
     const m = currentMission();
     batchShown = false;
     m.collide(n);
-    if (m.animate && n === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      cancelAnimationFrame(anim); const t0 = performance.now();
-      const step = (now) => { S.hadT = Math.min(1, (now - t0) / 1400); drawDisplay(); if (S.hadT < 1) anim = requestAnimationFrame(step); };
-      anim = requestAnimationFrame(step);
-    } else { S.hadT = 1; drawDisplay(); }
+    if (m.animate) { if (n === 1) playString(); else { S.hadT = 1; drawDisplay(); const t = SND.now(); if (t != null) SND.batch(t); } }
+    else if (n === 1) startReplay();
+    else { S.anim = null; cancelAnimationFrame(anim); drawDisplay(); const t = SND.now(); if (t != null) SND.batch(t); }
     renderPanel(); refreshObjectives(); updateCount();
   }
   function setDet(d) {
-    S.det = d; store.set("det", d);
+    S.det = d; store.set("det", d); S.anim = null;
     $("#detLHCb").setAttribute("aria-pressed", d === "LHCb"); $("#detCMS").setAttribute("aria-pressed", d === "CMS");
     S.lastEv = null; if (S.mode === "sandbox") S.sb.acc = null;
     $("#evinfo").innerHTML = `Switched to the ${d}-like detector. Each detector keeps its own data.`;
     drawDisplay(); renderPanel(); if (S.mode === "missions") refreshObjectives(); updateCount();
   }
   function setMode(mode) {
-    S.mode = mode; S.lastEv = null;
+    S.mode = mode; S.lastEv = null; S.anim = null;
     $("#tabM").setAttribute("aria-selected", mode === "missions"); $("#tabS").setAttribute("aria-selected", mode === "sandbox");
     $("#missionsPane").hidden = mode !== "missions"; $("#sandboxPane").hidden = mode !== "sandbox";
     $("#run1").textContent = mode === "sandbox" ? "Simulate" : "Collide";
@@ -674,17 +996,30 @@
   $("#detCMS").onclick = () => setDet("CMS");
   $("#tabM").onclick = () => setMode("missions");
   $("#tabS").onclick = () => setMode("sandbox");
-  $("#mlist").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; S.mission = b.dataset.m; store.set("mission", S.mission); S.lastEv = null; S.lastHad = null; renderMissionList(); renderMissionView(); renderPanel(); drawDisplay(); updateCount(); $("#evinfo").innerHTML = "Press <b>Collide</b> (or the space bar) to record an event."; };
+  $("#mlist").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; S.mission = b.dataset.m; store.set("mission", S.mission); S.lastEv = null; S.anim = null; S.lastHad = null; renderMissionList(); renderMissionView(); renderPanel(); drawDisplay(); updateCount(); $("#evinfo").innerHTML = "Press <b>Collide</b> (or the space bar) to record an event."; };
   $("#run1").onclick = () => run(1);
   $("#run100").onclick = () => run(100);
   $("#run1000").onclick = () => run(1000);
   $("#run10k").onclick = () => run(10000);
-  $("#resetBtn").onclick = () => { if (S.mode === "sandbox") S.sb.acc = null; else if (S.acc[S.mission]) delete S.acc[S.mission][dkey(S.mission, S.det)]; S.lastEv = null; S.lastHad = null; drawDisplay(); renderPanel(); if (S.mode === "missions") refreshObjectives(); updateCount(); };
+  $("#replayBtn").onclick = () => replayCurrent();
+  $("#recBtn").onclick = () => recordClip();
+  const sndLabel = () => { $("#sndBtn").textContent = SND.on ? "Sound on" : "Sound off"; $("#sndBtn").setAttribute("aria-pressed", SND.on); };
+  $("#sndBtn").onclick = () => { SND.set(!SND.on); sndLabel(); };
+  sndLabel();
+  $("#nDec").textContent = FL.nDecays();
+  $("#resetBtn").onclick = () => { if (S.mode === "sandbox") S.sb.acc = null; else if (S.acc[S.mission]) delete S.acc[S.mission][dkey(S.mission, S.det)]; S.lastEv = null; S.anim = null; S.lastHad = null; drawDisplay(); renderPanel(); if (S.mode === "missions") refreshObjectives(); updateCount(); };
+  // The history-tour video is optional: the button appears only if play/flavour-history.mp4 exists next to this page.
+  if (location.protocol.startsWith("http")) try { fetch("flavour-history.mp4", { method: "HEAD" }).then((r) => { if (r.ok) $("#histBtn").hidden = false; }, () => {}); } catch (e) { /* offline */ }
+  $("#histBtn").onclick = () => { const v = $("#histVideo"); if (!v.src) v.src = "flavour-history.mp4"; $("#hist").hidden = false; $("#histClose").focus(); };
+  const closeHist = () => { $("#hist").hidden = true; $("#histVideo").pause(); $("#histBtn").focus(); };
+  $("#histClose").onclick = closeHist;
+  $("#hist").onclick = (e) => { if (e.target.id === "hist") closeHist(); };
   $("#aboutBtn").onclick = () => { $("#about").hidden = false; $("#aboutClose").focus(); };
   $("#aboutClose").onclick = () => { $("#about").hidden = true; $("#aboutBtn").focus(); };
   $("#about").onclick = (e) => { if (e.target.id === "about") $("#about").hidden = true; };
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("#about").hidden) { $("#about").hidden = true; return; }
+    if (e.key === "Escape" && !$("#hist").hidden) { $("#hist").hidden = true; $("#histVideo").pause(); return; }
     if (e.code === "Space" && !e.target.closest("input,select,textarea,button,[contenteditable]")) { e.preventDefault(); run(1); }
   });
   const ro = new ResizeObserver(() => { drawDisplay(); if (S.mode === "missions" || S.sb.acc) renderPanel(); });

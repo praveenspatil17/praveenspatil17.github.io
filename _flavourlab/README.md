@@ -6,9 +6,10 @@ A toy LHC flavour-physics simulator, served at `/play/` on the site. The folder 
 
 ```
 build_data.py        PDG data -> data.json (pip install pdg; works offline, PDG 2026 edition)
-data.json            31 particles, 36 decays, each with its PDG identifier
+data.json            54 particles, ~1960 PDG decay modes (upper limits included), each with its PDG identifier
 src/engine.js        physics: rule engine, phase space, production, toy detectors, simulation
-src/ui.js            missions, sandbox, event displays, histograms, analysis panels
+src/ui.js            missions, sandbox (with the PDG decay browser), animated event replays, synthesised sound,
+                     clip recording, histograms, analysis panels
 src/template.html    page layout and styles; build.py inlines data + engine + ui into it
 build.py             writes ../play/index.html (one self-contained file)
 test/engine.test.js  physics checks (run in CI before every deploy)
@@ -32,9 +33,13 @@ To refresh the particle data for a new PDG edition: `pip install -U pdg`, then `
 
 ## Adding things
 
-- **A particle:** add it to `PARTICLES` in `build_data.py` (MC ID, display HTML, quark content), rerun it, and add the antiparticle name in `ANTI_NAME`/`ANTI_HTML` in `engine.js`.
-- **A decay:** add `(parent, daughters, exact PDG description)` to `DECAYS` in `build_data.py`. The description must match the PDG database string exactly; the script stops if it doesn't.
+- **A particle:** add it to `PARTICLES` in `build_data.py` (MC ID, display HTML, quark content, antiparticle id and display), add its PDG decay-product spellings to `NAMES`, and rerun it. Its PDG decay modes are then imported automatically.
+- **Decays:** imported automatically. `build_data.py` reads every PDG branching fraction for each parent, keeps the modes whose products all map onto game particles (via `NAMES`), skips sums, wildcards, "+ c.c." and qualified descriptions, applies ½ for K⁰ → K⁰S (flagged), and checks charge, baryon and lepton-family numbers (searches for forbidden modes are kept as upper limits). `FIXES` corrects PDG naming shortcuts; `DERIVED` adds isospin shares for K* and ρ. The engine test checks that no measured mode is judged forbidden by the rule engine.
 - **A mission:** copy one `M({...})` block in `ui.js`. Each mission has `newAcc`, `objectives`, `notes` (KaTeX), `collide(n)` and `panel(el)`.
+
+## Replays and sound
+
+A single event (Collide, or Simulate 1 in the sandbox) is replayed over 2.6 s: bunches cross, tracks grow and light the detector layers they cross, the trigger decides. Sounds are synthesised with Web Audio (no audio files). **Record clip** captures the replay with its sound as a WebM video where the browser allows `MediaRecorder` (not inside sandboxed previews). Reduced-motion users get the final picture without the animation.
 
 ## Roadmap ideas
 

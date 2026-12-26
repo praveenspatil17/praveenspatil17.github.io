@@ -51,8 +51,9 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 </style>
 <header class="top">
   <a class="home" href="../">← Praveen S. Patil</a>
-  <div class="brand"><h1>Flavour Lab</h1><span>v0.1 · a toy LHC flavour-physics simulator</span></div>
+  <div class="brand"><h1>Flavour Lab</h1><span>v0.2 · a toy LHC flavour-physics simulator</span></div>
   <div class="seg" role="group" aria-label="Detector"><button id="detLHCb" aria-pressed="true">LHCb</button><button id="detCMS" aria-pressed="false">CMS</button></div>
+  <button id="histBtn" hidden>History tour ▶</button>
   <button id="aboutBtn">What is real here?</button>
 </header>
 
@@ -101,6 +102,8 @@ details.notes summary{cursor:pointer;font-weight:600;min-height:32px;display:fle
 .evinfo b{color:var(--ink);font-weight:600}
 .runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .runbar .count{margin-left:auto;color:var(--muted);font-size:.88rem}
+.cliplink{display:inline-flex;align-items:center;min-height:36px;padding:0 .7rem;border-radius:7px;background:var(--field);color:var(--ink);font-size:.9rem;text-decoration:none;border:1px solid var(--line)}
+.cliplink[hidden]{display:none}
 .hint{font-size:.82rem;color:var(--muted)}
 </style>
 
@@ -132,6 +135,12 @@ table.kv td:last-child{text-align:right}
 .sb-sec{padding:.8rem .9rem}
 .sb-sec h3{font-size:.95rem;margin:.1rem 0 .4rem}
 .sb-sec select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:.3rem .5rem;font-size:16px}
+.sbf{width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:.3rem .5rem;font-size:16px;margin-bottom:6px}
+.dlist{display:flex;flex-direction:column;gap:3px;max-height:270px;overflow:auto;padding-right:2px}
+.dlist button{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;text-align:left;min-height:32px;padding:.2rem .5rem;font-size:.88rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.dlist button:hover{border-color:var(--accent)}
+.dlist button .br{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dlist button.lim .br{color:var(--warn)}
 .palette{display:grid;gap:.45rem}
 .palette .grp{font-size:.75rem;color:var(--muted);margin-top:.2rem}
 .palette .chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -168,6 +177,9 @@ table.kv td:last-child{text-align:right}
         <div class="chosen" id="sbChosen" aria-live="polite"></div>
         <div class="row" style="margin-top:6px"><button id="sbClear">Clear</button><span class="hint">Click particles below to add them.</span></div>
       </section>
+      <section class="panel sb-sec"><h3 id="sbDecH">Measured decays</h3>
+        <input id="sbFilter" class="sbf" type="search" placeholder="Filter, e.g. mu, K*, nu" aria-label="Filter the measured decay modes">
+        <div class="dlist" id="sbDecays"></div><p class="hint" id="sbDecN"></p></section>
       <section class="panel sb-sec"><div class="palette" id="sbPalette"></div></section>
       <section class="panel sb-sec"><h3>Try these</h3><div class="examples" id="sbExamples"></div></section>
     </div>
@@ -186,6 +198,10 @@ table.kv td:last-child{text-align:right}
       <button id="run1000">× 1000</button>
       <button id="run10k">× 10 000</button>
       <button id="resetBtn">Reset data</button>
+      <button id="replayBtn" title="Play the last event again">Replay</button>
+      <button id="recBtn" title="Record the replay as a short video">Record clip</button>
+      <a id="clipLink" class="cliplink" hidden>Save clip</a>
+      <button id="sndBtn" aria-pressed="true">Sound on</button>
       <span class="count num" id="count"></span>
     </div>
   </section>
@@ -204,6 +220,13 @@ table.kv td:last-child{text-align:right}
 .modal ul{padding-left:1.1rem}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted)}}
 </style>
+<div class="modal" id="hist" hidden role="dialog" aria-modal="true" aria-labelledby="histTitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h2 id="histTitle">Flavour physics: a history tour</h2><button id="histClose">Close</button></div>
+    <video id="histVideo" controls playsinline preload="none" style="width:100%;border-radius:8px;background:#000"></video>
+    <p class="hint">From the 1947 V particles to the LHC anomalies, with sources in the video. Narration in a synthetic voice.</p>
+  </div>
+</div>
 <div class="modal" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="box">
     <div class="row" style="justify-content:space-between"><h2 id="aboutTitle">What is real here, and what is a toy</h2><button id="aboutClose">Close</button></div>
@@ -220,8 +243,12 @@ table.kv td:last-child{text-align:right}
         <tr><td data-l="Ingredient">Backgrounds</td><td data-l="Status"><span class="toy">Toy</span></td><td data-l="Source">Shapes and levels are illustrative. For B<sub>s</sub>→μμ the level is set so that 9 fb⁻¹ at LHCb gives about the 14% statistical precision of LHCb's 2021 measurement.</td></tr>
       </tbody>
     </table>
+    <h3>Decay table</h3>
+    <p>Every branching fraction the PDG lists for the parents in the game is read, and kept when each product in its description is a particle the game knows: <span id="nDec"></span> modes, upper limits included. Descriptions with sums, wildcards, "+ c.c.", generic states or qualifiers are skipped. A neutral kaon written K<sup>0</sup> is shown as K<sup>0</sup><sub>S</sub> with the factor ½ applied, and B → K ν ν̄ (summed over flavours) is shown with ν<sub>e</sub>. A few resonance channels (K*, ρ, μ decay) are set from isospin or ≈ 100% and marked "derived".</p>
+    <h3>Replays and sound</h3>
+    <p>A single event is replayed in time: the bunches cross, tracks grow out from the collision and light the layers they cross, and the trigger decides. The delay before the daughters of a displaced vertex appear is exaggerated so you can see it (real flight times are picoseconds). The grey spray of other particles from the same collision is decoration and takes no part in the analysis. Sounds are synthesised in the browser: a hum for the hall, a thump for the collision, clicks for tracker hits, a soft chime for Cherenkov light, a low thud for calorimeter showers, bells for the muon stations and a chord when the trigger fires.</p>
     <h3>Not simulated yet</h3>
-    <ul><li>Spin correlations, angular distributions, form factors, final-state radiation</li><li>Multiple scattering, material interactions, pile-up, real track finding</li><li>B mixing, CP violation, τ decays, K<sub>L</sub> and neutron showers</li></ul>
+    <ul><li>Spin correlations, angular distributions, form factors, final-state radiation</li><li>Multiple scattering, material interactions, pile-up, real track finding</li><li>B mixing, CP violation, K<sub>L</sub> and neutron showers (neutral hadrons only mark where they would shower)</li></ul>
     <h3>Units</h3>
     <p>GeV, mm, ps; ħ = c = 1 in formulas. CKM powers use λ = |V<sub>us</sub>| ≈ 0.225.</p>
     <p class="hint">Flavour Lab is an independent teaching tool. It is not affiliated with CERN, LHCb or CMS.</p>

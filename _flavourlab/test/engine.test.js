@@ -123,5 +123,28 @@ ok(res("LHCb", "Bs0", ["mu+", "mu-"]).sd < res("CMS", "Bs0", ["mu+", "mu-"]).sd,
   for (let i = 0; i < N; i++) c[FL.hadronizeB(i % 2 === 0).key]++;
   ok(near(c.s / (c.u + c.d), 0.122, 0.004) && near(c.L / (c.u + c.d), 0.259, 0.006), `fragmentation fs/(fu+fd) = ${(c.s / (c.u + c.d)).toFixed(3)}, fΛ/(fu+fd) = ${(c.L / (c.u + c.d)).toFixed(3)}`);
 }
+// --- the PDG decay table (v0.2): every measured mode passes the rule engine; charge balances everywhere
+{
+  ok(data.decays.length > 1500, `PDG table: ${data.decays.length} modes imported`);
+  let qBad = 0, judgedForbidden = [];
+  for (const d of data.decays) {
+    const q = d.daughters.reduce((a, x) => a + FL.P[x].charge, 0);
+    if (Math.abs(q - FL.P[d.parent].charge) > 1e-9) qBad++;
+    const r = FL.check(d.parent, d.daughters);
+    if (!d.limit && (r.verdict === "forbidden" || r.verdict === "forbidden-sm")) judgedForbidden.push(`${d.parent} → ${d.daughters.join(" ")}`);
+  }
+  ok(qBad === 0, "every imported mode conserves charge");
+  ok(judgedForbidden.length === 0, `no measured mode judged forbidden${judgedForbidden.length ? ": " + judgedForbidden.slice(0, 3).join("; ") : ""}`);
+  const jk = FL.findDecay("B0", ["Jpsi", "K0S"]);
+  ok(jk && /½/.test(jk.note || ""), "B0 → J/ψ K0 shown as K0S with the factor ½ flagged");
+  ok(FL.check("Bs0", ["p", "pbar", "K+", "pi-"]).tags.includes("through mixing"), "Bs0 → p p̄ K+ π− reached through B_s mixing");
+  ok(FL.check("mu-", ["e-", "gamma"]).verdict === "forbidden-sm", "μ → eγ is forbidden in the SM (a search)");
+  ok(FL.check("Jpsi", ["rho+", "rho-", "pi0"]).verdict !== "forbidden", "charged ρ± are not C eigenstates (no false C-parity veto)");
+  // τ and hyperon chains decay automatically
+  const tau = FL.simulate({ parent: "B0", decay: ["D-", "tau+", "nu_tau"] }, "LHCb");
+  ok(tau.parts.some((x) => x.id === "tau+" && x.children.length), "τ decays automatically in a chain");
+  let lam = 0; for (let i = 0; i < 200; i++) { const e = FL.simulate({ parent: "Xi-", decay: ["Lambda", "pi-"], prod: "prompt" }, "LHCb"); if (e.parts.some((x) => x.id === "Lambda" && x.children.length)) lam++; }
+  ok(lam > 20, `Ξ⁻ → Λ π⁻ → (p π⁻) π⁻ chains (${lam}/200 Λ decayed inside 3 m)`);
+}
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);
