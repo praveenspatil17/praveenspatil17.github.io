@@ -1,0 +1,1252 @@
+{
+ "edition": "2026",
+ "source": "PDG Review of Particle Physics via the pdg Python API (data CC BY 4.0)",
+ "particles": {
+  "e-": {
+   "mcid": 11,
+   "pdgid": "S003/2026",
+   "pdgName": "e-",
+   "html": "e<sup>\u2212</sup>",
+   "mass": 0.0005109989506900001,
+   "tau_s": null,
+   "ctau_mm": "inf",
+   "width": 0.0,
+   "charge": -1.0,
+   "J": "1/2",
+   "P": null,
+   "C": null,
+   "quarks": {},
+   "B": 0,
+   "L": [
+    1,
+    0,
+    0
+   ],
+   "kind": "lepton",
+   "track": "e"
+  },
+  "mu-": {
+   "mcid": 13,
+   "pdgid": "S004/2026",
+   "pdgName": "mu-",
+   "html": "\u03bc<sup>\u2212</sup>",
+   "mass": 0.1056583755,
+   "tau_s": 2.196981148893498e-06,
+   "ctau_mm": 658638.3788064457,
+   "width": 2.9959292110062035e-19,
+   "charge": -1.0,
+   "J": "1/2",
+   "P": null,
+   "C": null,
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    1,
+    0
+   ],
+   "kind": "lepton",
+   "track": "mu"
+  },
+  "tau-": {
+   "mcid": 15,
+   "pdgid": "S035/2026",
+   "pdgName": "tau-",
+   "html": "\u03c4<sup>\u2212</sup>",
+   "mass": 1.77693246513409,
+   "tau_s": 2.902908481725749e-13,
+   "ctau_mm": 0.08702700690856104,
+   "width": 2.2673811597694835e-12,
+   "charge": -1.0,
+   "J": "1/2",
+   "P": null,
+   "C": null,
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    1
+   ],
+   "kind": "lepton",
+   "track": "tau"
+  },
+  "nu_e": {
+   "mcid": 12,
+   "pdgid": "S001/2026",
+   "pdgName": "nu_e",
+   "html": "\u03bd<sub>e</sub>",
+   "mass": 0.0,
+   "tau_s": null,
+   "ctau_mm": "inf",
+   "width": 0.0,
+   "charge": 0.0,
+   "J": "1/2",
+   "P": null,
+   "C": null,
+   "quarks": {},
+   "B": 0,
+   "L": [
+    1,
+    0,
+    0
+   ],
+   "kind": "neutrino",
+   "track": "nu"
+  },
+  "nu_mu": {
+   "mcid": 14,
+   "pdgid": "S002/2026",
+   "pdgName": "nu_mu",
+   "html": "\u03bd<sub>\u03bc</sub>",
+   "mass": 0.0,
+   "tau_s": null,
+   "ctau_mm": "inf",
+   "width": 0.0,
+   "charge": 0.0,
+   "J": "1/2",
+   "P": null,
+   "C": null,
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    1,
+    0
+   ],
+   "kind": "neutrino",
+   "track": "nu"
+  },
+  "nu_tau": {
+   "mcid": 16,
+   "pdgid": "S036/2026",
+   "pdgName": "nu_tau",
+   "html": "\u03bd<sub>\u03c4</sub>",
+   "mass": 0.0,
+   "tau_s": null,
+   "ctau_mm": "inf",
+   "width": 0.0,
+   "charge": 0.0,
+   "J": "1/2",
+   "P": null,
+   "C": null,
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    1
+   ],
+   "kind": "neutrino",
+   "track": "nu"
+  },
+  "gamma": {
+   "mcid": 22,
+   "pdgid": "S000/2026",
+   "pdgName": "gamma",
+   "html": "\u03b3",
+   "mass": 0.0,
+   "tau_s": null,
+   "ctau_mm": "inf",
+   "width": 0.0,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "boson",
+   "track": "gamma"
+  },
+  "pi+": {
+   "mcid": 211,
+   "pdgid": "S008/2026",
+   "pdgName": "pi+",
+   "html": "\u03c0<sup>+</sup>",
+   "mass": 0.13957039098368132,
+   "tau_s": 2.603313199949126e-08,
+   "ctau_mm": 7804.536631565939,
+   "width": 2.5283166082854054e-17,
+   "charge": 1.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "d": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "pi"
+  },
+  "pi0": {
+   "mcid": 111,
+   "pdgid": "S009/2026",
+   "pdgName": "pi0",
+   "html": "\u03c0<sup>0</sup>",
+   "mass": 0.1349768277676847,
+   "tau_s": 8.425512205250367e-17,
+   "ctau_mm": 2.525905013921008e-05,
+   "width": 7.811987971364424e-09,
+   "charge": 0.0,
+   "J": "0",
+   "P": "-",
+   "C": "+",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "pi0"
+  },
+  "K+": {
+   "mcid": 321,
+   "pdgid": "S010/2026",
+   "pdgName": "K+",
+   "html": "K<sup>+</sup>",
+   "mass": 0.4936765994580406,
+   "tau_s": 1.237976028279926e-08,
+   "ctau_mm": 3711.3587646311653,
+   "width": 5.316742691007669e-17,
+   "charge": 1.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "s": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "K"
+  },
+  "K0S": {
+   "mcid": 310,
+   "pdgid": "S012/2026",
+   "pdgName": "K(S)0",
+   "html": "K<sup>0</sup><sub>S</sub>",
+   "mass": 0.4976107675312575,
+   "tau_s": 8.954327104067105e-11,
+   "ctau_mm": 26.844397322642994,
+   "width": 7.350636093035309e-15,
+   "charge": 0.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "mix": "K0"
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "KS"
+  },
+  "eta": {
+   "mcid": 221,
+   "pdgid": "S014/2026",
+   "pdgName": "eta",
+   "html": "\u03b7",
+   "mass": 0.54786187114402,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 1.307801461299518e-06,
+   "charge": 0.0,
+   "J": "0",
+   "P": "-",
+   "C": "+",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "pi0"
+  },
+  "rho0": {
+   "mcid": 113,
+   "pdgid": "M009/2026",
+   "pdgName": "rho(770)0",
+   "html": "\u03c1<sup>0</sup>",
+   "mass": 0.7752611563582926,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 0.14739133387028722,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  },
+  "omega": {
+   "mcid": 223,
+   "pdgid": "M001/2026",
+   "pdgName": "omega(782)0",
+   "html": "\u03c9",
+   "mass": 0.782655723752181,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 0.00868,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  },
+  "phi": {
+   "mcid": 333,
+   "pdgid": "M004/2026",
+   "pdgName": "phi(1020)0",
+   "html": "\u03c6",
+   "mass": 1.019459752114901,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 0.004248937147226261,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  },
+  "K*0": {
+   "mcid": 313,
+   "pdgid": "M018/2026",
+   "pdgName": "K^*(892)0",
+   "html": "K<sup>*0</sup>",
+   "mass": 0.8955564491633553,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 0.04707456128077299,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "d": 1,
+    "s": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  },
+  "p": {
+   "mcid": 2212,
+   "pdgid": "S016/2026",
+   "pdgName": "p",
+   "html": "p",
+   "mass": 0.9382720894300001,
+   "tau_s": null,
+   "ctau_mm": "inf",
+   "width": 0.0,
+   "charge": 1.0,
+   "J": "1/2",
+   "P": "+",
+   "C": null,
+   "quarks": {
+    "u": 2,
+    "d": 1
+   },
+   "B": 1,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "baryon",
+   "track": "p"
+  },
+  "n": {
+   "mcid": 2112,
+   "pdgid": "S017/2026",
+   "pdgName": "n",
+   "html": "n",
+   "mass": 0.9395654219399999,
+   "tau_s": 878.347449550673,
+   "ctau_mm": 263321940878827.25,
+   "width": 7.493617706030893e-28,
+   "charge": 0.0,
+   "J": "1/2",
+   "P": "+",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "d": 2
+   },
+   "B": 1,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "baryon",
+   "track": "n"
+  },
+  "Lambda": {
+   "mcid": 3122,
+   "pdgid": "S018/2026",
+   "pdgName": "Lambda0",
+   "html": "\u039b",
+   "mass": 1.115683138712051,
+   "tau_s": 2.616647748955701e-10,
+   "ctau_mm": 78.44512603795965,
+   "width": 2.5154321985551412e-15,
+   "charge": 0.0,
+   "J": "1/2",
+   "P": "+",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "d": 1,
+    "s": 1
+   },
+   "B": 1,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "baryon",
+   "track": "res"
+  },
+  "D0": {
+   "mcid": 421,
+   "pdgid": "S032/2026",
+   "pdgName": "D0",
+   "html": "D<sup>0</sup>",
+   "mass": 1.8648424421508711,
+   "tau_s": 4.103159088861596e-13,
+   "ctau_mm": 0.12300961488148583,
+   "width": 1.6041298563995352e-12,
+   "charge": 0.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "c": 1,
+    "u": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "D+": {
+   "mcid": 411,
+   "pdgid": "S031/2026",
+   "pdgName": "D+",
+   "html": "D<sup>+</sup>",
+   "mass": 1.869664743570898,
+   "tau_s": 1.033276298013913e-12,
+   "ctau_mm": 0.3097684411747315,
+   "width": 6.370029016102887e-13,
+   "charge": 1.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "c": 1,
+    "d": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "Ds+": {
+   "mcid": 431,
+   "pdgid": "S034/2026",
+   "pdgName": "D_s()+",
+   "html": "D<sub>s</sub><sup>+</sup>",
+   "mass": 1.9683548722252002,
+   "tau_s": 5.012072250100241e-13,
+   "ctau_mm": 0.15025814595311418,
+   "width": 1.3132292735541394e-12,
+   "charge": 1.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "c": 1,
+    "s": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "Lambdac+": {
+   "mcid": 4122,
+   "pdgid": "S033/2026",
+   "pdgName": "Lambda_c()+",
+   "html": "\u039b<sub>c</sub><sup>+</sup>",
+   "mass": 2.2864615830656336,
+   "tau_s": 2.026481673173322e-13,
+   "ctau_mm": 0.060752392189258285,
+   "width": 3.2479938442734936e-12,
+   "charge": 1.0,
+   "J": "1/2",
+   "P": "+",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "d": 1,
+    "c": 1
+   },
+   "B": 1,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "baryon",
+   "track": "heavy"
+  },
+  "Jpsi": {
+   "mcid": 443,
+   "pdgid": "M070/2026",
+   "pdgName": "J/psi(1S)",
+   "html": "J/\u03c8",
+   "mass": 3.096900354542921,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 9.260294822960191e-05,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  },
+  "psi2S": {
+   "mcid": 100443,
+   "pdgid": "M071/2026",
+   "pdgName": "psi(2S)",
+   "html": "\u03c8(2S)",
+   "mass": 3.686097362258823,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 0.00029259543955218,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  },
+  "B+": {
+   "mcid": 521,
+   "pdgid": "S041/2026",
+   "pdgName": "B+",
+   "html": "B<sup>+</sup>",
+   "mass": 5.279405997146907,
+   "tau_s": 1.637e-12,
+   "ctau_mm": 0.490760253746,
+   "width": 4.0207697006719607e-13,
+   "charge": 1.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "b": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "B0": {
+   "mcid": 511,
+   "pdgid": "S042/2026",
+   "pdgName": "B0",
+   "html": "B<sup>0</sup>",
+   "mass": 5.279716604522201,
+   "tau_s": 1.5113e-12,
+   "ctau_mm": 0.4530763417754,
+   "width": 4.35519089525574e-13,
+   "charge": 0.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "d": 1,
+    "b": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "Bs0": {
+   "mcid": 531,
+   "pdgid": "S086/2026",
+   "pdgName": "B_s()0",
+   "html": "B<sub>s</sub><sup>0</sup>",
+   "mass": 5.366931931225692,
+   "tau_s": 1.515e-12,
+   "ctau_mm": 0.45418557386999997,
+   "width": 4.3445544554455445e-13,
+   "charge": 0.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "s": 1,
+    "b": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "Lambdab0": {
+   "mcid": 5122,
+   "pdgid": "S040/2026",
+   "pdgName": "Lambda_b()0",
+   "html": "\u039b<sub>b</sub><sup>0</sup>",
+   "mass": 5.619567991477682,
+   "tau_s": 1.465e-12,
+   "ctau_mm": 0.43919595096999997,
+   "width": 4.4928327645051195e-13,
+   "charge": 0.0,
+   "J": "1/2",
+   "P": "+",
+   "C": null,
+   "quarks": {
+    "u": 1,
+    "d": 1,
+    "b": 1
+   },
+   "B": 1,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "baryon",
+   "track": "heavy"
+  },
+  "Bc+": {
+   "mcid": 541,
+   "pdgid": "S091/2026",
+   "pdgName": "B_c()+",
+   "html": "B<sub>c</sub><sup>+</sup>",
+   "mass": 6.27447,
+   "tau_s": 5.1e-13,
+   "ctau_mm": 0.15289415358000003,
+   "width": 1.2905882352941176e-12,
+   "charge": 1.0,
+   "J": "0",
+   "P": "-",
+   "C": null,
+   "quarks": {
+    "c": 1,
+    "b": -1
+   },
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "heavy"
+  },
+  "Upsilon1S": {
+   "mcid": 553,
+   "pdgid": "M049/2026",
+   "pdgName": "Upsilon(1S)",
+   "html": "\u03a5(1S)",
+   "mass": 9.460399964216766,
+   "tau_s": null,
+   "ctau_mm": null,
+   "width": 5.402e-05,
+   "charge": 0.0,
+   "J": "1",
+   "P": "-",
+   "C": "-",
+   "quarks": {},
+   "B": 0,
+   "L": [
+    0,
+    0,
+    0
+   ],
+   "kind": "meson",
+   "track": "res"
+  }
+ },
+ "decays": [
+  {
+   "parent": "Bs0",
+   "daughters": [
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "B_s()0 --> mu+ mu-",
+   "pdgid": "S086.15/2026",
+   "limit": false,
+   "value": 3.338449631510597e-09,
+   "errPlus": 2.805211793988942e-10,
+   "errMinus": 2.599632004847181e-10
+  },
+  {
+   "parent": "Bs0",
+   "daughters": [
+    "Jpsi",
+    "phi"
+   ],
+   "pdgDesc": "B_s()0 --> J/psi(1S) phi",
+   "pdgid": "S086.7/2026",
+   "limit": false,
+   "value": 0.00101377368058009,
+   "errPlus": 3.5503374793193e-05,
+   "errMinus": 3.5503374793193e-05
+  },
+  {
+   "parent": "Bs0",
+   "daughters": [
+    "K+",
+    "K-"
+   ],
+   "pdgDesc": "B_s()0 --> K+ K-",
+   "pdgid": "S086.10/2026",
+   "limit": false,
+   "value": 2.613558887845443e-05,
+   "errPlus": 1.649997678257702e-06,
+   "errMinus": 1.647798931494858e-06
+  },
+  {
+   "parent": "Bs0",
+   "daughters": [
+    "phi",
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "B_s()0 --> phi(1020) mu+ mu-",
+   "pdgid": "S086.31/2026",
+   "limit": false,
+   "value": 8.166111473628472e-07,
+   "errPlus": 3.901583507956487e-08,
+   "errMinus": 3.901583507956487e-08
+  },
+  {
+   "parent": "B+",
+   "daughters": [
+    "Jpsi",
+    "K+"
+   ],
+   "pdgDesc": "B+ --> J/psi(1S) K+",
+   "pdgid": "S041.3/2026",
+   "limit": false,
+   "value": 0.001019055143489337,
+   "errPlus": 1.910604349063636e-05,
+   "errMinus": 1.910604349063636e-05
+  },
+  {
+   "parent": "B+",
+   "daughters": [
+    "K+",
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "B+ --> K+ mu+ mu-",
+   "pdgid": "S041.10/2026",
+   "limit": false,
+   "value": 4.529552365293738e-07,
+   "errPlus": 3.500835468124229e-08,
+   "errMinus": 3.500835468124229e-08
+  },
+  {
+   "parent": "B+",
+   "daughters": [
+    "pi+",
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "B+ --> pi+ mu+ mu-",
+   "pdgid": "S041.88/2026",
+   "limit": false,
+   "value": 1.776133249370564e-08,
+   "errPlus": 2.248762244745479e-09,
+   "errMinus": 2.248762244745479e-09
+  },
+  {
+   "parent": "B+",
+   "daughters": [
+    "D0bar",
+    "pi+"
+   ],
+   "pdgDesc": "B+ --> Dbar0 pi+",
+   "pdgid": "S041.1/2026",
+   "limit": false,
+   "value": 0.00461349372022347,
+   "errPlus": 9.922758440700292e-05,
+   "errMinus": 9.922758440700292e-05
+  },
+  {
+   "parent": "B+",
+   "daughters": [
+    "K+",
+    "e+",
+    "mu-"
+   ],
+   "pdgDesc": "B+ --> K+ e+ mu-",
+   "pdgid": "S041.89/2026",
+   "limit": true,
+   "value": 7.000000000000001e-09,
+   "errPlus": 0.0,
+   "errMinus": 0.0
+  },
+  {
+   "parent": "B0",
+   "daughters": [
+    "K+",
+    "pi-"
+   ],
+   "pdgDesc": "B0 --> K+ pi-",
+   "pdgid": "S042.10/2026",
+   "limit": false,
+   "value": 2.003207130998977e-05,
+   "errPlus": 4.130322087355802e-07,
+   "errMinus": 4.130322087355802e-07
+  },
+  {
+   "parent": "B0",
+   "daughters": [
+    "pi+",
+    "pi-"
+   ],
+   "pdgDesc": "B0 --> pi+ pi-",
+   "pdgid": "S042.5/2026",
+   "limit": false,
+   "value": 5.372059562132013e-06,
+   "errPlus": 2.023828449991093e-07,
+   "errMinus": 2.023828449991093e-07
+  },
+  {
+   "parent": "B0",
+   "daughters": [
+    "Jpsi",
+    "K0S"
+   ],
+   "pdgDesc": "B0 --> J/psi(1S) K0",
+   "pdgid": "S042.23/2026",
+   "limit": false,
+   "value": 0.0008906405331730659,
+   "errPlus": 2.105928506008439e-05,
+   "errMinus": 2.105928506008439e-05
+  },
+  {
+   "parent": "B0",
+   "daughters": [
+    "K*0",
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "B0 --> K^*(892)0 mu+ mu-",
+   "pdgid": "S042.71/2026",
+   "limit": false,
+   "value": 9.440374406239646e-07,
+   "errPlus": 5.337759634209885e-08,
+   "errMinus": 5.250539279307521e-08
+  },
+  {
+   "parent": "B0",
+   "daughters": [
+    "D-",
+    "pi+"
+   ],
+   "pdgDesc": "B0 --> D- pi+",
+   "pdgid": "S042.30/2026",
+   "limit": false,
+   "value": 0.00250609028169199,
+   "errPlus": 7.781666717266576e-05,
+   "errMinus": 7.781666717266576e-05
+  },
+  {
+   "parent": "B0",
+   "daughters": [
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "B0 --> mu+ mu-",
+   "pdgid": "S042.7/2026",
+   "limit": true,
+   "value": 1.5e-10,
+   "errPlus": 0.0,
+   "errMinus": 0.0
+  },
+  {
+   "parent": "Lambdab0",
+   "daughters": [
+    "Jpsi",
+    "p",
+    "K-"
+   ],
+   "pdgDesc": "Lambda_b()0 --> p J/psi K-",
+   "pdgid": "S040.33/2026",
+   "limit": false,
+   "value": 0.000317,
+   "errPlus": 5.71401785086466e-05,
+   "errMinus": 4.517742799230607e-05
+  },
+  {
+   "parent": "Lambdab0",
+   "daughters": [
+    "Lambdac+",
+    "pi-"
+   ],
+   "pdgDesc": "Lambda_b()0 --> Lambda_c()+ pi-",
+   "pdgid": "S040.11/2026",
+   "limit": false,
+   "value": 0.004877399607960036,
+   "errPlus": 0.0003587460308111081,
+   "errMinus": 0.0003544283321771513
+  },
+  {
+   "parent": "Jpsi",
+   "daughters": [
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "J/psi(1S) --> mu+ mu-",
+   "pdgid": "M070.2/2026",
+   "limit": false,
+   "value": 0.05961220553898916,
+   "errPlus": 0.0003297793587680668,
+   "errMinus": 0.0003297793587680668
+  },
+  {
+   "parent": "Jpsi",
+   "daughters": [
+    "e+",
+    "e-"
+   ],
+   "pdgDesc": "J/psi(1S) --> e+ e-",
+   "pdgid": "M070.1/2026",
+   "limit": false,
+   "value": 0.0597104969174883,
+   "errPlus": 0.000320822910836268,
+   "errMinus": 0.000320822910836268
+  },
+  {
+   "parent": "Jpsi",
+   "daughters": [
+    "p",
+    "pbar"
+   ],
+   "pdgDesc": "J/psi(1S) --> p pbar",
+   "pdgid": "M070.50/2026",
+   "limit": false,
+   "value": 0.00212053360667748,
+   "errPlus": 2.8701568346521e-05,
+   "errMinus": 2.8701568346521e-05
+  },
+  {
+   "parent": "psi2S",
+   "daughters": [
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "psi(2S) --> mu+ mu-",
+   "pdgid": "M071.2/2026",
+   "limit": false,
+   "value": 0.007989188346184175,
+   "errPlus": 0.0005998603263962013,
+   "errMinus": 0.0005998603263962013
+  },
+  {
+   "parent": "psi2S",
+   "daughters": [
+    "Jpsi",
+    "pi+",
+    "pi-"
+   ],
+   "pdgDesc": "psi(2S) --> J/psi(1S) pi+ pi-",
+   "pdgid": "M071.13/2026",
+   "limit": false,
+   "value": 0.3477773686001991,
+   "errPlus": 0.003319368066143737,
+   "errMinus": 0.003319368066143737
+  },
+  {
+   "parent": "Upsilon1S",
+   "daughters": [
+    "mu+",
+    "mu-"
+   ],
+   "pdgDesc": "Upsilon(1S) --> mu+ mu-",
+   "pdgid": "M049.1/2026",
+   "limit": false,
+   "value": 0.02479893727220494,
+   "errPlus": 0.000425138870044943,
+   "errMinus": 0.0004249761764625546
+  },
+  {
+   "parent": "D0",
+   "daughters": [
+    "K-",
+    "pi+"
+   ],
+   "pdgDesc": "D0 --> K- pi+",
+   "pdgid": "S032.1/2026",
+   "limit": false,
+   "value": 0.039361649573135,
+   "errPlus": 0.0002997799468492202,
+   "errMinus": 0.0002997799468492202
+  },
+  {
+   "parent": "D0",
+   "daughters": [
+    "K+",
+    "K-"
+   ],
+   "pdgDesc": "D0 --> K+ K-",
+   "pdgid": "S032.7/2026",
+   "limit": false,
+   "value": 0.004068868462156686,
+   "errPlus": 5.880632238735202e-05,
+   "errMinus": 5.880632238735202e-05
+  },
+  {
+   "parent": "D0",
+   "daughters": [
+    "pi+",
+    "pi-"
+   ],
+   "pdgDesc": "D0 --> pi+ pi-",
+   "pdgid": "S032.5/2026",
+   "limit": false,
+   "value": 0.001451107646316873,
+   "errPlus": 2.429718153088074e-05,
+   "errMinus": 2.429718153088074e-05
+  },
+  {
+   "parent": "D+",
+   "daughters": [
+    "K-",
+    "pi+",
+    "pi+"
+   ],
+   "pdgDesc": "D+ --> K- 2pi+",
+   "pdgid": "S031.1/2026",
+   "limit": false,
+   "value": 0.0931344652363755,
+   "errPlus": 0.001419009061345217,
+   "errMinus": 0.001419009061345217
+  },
+  {
+   "parent": "Ds+",
+   "daughters": [
+    "K+",
+    "K-",
+    "pi+"
+   ],
+   "pdgDesc": "D_s()+ --> K+ K- pi+",
+   "pdgid": "S034.40/2026",
+   "limit": false,
+   "value": 0.054527737199799,
+   "errPlus": 0.0008182539937104417,
+   "errMinus": 0.0008182539937104417
+  },
+  {
+   "parent": "Lambdac+",
+   "daughters": [
+    "p",
+    "K-",
+    "pi+"
+   ],
+   "pdgDesc": "Lambda_c()+ --> p K- pi+",
+   "pdgid": "S033.4/2026",
+   "limit": false,
+   "value": 0.06374759685729664,
+   "errPlus": 0.002085450450764018,
+   "errMinus": 0.002139822237867598
+  },
+  {
+   "parent": "phi",
+   "daughters": [
+    "K+",
+    "K-"
+   ],
+   "pdgDesc": "phi(1020) --> K+ K-",
+   "pdgid": "M004.1/2026",
+   "limit": false,
+   "value": 0.5011384412120011,
+   "errPlus": 0.005534627811828749,
+   "errMinus": 0.005534627811828749
+  },
+  {
+   "parent": "K0S",
+   "daughters": [
+    "pi+",
+    "pi-"
+   ],
+   "pdgDesc": "K0S --> pi+ pi-",
+   "pdgid": "S012.1/2026",
+   "limit": false,
+   "value": 0.6919512697789951,
+   "errPlus": 0.0005088502798268763,
+   "errMinus": 0.0005088502798268763
+  },
+  {
+   "parent": "pi0",
+   "daughters": [
+    "gamma",
+    "gamma"
+   ],
+   "pdgDesc": "pi0 --> 2gamma",
+   "pdgid": "S009.1/2026",
+   "limit": false,
+   "value": 0.9882312200541876,
+   "errPlus": 0.000344994511056095,
+   "errMinus": 0.000344994511056095
+  },
+  {
+   "parent": "Lambda",
+   "daughters": [
+    "p",
+    "pi-"
+   ],
+   "pdgDesc": "Lambda --> p pi-",
+   "pdgid": "S018.1/2026",
+   "limit": false,
+   "value": 0.6410693390722082,
+   "errPlus": 0.004860553814547058,
+   "errMinus": 0.004860553814547058
+  },
+  {
+   "parent": "omega",
+   "daughters": [
+    "pi+",
+    "pi-",
+    "pi0"
+   ],
+   "pdgDesc": "omega(782) --> pi+ pi- pi0",
+   "pdgid": "M001.1/2026",
+   "limit": false,
+   "value": 0.8924575618466496,
+   "errPlus": 0.006462078616024069,
+   "errMinus": 0.006541984001890448
+  },
+  {
+   "parent": "K*0",
+   "daughters": [
+    "K+",
+    "pi-"
+   ],
+   "pdgDesc": "K*(892) \u2192 K\u03c0 \u2248 100% (PDG); K\u207a\u03c0\u207b share 2/3 from isospin",
+   "pdgid": "M018.1 (derived)",
+   "limit": false,
+   "value": 0.6666666666666666,
+   "errPlus": null,
+   "errMinus": null,
+   "derived": true
+  },
+  {
+   "parent": "rho0",
+   "daughters": [
+    "pi+",
+    "pi-"
+   ],
+   "pdgDesc": "\u03c1(770) \u2192 \u03c0\u03c0 \u2248 100% (PDG); \u03c1\u2070 \u2192 \u03c0\u207a\u03c0\u207b by charge conservation and Bose symmetry",
+   "pdgid": "M018.1 (derived)",
+   "limit": false,
+   "value": 1.0,
+   "errPlus": null,
+   "errMinus": null,
+   "derived": true
+  }
+ ]
+}

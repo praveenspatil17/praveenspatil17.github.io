@@ -35,6 +35,10 @@ python -m pytest tests/   # physics checks
 
 The Pyodide widget needs the page to be served over http(s) (it fetches `assets/py/zmap.py`), so use `quarto preview` rather than opening the HTML file directly. Until Pyodide loads, or if it can't, the widget uses a JavaScript reference implementation of the same formulas. The status dot turns green once Python is computing.
 
+## Flavour Lab (the game at /play/)
+
+A toy LHC flavour-physics simulator: four missions (confinement, the J/ψ peak, the B⁺ lifetime, discovering B_s → μμ) and a sandbox that checks any decay against the conservation laws. Source and tests are in `_flavourlab/` (ignored by Quarto); the built page is `play/index.html`. After editing the source, run `python _flavourlab/build.py` and commit both. CI runs `node _flavourlab/test/engine.test.js` before every deploy. Details are in `_flavourlab/README.md`.
+
 ## Home page: where things live
 
 - `index.qmd` holds the whole home page. Each part is marked with a comment banner:

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flavour Lab</title>
+<meta name="claude:search" content="A browser game and toy simulator for collider flavour physics: pick LHCb or CMS, play missions on confinement, the J/psi peak, the B+ lifetime and the rare decay Bs to two muons, or build any decay in a sandbox that checks conservation laws. Shows a dark detector event display, mass and decay-time histograms and a discovery-significance calculator. Also called a particle physics simulator, event display or HEP teaching tool.">
+<meta name="description" content="Flavour Lab: a toy LHC flavour-physics simulator with PDG data, exact relativistic kinematics and LHCb/CMS-like detectors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* VOICE  : an experiment's control room: calm, exact, every number sourced.
+   IDEA   : the live event display is the centrepiece, flanked by the shift console and the analysis screen.
+   PICTURE: a dark detector display with tracks coloured by particle type.
+   COLOUR : the site's white and cobalt; the display is always dark, as real event displays are.
+   TYPE   : IBM Plex Sans for controls and data, STIX Two Text for physics notes (matches TeX).  */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0c0f1a);--ink:light-dark(#14161c,#e8ebf4);--muted:light-dark(#5b6170,#a3a9ba);
+ --accent:light-dark(#2346d6,#8ea4ff);--accent-ink:light-dark(#ffffff,#0c0f1a);--field:light-dark(#edf1ff,#151b33);
+ --surface:light-dark(#f7f8fb,#121729);--line:light-dark(#dfe3ec,#2a3150);--ok:light-dark(#1b7f4b,#5fd39a);
+ --warn:light-dark(#9a5b00,#f0b35a);--bad:light-dark(#c2185b,#ff6fa8);--disp:#0b0e19}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:40px;border-radius:7px;border:1px solid var(--line);background:var(--bg);padding:.35rem .8rem;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovl{text-decoration:overline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;padding:.7rem max(2vw,14px);border-bottom:1px solid var(--line)}
+.top .home{font-size:.9rem;text-decoration:none;color:var(--muted)}
+.top .home:hover{color:var(--accent)}
+.brand{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-right:auto}
+.brand h1{font-size:1.35rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:.3rem .9rem;background:transparent}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+</style>
+<header class="top">
+  <a class="home" href="../">← Praveen S. Patil</a>
+  <div class="brand"><h1>Flavour Lab</h1><span>v0.1 · a toy LHC flavour-physics simulator</span></div>
+  <div class="seg" role="group" aria-label="Detector"><button id="detLHCb" aria-pressed="true">LHCb</button><button id="detCMS" aria-pressed="false">CMS</button></div>
+  <button id="aboutBtn">What is real here?</button>
+</header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,360px);gap:14px;padding:14px max(2vw,14px) 28px;align-items:start}
+@media (max-width:1180px){.lab{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.analysis{grid-column:1/-1}}
+@media (max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.analysis{grid-column:auto}}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.console{display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1}
+.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.mlist{display:grid;gap:6px}
+.mcard{text-align:left;display:grid;grid-template-columns:auto 1fr;gap:.1rem .6rem;padding:.55rem .7rem;min-height:56px}
+.mcard .k{grid-column:2;font-size:.75rem;color:var(--muted)}
+.mcard .t{grid-column:2;font-weight:600}
+.mcard .st{grid-row:1/3;align-self:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.75rem}
+.mcard.done .st{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.mcard[aria-current=true]{border-color:var(--accent);background:var(--field)}
+.mview{padding:.9rem 1rem}
+.mview h2{font-size:1.15rem;margin:.1rem 0 .4rem;line-height:1.25}
+.mview .kick{font-size:.78rem;color:var(--accent);font-weight:600}
+.goal{margin:.3rem 0 .6rem}
+.objs{list-style:none;margin:0 0 .6rem;padding:0;display:grid;gap:4px}
+.objs li{display:grid;grid-template-columns:20px 1fr;gap:.4rem;font-size:.92rem}
+.objs li::before{content:"○";color:var(--muted)}
+.objs li.done::before{content:"●";color:var(--ok)}
+.objs li.done{color:var(--muted)}
+details.notes{border-top:1px solid var(--line);padding-top:.5rem;margin-top:.5rem}
+details.notes summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.notes .body{font:16px/1.55 "STIX Two Text","Times New Roman",serif}
+.notes .body p{margin:.45rem 0}
+.notes .src{font:.8rem "IBM Plex Sans",system-ui,sans-serif;color:var(--muted)}
+.extra{margin-top:.6rem}
+</style>
+
+<style>
+.stage{display:flex;flex-direction:column;gap:10px}
+.display{position:relative;background:var(--disp);border-radius:12px;overflow:hidden;color:#e8ebf4}
+.display canvas{display:block;width:100%;height:clamp(300px,52vh,520px)}
+.legend{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.75rem;color:#c9cfdd;pointer-events:none;max-width:calc(100% - 20px)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.dtag{position:absolute;right:12px;top:10px;font-size:.78rem;color:#a3a9ba;text-align:right;pointer-events:none}
+@media (max-width:640px){.dtag{display:none}}
+.evinfo{font-size:.88rem;color:var(--muted);min-height:2.6em;padding:0 .2rem}
+.evinfo b{color:var(--ink);font-weight:600}
+.runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.runbar .count{margin-left:auto;color:var(--muted);font-size:.88rem}
+.hint{font-size:.82rem;color:var(--muted)}
+</style>
+
+<style>
+.analysis{padding:.8rem .9rem;display:flex;flex-direction:column;gap:.6rem}
+.analysis h3{font-size:1rem;margin:0}
+.hwrap{position:relative}
+.hwrap canvas{display:block;width:100%;height:210px}
+.hwrap.short canvas{height:170px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:.4rem;font-size:.88rem;min-height:32px}
+table.kv{width:100%;border-collapse:collapse;font-size:.9rem}
+table.kv td{padding:.22rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv td:last-child{text-align:right}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 4.2em;gap:.5rem;align-items:center;font-size:.88rem}
+.bar .tr{height:14px;background:var(--surface);border-radius:4px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.bar .exp{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad)}
+.big{font-size:1.6rem;font-weight:700;line-height:1.1}
+.callout{border-left:3px solid var(--accent);background:var(--field);padding:.5rem .7rem;border-radius:0 6px 6px 0;font-size:.9rem}
+.callout.bad{border-color:var(--bad)}
+.slider{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;font-size:.88rem}
+.slider input{grid-column:1/-1;width:100%;min-height:32px;accent-color:var(--accent)}
+.toy{font-size:.75rem;color:var(--warn);font-weight:500}
+</style>
+
+<style>
+.sb-sec{padding:.8rem .9rem}
+.sb-sec h3{font-size:.95rem;margin:.1rem 0 .4rem}
+.sb-sec select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:.3rem .5rem;font-size:16px}
+.palette{display:grid;gap:.45rem}
+.palette .grp{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.palette .chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{min-height:34px;min-width:40px;padding:.15rem .5rem;border-radius:6px;font-size:.92rem}
+.chip.q{border-style:dashed}
+.chosen{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:42px;border:1px dashed var(--line);border-radius:8px;padding:4px 6px}
+.chosen .arrow{color:var(--muted);margin:0 .2rem}
+.chosen button{min-height:32px;padding:.1rem .5rem}
+.verdict{border-radius:8px;padding:.55rem .7rem;margin:.4rem 0;font-weight:600;font-size:1rem}
+.verdict.allowed{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.verdict.suppressed{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.verdict.forbidden{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.verdict.forbidden-sm{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.checks{list-style:none;padding:0;margin:.3rem 0;display:grid;gap:3px;font-size:.88rem}
+.checks li{display:grid;grid-template-columns:1.2em 1fr;gap:.3rem}
+.checks .ic.ok{color:var(--ok)}.checks .ic.fail{color:var(--bad)}.checks .ic.sm{color:var(--accent)}
+.checks small{display:block;color:var(--muted)}
+.examples{display:flex;flex-wrap:wrap;gap:4px}
+.examples button{min-height:32px;font-size:.85rem;padding:.1rem .5rem}
+</style>
+
+<main class="lab">
+  <aside class="console">
+    <div class="tabs" role="tablist"><button role="tab" id="tabM" aria-selected="true">Missions</button><button role="tab" id="tabS" aria-selected="false">Sandbox</button></div>
+    <div id="missionsPane">
+      <div class="mlist" id="mlist"></div>
+      <section class="panel mview" id="mview" style="margin-top:10px"></section>
+    </div>
+    <div id="sandboxPane" hidden>
+      <section class="panel sb-sec">
+        <h3>1 · Parent</h3>
+        <select id="sbParent" aria-label="Parent particle"></select>
+        <h3 style="margin-top:.8rem">2 · Final state</h3>
+        <div class="chosen" id="sbChosen" aria-live="polite"></div>
+        <div class="row" style="margin-top:6px"><button id="sbClear">Clear</button><span class="hint">Click particles below to add them.</span></div>
+      </section>
+      <section class="panel sb-sec"><div class="palette" id="sbPalette"></div></section>
+      <section class="panel sb-sec"><h3>Try these</h3><div class="examples" id="sbExamples"></div></section>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="display" id="display">
+      <canvas id="evd" role="img" aria-label="Event display"></canvas>
+      <div class="dtag" id="dtag"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="evinfo" id="evinfo" aria-live="polite">Press <b>Collide</b> (or the space bar) to record an event.</div>
+    <div class="runbar">
+      <button class="primary" id="run1">Collide</button>
+      <button id="run100">× 100</button>
+      <button id="run1000">× 1000</button>
+      <button id="run10k">× 10 000</button>
+      <button id="resetBtn">Reset data</button>
+      <span class="count num" id="count"></span>
+    </div>
+  </section>
+
+  <aside class="panel analysis" id="analysis" aria-live="polite"></aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(5,8,18,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.modal .box{background:var(--bg);color:var(--ink);border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:1.1rem 1.3rem;border:1px solid var(--line)}
+.modal h2{margin:.1rem 0 .6rem;font-size:1.25rem}
+.modal h3{font-size:1rem;margin:1rem 0 .3rem}
+.modal table{width:100%;border-collapse:collapse;font-size:.9rem}
+.modal td,.modal th{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left;vertical-align:top}
+.modal ul{padding-left:1.1rem}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted)}}
+</style>
+<div class="modal" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h2 id="aboutTitle">What is real here, and what is a toy</h2><button id="aboutClose">Close</button></div>
+    <table class="stack">
+      <thead><tr><th>Ingredient</th><th>Status</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Ingredient">Masses, lifetimes, J<sup>PC</sup>, branching fractions</td><td data-l="Status"><b>Real</b></td><td data-l="Source">PDG Review of Particle Physics, <span id="pdgEd"></span> edition, via the pdg Python API (CC BY 4.0). Each fraction keeps its PDG identifier.</td></tr>
+        <tr><td data-l="Ingredient">Conservation laws, quark-level classification, CKM powers</td><td data-l="Status"><b>Real physics</b>, heuristic labels</td><td data-l="Source">Charge, B, L, L<sub>e,μ,τ</sub>, energy, colour, spin-½ count, Landau–Yang, C parity are exact. The "leading quark-level process" and CKM power are a rule of thumb.</td></tr>
+        <tr><td data-l="Ingredient">Decay kinematics</td><td data-l="Status"><b>Real</b> (phase space)</td><td data-l="Source">Exact n-body relativistic phase space with Lorentz boosts. Decays are isotropic: no matrix elements, spin correlations or form factors yet.</td></tr>
+        <tr><td data-l="Ingredient">b-hadron production fractions</td><td data-l="Status"><b>Measured</b></td><td data-l="Source">LHCb, PRD 100 (2019) 031102: f<sub>s</sub>/(f<sub>u</sub>+f<sub>d</sub>) = 0.122 ± 0.006, f<sub>Λb</sub>/(f<sub>u</sub>+f<sub>d</sub>) = 0.259 ± 0.018 (p<sub>T</sub> 4–25 GeV, 2&lt;η&lt;5).</td></tr>
+        <tr><td data-l="Ingredient">b b̄ cross-section</td><td data-l="Status"><b>Measured</b> / estimate</td><td data-l="Source">144 ± 21 μb in 2&lt;η&lt;5 at 13 TeV (LHCb, PRL 118 (2017) 052002); ≈ 500 μb in total (estimate quoted in arXiv:2605.03745). Used for all luminosity, ignoring the lower Run 1 energies.</td></tr>
+        <tr><td data-l="Ingredient">Production spectra</td><td data-l="Status"><span class="toy">Toy</span></td><td data-l="Source">dσ/dp<sub>T</sub> ∝ p<sub>T</sub>/(1+(p<sub>T</sub>/p<sub>0</sub>)²)³; η uniform in |η|&lt;5.2, which puts 29% of b hadrons in 2&lt;η&lt;5 as the numbers above imply.</td></tr>
+        <tr><td data-l="Ingredient">Detectors</td><td data-l="Status"><span class="toy">Toy</span>, with quoted inputs</td><td data-l="Source">LHCb: 2&lt;η&lt;5, δp/p from 0.5% to 1.0% at 200 GeV, decay-time resolution ≈ 45 fs. CMS: tracker |η|&lt;2.5, muons |η|&lt;2.4, muon p<sub>T</sub> resolution 1% barrel and 3% endcaps. Thresholds, efficiencies, PID and triggers are invented but plausible.</td></tr>
+        <tr><td data-l="Ingredient">Backgrounds</td><td data-l="Status"><span class="toy">Toy</span></td><td data-l="Source">Shapes and levels are illustrative. For B<sub>s</sub>→μμ the level is set so that 9 fb⁻¹ at LHCb gives about the 14% statistical precision of LHCb's 2021 measurement.</td></tr>
+      </tbody>
+    </table>
+    <h3>Not simulated yet</h3>
+    <ul><li>Spin correlations, angular distributions, form factors, final-state radiation</li><li>Multiple scattering, material interactions, pile-up, real track finding</li><li>B mixing, CP violation, τ decays, K<sub>L</sub> and neutron showers</li></ul>
+    <h3>Units</h3>
+    <p>GeV, mm, ps; ħ = c = 1 in formulas. CKM powers use λ = |V<sub>us</sub>| ≈ 0.225.</p>
+    <p class="hint">Flavour Lab is an independent teaching tool. It is not affiliated with CERN, LHCb or CMS.</p>
+  </div>
+</div>
+
+<script id="fl-data" type="application/json">%%DATA%%</script>
+<script>
+/*%%ENGINE%%*/
+</script>
+<script>
+/*%%UI%%*/
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</body>
+</html>

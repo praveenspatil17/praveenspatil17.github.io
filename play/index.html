@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flavour Lab</title>
+<meta name="claude:search" content="A browser game and toy simulator for collider flavour physics: pick LHCb or CMS, play missions on confinement, the J/psi peak, the B+ lifetime and the rare decay Bs to two muons, or build any decay in a sandbox that checks conservation laws. Shows a dark detector event display, mass and decay-time histograms and a discovery-significance calculator. Also called a particle physics simulator, event display or HEP teaching tool.">
+<meta name="description" content="Flavour Lab: a toy LHC flavour-physics simulator with PDG data, exact relativistic kinematics and LHCb/CMS-like detectors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* VOICE  : an experiment's control room: calm, exact, every number sourced.
+   IDEA   : the live event display is the centrepiece, flanked by the shift console and the analysis screen.
+   PICTURE: a dark detector display with tracks coloured by particle type.
+   COLOUR : the site's white and cobalt; the display is always dark, as real event displays are.
+   TYPE   : IBM Plex Sans for controls and data, STIX Two Text for physics notes (matches TeX).  */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0c0f1a);--ink:light-dark(#14161c,#e8ebf4);--muted:light-dark(#5b6170,#a3a9ba);
+ --accent:light-dark(#2346d6,#8ea4ff);--accent-ink:light-dark(#ffffff,#0c0f1a);--field:light-dark(#edf1ff,#151b33);
+ --surface:light-dark(#f7f8fb,#121729);--line:light-dark(#dfe3ec,#2a3150);--ok:light-dark(#1b7f4b,#5fd39a);
+ --warn:light-dark(#9a5b00,#f0b35a);--bad:light-dark(#c2185b,#ff6fa8);--disp:#0b0e19}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:40px;border-radius:7px;border:1px solid var(--line);background:var(--bg);padding:.35rem .8rem;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovl{text-decoration:overline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;padding:.7rem max(2vw,14px);border-bottom:1px solid var(--line)}
+.top .home{font-size:.9rem;text-decoration:none;color:var(--muted)}
+.top .home:hover{color:var(--accent)}
+.brand{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-right:auto}
+.brand h1{font-size:1.35rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:.3rem .9rem;background:transparent}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+</style>
+<header class="top">
+  <a class="home" href="../">← Praveen S. Patil</a>
+  <div class="brand"><h1>Flavour Lab</h1><span>v0.1 · a toy LHC flavour-physics simulator</span></div>
+  <div class="seg" role="group" aria-label="Detector"><button id="detLHCb" aria-pressed="true">LHCb</button><button id="detCMS" aria-pressed="false">CMS</button></div>
+  <button id="aboutBtn">What is real here?</button>
+</header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,360px);gap:14px;padding:14px max(2vw,14px) 28px;align-items:start}
+@media (max-width:1180px){.lab{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.analysis{grid-column:1/-1}}
+@media (max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.analysis{grid-column:auto}}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.console{display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1}
+.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.mlist{display:grid;gap:6px}
+.mcard{text-align:left;display:grid;grid-template-columns:auto 1fr;gap:.1rem .6rem;padding:.55rem .7rem;min-height:56px}
+.mcard .k{grid-column:2;font-size:.75rem;color:var(--muted)}
+.mcard .t{grid-column:2;font-weight:600}
+.mcard .st{grid-row:1/3;align-self:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.75rem}
+.mcard.done .st{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.mcard[aria-current=true]{border-color:var(--accent);background:var(--field)}
+.mview{padding:.9rem 1rem}
+.mview h2{font-size:1.15rem;margin:.1rem 0 .4rem;line-height:1.25}
+.mview .kick{font-size:.78rem;color:var(--accent);font-weight:600}
+.goal{margin:.3rem 0 .6rem}
+.objs{list-style:none;margin:0 0 .6rem;padding:0;display:grid;gap:4px}
+.objs li{display:grid;grid-template-columns:20px 1fr;gap:.4rem;font-size:.92rem}
+.objs li::before{content:"○";color:var(--muted)}
+.objs li.done::before{content:"●";color:var(--ok)}
+.objs li.done{color:var(--muted)}
+details.notes{border-top:1px solid var(--line);padding-top:.5rem;margin-top:.5rem}
+details.notes summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.notes .body{font:16px/1.55 "STIX Two Text","Times New Roman",serif}
+.notes .body p{margin:.45rem 0}
+.notes .src{font:.8rem "IBM Plex Sans",system-ui,sans-serif;color:var(--muted)}
+.extra{margin-top:.6rem}
+</style>
+
+<style>
+.stage{display:flex;flex-direction:column;gap:10px}
+.display{position:relative;background:var(--disp);border-radius:12px;overflow:hidden;color:#e8ebf4}
+.display canvas{display:block;width:100%;height:clamp(300px,52vh,520px)}
+.legend{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.75rem;color:#c9cfdd;pointer-events:none;max-width:calc(100% - 20px)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.dtag{position:absolute;right:12px;top:10px;font-size:.78rem;color:#a3a9ba;text-align:right;pointer-events:none}
+@media (max-width:640px){.dtag{display:none}}
+.evinfo{font-size:.88rem;color:var(--muted);min-height:2.6em;padding:0 .2rem}
+.evinfo b{color:var(--ink);font-weight:600}
+.runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.runbar .count{margin-left:auto;color:var(--muted);font-size:.88rem}
+.hint{font-size:.82rem;color:var(--muted)}
+</style>
+
+<style>
+.analysis{padding:.8rem .9rem;display:flex;flex-direction:column;gap:.6rem}
+.analysis h3{font-size:1rem;margin:0}
+.hwrap{position:relative}
+.hwrap canvas{display:block;width:100%;height:210px}
+.hwrap.short canvas{height:170px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:.4rem;font-size:.88rem;min-height:32px}
+table.kv{width:100%;border-collapse:collapse;font-size:.9rem}
+table.kv td{padding:.22rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv td:last-child{text-align:right}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 4.2em;gap:.5rem;align-items:center;font-size:.88rem}
+.bar .tr{height:14px;background:var(--surface);border-radius:4px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.bar .exp{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad)}
+.big{font-size:1.6rem;font-weight:700;line-height:1.1}
+.callout{border-left:3px solid var(--accent);background:var(--field);padding:.5rem .7rem;border-radius:0 6px 6px 0;font-size:.9rem}
+.callout.bad{border-color:var(--bad)}
+.slider{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;font-size:.88rem}
+.slider input{grid-column:1/-1;width:100%;min-height:32px;accent-color:var(--accent)}
+.toy{font-size:.75rem;color:var(--warn);font-weight:500}
+</style>
+
+<style>
+.sb-sec{padding:.8rem .9rem}
+.sb-sec h3{font-size:.95rem;margin:.1rem 0 .4rem}
+.sb-sec select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:.3rem .5rem;font-size:16px}
+.palette{display:grid;gap:.45rem}
+.palette .grp{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.palette .chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{min-height:34px;min-width:40px;padding:.15rem .5rem;border-radius:6px;font-size:.92rem}
+.chip.q{border-style:dashed}
+.chosen{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:42px;border:1px dashed var(--line);border-radius:8px;padding:4px 6px}
+.chosen .arrow{color:var(--muted);margin:0 .2rem}
+.chosen button{min-height:32px;padding:.1rem .5rem}
+.verdict{border-radius:8px;padding:.55rem .7rem;margin:.4rem 0;font-weight:600;font-size:1rem}
+.verdict.allowed{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.verdict.suppressed{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.verdict.forbidden{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.verdict.forbidden-sm{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.checks{list-style:none;padding:0;margin:.3rem 0;display:grid;gap:3px;font-size:.88rem}
+.checks li{display:grid;grid-template-columns:1.2em 1fr;gap:.3rem}
+.checks .ic.ok{color:var(--ok)}.checks .ic.fail{color:var(--bad)}.checks .ic.sm{color:var(--accent)}
+.checks small{display:block;color:var(--muted)}
+.examples{display:flex;flex-wrap:wrap;gap:4px}
+.examples button{min-height:32px;font-size:.85rem;padding:.1rem .5rem}
+</style>
+
+<main class="lab">
+  <aside class="console">
+    <div class="tabs" role="tablist"><button role="tab" id="tabM" aria-selected="true">Missions</button><button role="tab" id="tabS" aria-selected="false">Sandbox</button></div>
+    <div id="missionsPane">
+      <div class="mlist" id="mlist"></div>
+      <section class="panel mview" id="mview" style="margin-top:10px"></section>
+    </div>
+    <div id="sandboxPane" hidden>
+      <section class="panel sb-sec">
+        <h3>1 · Parent</h3>
+        <select id="sbParent" aria-label="Parent particle"></select>
+        <h3 style="margin-top:.8rem">2 · Final state</h3>
+        <div class="chosen" id="sbChosen" aria-live="polite"></div>
+        <div class="row" style="margin-top:6px"><button id="sbClear">Clear</button><span class="hint">Click particles below to add them.</span></div>
+      </section>
+      <section class="panel sb-sec"><div class="palette" id="sbPalette"></div></section>
+      <section class="panel sb-sec"><h3>Try these</h3><div class="examples" id="sbExamples"></div></section>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="display" id="display">
+      <canvas id="evd" role="img" aria-label="Event display"></canvas>
+      <div class="dtag" id="dtag"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="evinfo" id="evinfo" aria-live="polite">Press <b>Collide</b> (or the space bar) to record an event.</div>
+    <div class="runbar">
+      <button class="primary" id="run1">Collide</button>
+      <button id="run100">× 100</button>
+      <button id="run1000">× 1000</button>
+      <button id="run10k">× 10 000</button>
+      <button id="resetBtn">Reset data</button>
+      <span class="count num" id="count"></span>
+    </div>
+  </section>
+
+  <aside class="panel analysis" id="analysis" aria-live="polite"></aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(5,8,18,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.modal .box{background:var(--bg);color:var(--ink);border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:1.1rem 1.3rem;border:1px solid var(--line)}
+.modal h2{margin:.1rem 0 .6rem;font-size:1.25rem}
+.modal h3{font-size:1rem;margin:1rem 0 .3rem}
+.modal table{width:100%;border-collapse:collapse;font-size:.9rem}
+.modal td,.modal th{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left;vertical-align:top}
+.modal ul{padding-left:1.1rem}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted)}}
+</style>
+<div class="modal" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h2 id="aboutTitle">What is real here, and what is a toy</h2><button id="aboutClose">Close</button></div>
+    <table class="stack">
+      <thead><tr><th>Ingredient</th><th>Status</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Ingredient">Masses, lifetimes, J<sup>PC</sup>, branching fractions</td><td data-l="Status"><b>Real</b></td><td data-l="Source">PDG Review of Particle Physics, <span id="pdgEd"></span> edition, via the pdg Python API (CC BY 4.0). Each fraction keeps its PDG identifier.</td></tr>
+        <tr><td data-l="Ingredient">Conservation laws, quark-level classification, CKM powers</td><td data-l="Status"><b>Real physics</b>, heuristic labels</td><td data-l="Source">Charge, B, L, L<sub>e,μ,τ</sub>, energy, colour, spin-½ count, Landau–Yang, C parity are exact. The "leading quark-level process" and CKM power are a rule of thumb.</td></tr>
+        <tr><td data-l="Ingredient">Decay kinematics</td><td data-l="Status"><b>Real</b> (phase space)</td><td data-l="Source">Exact n-body relativistic phase space with Lorentz boosts. Decays are isotropic: no matrix elements, spin correlations or form factors yet.</td></tr>
+        <tr><td data-l="Ingredient">b-hadron production fractions</td><td data-l="Status"><b>Measured</b></td><td data-l="Source">LHCb, PRD 100 (2019) 031102: f<sub>s</sub>/(f<sub>u</sub>+f<sub>d</sub>) = 0.122 ± 0.006, f<sub>Λb</sub>/(f<sub>u</sub>+f<sub>d</sub>) = 0.259 ± 0.018 (p<sub>T</sub> 4–25 GeV, 2&lt;η&lt;5).</td></tr>
+        <tr><td data-l="Ingredient">b b̄ cross-section</td><td data-l="Status"><b>Measured</b> / estimate</td><td data-l="Source">144 ± 21 μb in 2&lt;η&lt;5 at 13 TeV (LHCb, PRL 118 (2017) 052002); ≈ 500 μb in total (estimate quoted in arXiv:2605.03745). Used for all luminosity, ignoring the lower Run 1 energies.</td></tr>
+        <tr><td data-l="Ingredient">Production spectra</td><td data-l="Status"><span class="toy">Toy</span></td><td data-l="Source">dσ/dp<sub>T</sub> ∝ p<sub>T</sub>/(1+(p<sub>T</sub>/p<sub>0</sub>)²)³; η uniform in |η|&lt;5.2, which puts 29% of b hadrons in 2&lt;η&lt;5 as the numbers above imply.</td></tr>
+        <tr><td data-l="Ingredient">Detectors</td><td data-l="Status"><span class="toy">Toy</span>, with quoted inputs</td><td data-l="Source">LHCb: 2&lt;η&lt;5, δp/p from 0.5% to 1.0% at 200 GeV, decay-time resolution ≈ 45 fs. CMS: tracker |η|&lt;2.5, muons |η|&lt;2.4, muon p<sub>T</sub> resolution 1% barrel and 3% endcaps. Thresholds, efficiencies, PID and triggers are invented but plausible.</td></tr>
+        <tr><td data-l="Ingredient">Backgrounds</td><td data-l="Status"><span class="toy">Toy</span></td><td data-l="Source">Shapes and levels are illustrative. For B<sub>s</sub>→μμ the level is set so that 9 fb⁻¹ at LHCb gives about the 14% statistical precision of LHCb's 2021 measurement.</td></tr>
+      </tbody>
+    </table>
+    <h3>Not simulated yet</h3>
+    <ul><li>Spin correlations, angular distributions, form factors, final-state radiation</li><li>Multiple scattering, material interactions, pile-up, real track finding</li><li>B mixing, CP violation, τ decays, K<sub>L</sub> and neutron showers</li></ul>
+    <h3>Units</h3>
+    <p>GeV, mm, ps; ħ = c = 1 in formulas. CKM powers use λ = |V<sub>us</sub>| ≈ 0.225.</p>
+    <p class="hint">Flavour Lab is an independent teaching tool. It is not affiliated with CERN, LHCb or CMS.</p>
+  </div>
+</div>
+
+<script id="fl-data" type="application/json">{"edition":"2026","source":"PDG Review of Particle Physics via the pdg Python API (data CC BY 4.0)","particles":{"e-":{"mcid":11,"pdgid":"S003/2026","pdgName":"e-","html":"e<sup>\u2212<\/sup>","mass":0.0005109989506900001,"tau_s":null,"ctau_mm":"inf","width":0.0,"charge":-1.0,"J":"1/2","P":null,"C":null,"quarks":{},"B":0,"L":[1,0,0],"kind":"lepton","track":"e"},"mu-":{"mcid":13,"pdgid":"S004/2026","pdgName":"mu-","html":"\u03bc<sup>\u2212<\/sup>","mass":0.1056583755,"tau_s":2.196981148893498e-06,"ctau_mm":658638.3788064457,"width":2.9959292110062035e-19,"charge":-1.0,"J":"1/2","P":null,"C":null,"quarks":{},"B":0,"L":[0,1,0],"kind":"lepton","track":"mu"},"tau-":{"mcid":15,"pdgid":"S035/2026","pdgName":"tau-","html":"\u03c4<sup>\u2212<\/sup>","mass":1.77693246513409,"tau_s":2.902908481725749e-13,"ctau_mm":0.08702700690856104,"width":2.2673811597694835e-12,"charge":-1.0,"J":"1/2","P":null,"C":null,"quarks":{},"B":0,"L":[0,0,1],"kind":"lepton","track":"tau"},"nu_e":{"mcid":12,"pdgid":"S001/2026","pdgName":"nu_e","html":"\u03bd<sub>e<\/sub>","mass":0.0,"tau_s":null,"ctau_mm":"inf","width":0.0,"charge":0.0,"J":"1/2","P":null,"C":null,"quarks":{},"B":0,"L":[1,0,0],"kind":"neutrino","track":"nu"},"nu_mu":{"mcid":14,"pdgid":"S002/2026","pdgName":"nu_mu","html":"\u03bd<sub>\u03bc<\/sub>","mass":0.0,"tau_s":null,"ctau_mm":"inf","width":0.0,"charge":0.0,"J":"1/2","P":null,"C":null,"quarks":{},"B":0,"L":[0,1,0],"kind":"neutrino","track":"nu"},"nu_tau":{"mcid":16,"pdgid":"S036/2026","pdgName":"nu_tau","html":"\u03bd<sub>\u03c4<\/sub>","mass":0.0,"tau_s":null,"ctau_mm":"inf","width":0.0,"charge":0.0,"J":"1/2","P":null,"C":null,"quarks":{},"B":0,"L":[0,0,1],"kind":"neutrino","track":"nu"},"gamma":{"mcid":22,"pdgid":"S000/2026","pdgName":"gamma","html":"\u03b3","mass":0.0,"tau_s":null,"ctau_mm":"inf","width":0.0,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"boson","track":"gamma"},"pi+":{"mcid":211,"pdgid":"S008/2026","pdgName":"pi+","html":"\u03c0<sup>+<\/sup>","mass":0.13957039098368132,"tau_s":2.603313199949126e-08,"ctau_mm":7804.536631565939,"width":2.5283166082854054e-17,"charge":1.0,"J":"0","P":"-","C":null,"quarks":{"u":1,"d":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"pi"},"pi0":{"mcid":111,"pdgid":"S009/2026","pdgName":"pi0","html":"\u03c0<sup>0<\/sup>","mass":0.1349768277676847,"tau_s":8.425512205250367e-17,"ctau_mm":2.525905013921008e-05,"width":7.811987971364424e-09,"charge":0.0,"J":"0","P":"-","C":"+","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"pi0"},"K+":{"mcid":321,"pdgid":"S010/2026","pdgName":"K+","html":"K<sup>+<\/sup>","mass":0.4936765994580406,"tau_s":1.237976028279926e-08,"ctau_mm":3711.3587646311653,"width":5.316742691007669e-17,"charge":1.0,"J":"0","P":"-","C":null,"quarks":{"u":1,"s":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"K"},"K0S":{"mcid":310,"pdgid":"S012/2026","pdgName":"K(S)0","html":"K<sup>0<\/sup><sub>S<\/sub>","mass":0.4976107675312575,"tau_s":8.954327104067105e-11,"ctau_mm":26.844397322642994,"width":7.350636093035309e-15,"charge":0.0,"J":"0","P":"-","C":null,"quarks":{"mix":"K0"},"B":0,"L":[0,0,0],"kind":"meson","track":"KS"},"eta":{"mcid":221,"pdgid":"S014/2026","pdgName":"eta","html":"\u03b7","mass":0.54786187114402,"tau_s":null,"ctau_mm":null,"width":1.307801461299518e-06,"charge":0.0,"J":"0","P":"-","C":"+","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"pi0"},"rho0":{"mcid":113,"pdgid":"M009/2026","pdgName":"rho(770)0","html":"\u03c1<sup>0<\/sup>","mass":0.7752611563582926,"tau_s":null,"ctau_mm":null,"width":0.14739133387028722,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"res"},"omega":{"mcid":223,"pdgid":"M001/2026","pdgName":"omega(782)0","html":"\u03c9","mass":0.782655723752181,"tau_s":null,"ctau_mm":null,"width":0.00868,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"res"},"phi":{"mcid":333,"pdgid":"M004/2026","pdgName":"phi(1020)0","html":"\u03c6","mass":1.019459752114901,"tau_s":null,"ctau_mm":null,"width":0.004248937147226261,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"res"},"K*0":{"mcid":313,"pdgid":"M018/2026","pdgName":"K^*(892)0","html":"K<sup>*0<\/sup>","mass":0.8955564491633553,"tau_s":null,"ctau_mm":null,"width":0.04707456128077299,"charge":0.0,"J":"1","P":"-","C":null,"quarks":{"d":1,"s":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"res"},"p":{"mcid":2212,"pdgid":"S016/2026","pdgName":"p","html":"p","mass":0.9382720894300001,"tau_s":null,"ctau_mm":"inf","width":0.0,"charge":1.0,"J":"1/2","P":"+","C":null,"quarks":{"u":2,"d":1},"B":1,"L":[0,0,0],"kind":"baryon","track":"p"},"n":{"mcid":2112,"pdgid":"S017/2026","pdgName":"n","html":"n","mass":0.9395654219399999,"tau_s":878.347449550673,"ctau_mm":263321940878827.25,"width":7.493617706030893e-28,"charge":0.0,"J":"1/2","P":"+","C":null,"quarks":{"u":1,"d":2},"B":1,"L":[0,0,0],"kind":"baryon","track":"n"},"Lambda":{"mcid":3122,"pdgid":"S018/2026","pdgName":"Lambda0","html":"\u039b","mass":1.115683138712051,"tau_s":2.616647748955701e-10,"ctau_mm":78.44512603795965,"width":2.5154321985551412e-15,"charge":0.0,"J":"1/2","P":"+","C":null,"quarks":{"u":1,"d":1,"s":1},"B":1,"L":[0,0,0],"kind":"baryon","track":"res"},"D0":{"mcid":421,"pdgid":"S032/2026","pdgName":"D0","html":"D<sup>0<\/sup>","mass":1.8648424421508711,"tau_s":4.103159088861596e-13,"ctau_mm":0.12300961488148583,"width":1.6041298563995352e-12,"charge":0.0,"J":"0","P":"-","C":null,"quarks":{"c":1,"u":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"D+":{"mcid":411,"pdgid":"S031/2026","pdgName":"D+","html":"D<sup>+<\/sup>","mass":1.869664743570898,"tau_s":1.033276298013913e-12,"ctau_mm":0.3097684411747315,"width":6.370029016102887e-13,"charge":1.0,"J":"0","P":"-","C":null,"quarks":{"c":1,"d":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"Ds+":{"mcid":431,"pdgid":"S034/2026","pdgName":"D_s()+","html":"D<sub>s<\/sub><sup>+<\/sup>","mass":1.9683548722252002,"tau_s":5.012072250100241e-13,"ctau_mm":0.15025814595311418,"width":1.3132292735541394e-12,"charge":1.0,"J":"0","P":"-","C":null,"quarks":{"c":1,"s":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"Lambdac+":{"mcid":4122,"pdgid":"S033/2026","pdgName":"Lambda_c()+","html":"\u039b<sub>c<\/sub><sup>+<\/sup>","mass":2.2864615830656336,"tau_s":2.026481673173322e-13,"ctau_mm":0.060752392189258285,"width":3.2479938442734936e-12,"charge":1.0,"J":"1/2","P":"+","C":null,"quarks":{"u":1,"d":1,"c":1},"B":1,"L":[0,0,0],"kind":"baryon","track":"heavy"},"Jpsi":{"mcid":443,"pdgid":"M070/2026","pdgName":"J/psi(1S)","html":"J/\u03c8","mass":3.096900354542921,"tau_s":null,"ctau_mm":null,"width":9.260294822960191e-05,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"res"},"psi2S":{"mcid":100443,"pdgid":"M071/2026","pdgName":"psi(2S)","html":"\u03c8(2S)","mass":3.686097362258823,"tau_s":null,"ctau_mm":null,"width":0.00029259543955218,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"res"},"B+":{"mcid":521,"pdgid":"S041/2026","pdgName":"B+","html":"B<sup>+<\/sup>","mass":5.279405997146907,"tau_s":1.637e-12,"ctau_mm":0.490760253746,"width":4.0207697006719607e-13,"charge":1.0,"J":"0","P":"-","C":null,"quarks":{"u":1,"b":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"B0":{"mcid":511,"pdgid":"S042/2026","pdgName":"B0","html":"B<sup>0<\/sup>","mass":5.279716604522201,"tau_s":1.5113e-12,"ctau_mm":0.4530763417754,"width":4.35519089525574e-13,"charge":0.0,"J":"0","P":"-","C":null,"quarks":{"d":1,"b":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"Bs0":{"mcid":531,"pdgid":"S086/2026","pdgName":"B_s()0","html":"B<sub>s<\/sub><sup>0<\/sup>","mass":5.366931931225692,"tau_s":1.515e-12,"ctau_mm":0.45418557386999997,"width":4.3445544554455445e-13,"charge":0.0,"J":"0","P":"-","C":null,"quarks":{"s":1,"b":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"Lambdab0":{"mcid":5122,"pdgid":"S040/2026","pdgName":"Lambda_b()0","html":"\u039b<sub>b<\/sub><sup>0<\/sup>","mass":5.619567991477682,"tau_s":1.465e-12,"ctau_mm":0.43919595096999997,"width":4.4928327645051195e-13,"charge":0.0,"J":"1/2","P":"+","C":null,"quarks":{"u":1,"d":1,"b":1},"B":1,"L":[0,0,0],"kind":"baryon","track":"heavy"},"Bc+":{"mcid":541,"pdgid":"S091/2026","pdgName":"B_c()+","html":"B<sub>c<\/sub><sup>+<\/sup>","mass":6.27447,"tau_s":5.1e-13,"ctau_mm":0.15289415358000003,"width":1.2905882352941176e-12,"charge":1.0,"J":"0","P":"-","C":null,"quarks":{"c":1,"b":-1},"B":0,"L":[0,0,0],"kind":"meson","track":"heavy"},"Upsilon1S":{"mcid":553,"pdgid":"M049/2026","pdgName":"Upsilon(1S)","html":"\u03a5(1S)","mass":9.460399964216766,"tau_s":null,"ctau_mm":null,"width":5.402e-05,"charge":0.0,"J":"1","P":"-","C":"-","quarks":{},"B":0,"L":[0,0,0],"kind":"meson","track":"res"}},"decays":[{"parent":"Bs0","daughters":["mu+","mu-"],"pdgDesc":"B_s()0 --> mu+ mu-","pdgid":"S086.15/2026","limit":false,"value":3.338449631510597e-09,"errPlus":2.805211793988942e-10,"errMinus":2.599632004847181e-10},{"parent":"Bs0","daughters":["Jpsi","phi"],"pdgDesc":"B_s()0 --> J/psi(1S) phi","pdgid":"S086.7/2026","limit":false,"value":0.00101377368058009,"errPlus":3.5503374793193e-05,"errMinus":3.5503374793193e-05},{"parent":"Bs0","daughters":["K+","K-"],"pdgDesc":"B_s()0 --> K+ K-","pdgid":"S086.10/2026","limit":false,"value":2.613558887845443e-05,"errPlus":1.649997678257702e-06,"errMinus":1.647798931494858e-06},{"parent":"Bs0","daughters":["phi","mu+","mu-"],"pdgDesc":"B_s()0 --> phi(1020) mu+ mu-","pdgid":"S086.31/2026","limit":false,"value":8.166111473628472e-07,"errPlus":3.901583507956487e-08,"errMinus":3.901583507956487e-08},{"parent":"B+","daughters":["Jpsi","K+"],"pdgDesc":"B+ --> J/psi(1S) K+","pdgid":"S041.3/2026","limit":false,"value":0.001019055143489337,"errPlus":1.910604349063636e-05,"errMinus":1.910604349063636e-05},{"parent":"B+","daughters":["K+","mu+","mu-"],"pdgDesc":"B+ --> K+ mu+ mu-","pdgid":"S041.10/2026","limit":false,"value":4.529552365293738e-07,"errPlus":3.500835468124229e-08,"errMinus":3.500835468124229e-08},{"parent":"B+","daughters":["pi+","mu+","mu-"],"pdgDesc":"B+ --> pi+ mu+ mu-","pdgid":"S041.88/2026","limit":false,"value":1.776133249370564e-08,"errPlus":2.248762244745479e-09,"errMinus":2.248762244745479e-09},{"parent":"B+","daughters":["D0bar","pi+"],"pdgDesc":"B+ --> Dbar0 pi+","pdgid":"S041.1/2026","limit":false,"value":0.00461349372022347,"errPlus":9.922758440700292e-05,"errMinus":9.922758440700292e-05},{"parent":"B+","daughters":["K+","e+","mu-"],"pdgDesc":"B+ --> K+ e+ mu-","pdgid":"S041.89/2026","limit":true,"value":7.000000000000001e-09,"errPlus":0.0,"errMinus":0.0},{"parent":"B0","daughters":["K+","pi-"],"pdgDesc":"B0 --> K+ pi-","pdgid":"S042.10/2026","limit":false,"value":2.003207130998977e-05,"errPlus":4.130322087355802e-07,"errMinus":4.130322087355802e-07},{"parent":"B0","daughters":["pi+","pi-"],"pdgDesc":"B0 --> pi+ pi-","pdgid":"S042.5/2026","limit":false,"value":5.372059562132013e-06,"errPlus":2.023828449991093e-07,"errMinus":2.023828449991093e-07},{"parent":"B0","daughters":["Jpsi","K0S"],"pdgDesc":"B0 --> J/psi(1S) K0","pdgid":"S042.23/2026","limit":false,"value":0.0008906405331730659,"errPlus":2.105928506008439e-05,"errMinus":2.105928506008439e-05},{"parent":"B0","daughters":["K*0","mu+","mu-"],"pdgDesc":"B0 --> K^*(892)0 mu+ mu-","pdgid":"S042.71/2026","limit":false,"value":9.440374406239646e-07,"errPlus":5.337759634209885e-08,"errMinus":5.250539279307521e-08},{"parent":"B0","daughters":["D-","pi+"],"pdgDesc":"B0 --> D- pi+","pdgid":"S042.30/2026","limit":false,"value":0.00250609028169199,"errPlus":7.781666717266576e-05,"errMinus":7.781666717266576e-05},{"parent":"B0","daughters":["mu+","mu-"],"pdgDesc":"B0 --> mu+ mu-","pdgid":"S042.7/2026","limit":true,"value":1.5e-10,"errPlus":0.0,"errMinus":0.0},{"parent":"Lambdab0","daughters":["Jpsi","p","K-"],"pdgDesc":"Lambda_b()0 --> p J/psi K-","pdgid":"S040.33/2026","limit":false,"value":0.000317,"errPlus":5.71401785086466e-05,"errMinus":4.517742799230607e-05},{"parent":"Lambdab0","daughters":["Lambdac+","pi-"],"pdgDesc":"Lambda_b()0 --> Lambda_c()+ pi-","pdgid":"S040.11/2026","limit":false,"value":0.004877399607960036,"errPlus":0.0003587460308111081,"errMinus":0.0003544283321771513},{"parent":"Jpsi","daughters":["mu+","mu-"],"pdgDesc":"J/psi(1S) --> mu+ mu-","pdgid":"M070.2/2026","limit":false,"value":0.05961220553898916,"errPlus":0.0003297793587680668,"errMinus":0.0003297793587680668},{"parent":"Jpsi","daughters":["e+","e-"],"pdgDesc":"J/psi(1S) --> e+ e-","pdgid":"M070.1/2026","limit":false,"value":0.0597104969174883,"errPlus":0.000320822910836268,"errMinus":0.000320822910836268},{"parent":"Jpsi","daughters":["p","pbar"],"pdgDesc":"J/psi(1S) --> p pbar","pdgid":"M070.50/2026","limit":false,"value":0.00212053360667748,"errPlus":2.8701568346521e-05,"errMinus":2.8701568346521e-05},{"parent":"psi2S","daughters":["mu+","mu-"],"pdgDesc":"psi(2S) --> mu+ mu-","pdgid":"M071.2/2026","limit":false,"value":0.007989188346184175,"errPlus":0.0005998603263962013,"errMinus":0.0005998603263962013},{"parent":"psi2S","daughters":["Jpsi","pi+","pi-"],"pdgDesc":"psi(2S) --> J/psi(1S) pi+ pi-","pdgid":"M071.13/2026","limit":false,"value":0.3477773686001991,"errPlus":0.003319368066143737,"errMinus":0.003319368066143737},{"parent":"Upsilon1S","daughters":["mu+","mu-"],"pdgDesc":"Upsilon(1S) --> mu+ mu-","pdgid":"M049.1/2026","limit":false,"value":0.02479893727220494,"errPlus":0.000425138870044943,"errMinus":0.0004249761764625546},{"parent":"D0","daughters":["K-","pi+"],"pdgDesc":"D0 --> K- pi+","pdgid":"S032.1/2026","limit":false,"value":0.039361649573135,"errPlus":0.0002997799468492202,"errMinus":0.0002997799468492202},{"parent":"D0","daughters":["K+","K-"],"pdgDesc":"D0 --> K+ K-","pdgid":"S032.7/2026","limit":false,"value":0.004068868462156686,"errPlus":5.880632238735202e-05,"errMinus":5.880632238735202e-05},{"parent":"D0","daughters":["pi+","pi-"],"pdgDesc":"D0 --> pi+ pi-","pdgid":"S032.5/2026","limit":false,"value":0.001451107646316873,"errPlus":2.429718153088074e-05,"errMinus":2.429718153088074e-05},{"parent":"D+","daughters":["K-","pi+","pi+"],"pdgDesc":"D+ --> K- 2pi+","pdgid":"S031.1/2026","limit":false,"value":0.0931344652363755,"errPlus":0.001419009061345217,"errMinus":0.001419009061345217},{"parent":"Ds+","daughters":["K+","K-","pi+"],"pdgDesc":"D_s()+ --> K+ K- pi+","pdgid":"S034.40/2026","limit":false,"value":0.054527737199799,"errPlus":0.0008182539937104417,"errMinus":0.0008182539937104417},{"parent":"Lambdac+","daughters":["p","K-","pi+"],"pdgDesc":"Lambda_c()+ --> p K- pi+","pdgid":"S033.4/2026","limit":false,"value":0.06374759685729664,"errPlus":0.002085450450764018,"errMinus":0.002139822237867598},{"parent":"phi","daughters":["K+","K-"],"pdgDesc":"phi(1020) --> K+ K-","pdgid":"M004.1/2026","limit":false,"value":0.5011384412120011,"errPlus":0.005534627811828749,"errMinus":0.005534627811828749},{"parent":"K0S","daughters":["pi+","pi-"],"pdgDesc":"K0S --> pi+ pi-","pdgid":"S012.1/2026","limit":false,"value":0.6919512697789951,"errPlus":0.0005088502798268763,"errMinus":0.0005088502798268763},{"parent":"pi0","daughters":["gamma","gamma"],"pdgDesc":"pi0 --> 2gamma","pdgid":"S009.1/2026","limit":false,"value":0.9882312200541876,"errPlus":0.000344994511056095,"errMinus":0.000344994511056095},{"parent":"Lambda","daughters":["p","pi-"],"pdgDesc":"Lambda --> p pi-","pdgid":"S018.1/2026","limit":false,"value":0.6410693390722082,"errPlus":0.004860553814547058,"errMinus":0.004860553814547058},{"parent":"omega","daughters":["pi+","pi-","pi0"],"pdgDesc":"omega(782) --> pi+ pi- pi0","pdgid":"M001.1/2026","limit":false,"value":0.8924575618466496,"errPlus":0.006462078616024069,"errMinus":0.006541984001890448},{"parent":"K*0","daughters":["K+","pi-"],"pdgDesc":"K*(892) \u2192 K\u03c0 \u2248 100% (PDG); K\u207a\u03c0\u207b share 2/3 from isospin","pdgid":"M018.1 (derived)","limit":false,"value":0.6666666666666666,"errPlus":null,"errMinus":null,"derived":true},{"parent":"rho0","daughters":["pi+","pi-"],"pdgDesc":"\u03c1(770) \u2192 \u03c0\u03c0 \u2248 100% (PDG); \u03c1\u2070 \u2192 \u03c0\u207a\u03c0\u207b by charge conservation and Bose symmetry","pdgid":"M018.1 (derived)","limit":false,"value":1.0,"errPlus":null,"errMinus":null,"derived":true}]}</script>
+<script>
+/* Flavour Lab — physics engine.
+ * Real: PDG particle data, quantum-number bookkeeping, exact relativistic phase space and boosts,
+ *       measured b-hadron production fractions and cross-section.
+ * Toy:  production spectra shapes, detector response, trigger, backgrounds (all labelled in the UI).
+ * Units: GeV, mm, ps.  c = 0.299792458 mm/ps.
+ */
+const FL = (() => {
+  "use strict";
+  const C_MM_PS = 0.299792458;
+  let DATA = null;
+  const P = {};          // id -> particle record (particles and antiparticles)
+  const DECAYS = [];     // normalized decay records
+
+  /* ---------------- random numbers ---------------- */
+  let seed = 0x9e3779b9 ^ (Date.now() & 0xffffffff);
+  function rnd() { // mulberry32
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function setSeed(s) { seed = s >>> 0; }
+  function gauss() { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+  function expo() { let u = 0; while (u === 0) u = rnd(); return -Math.log(u); }
+  function poisson(mu) {
+    if (mu <= 0) return 0;
+    if (mu > 50) return Math.max(0, Math.round(mu + Math.sqrt(mu) * gauss()));
+    const L = Math.exp(-mu); let k = 0, p = 1;
+    do { k++; p *= rnd(); } while (p > L);
+    return k - 1;
+  }
+
+  /* ---------------- particle table ---------------- */
+  const QUARK_CHARGE = { u: 2 / 3, c: 2 / 3, t: 2 / 3, d: -1 / 3, s: -1 / 3, b: -1 / 3 };
+  const HIDDEN = { Jpsi: "c", psi2S: "c", Upsilon1S: "b", phi: "s", pi0: "u", eta: "u", rho0: "u", omega: "u" };
+  const ANTI_NAME = {
+    "e-": "e+", "mu-": "mu+", "tau-": "tau+", nu_e: "nu_ebar", nu_mu: "nu_mubar", nu_tau: "nu_taubar",
+    "pi+": "pi-", "K+": "K-", "D+": "D-", "Ds+": "Ds-", "B+": "B-", "Bc+": "Bc-", "Lambdac+": "Lambdacbar-",
+    D0: "D0bar", B0: "B0bar", Bs0: "Bs0bar", Lambdab0: "Lambdab0bar", "K*0": "K*0bar",
+    p: "pbar", n: "nbar", Lambda: "Lambdabar",
+  };
+  const bar = (s) => `<span class="ovl">${s}</span>`;
+  const ANTI_HTML = {
+    "e+": "e<sup>+</sup>", "mu+": "μ<sup>+</sup>", "tau+": "τ<sup>+</sup>",
+    nu_ebar: bar("ν") + "<sub>e</sub>", nu_mubar: bar("ν") + "<sub>μ</sub>", nu_taubar: bar("ν") + "<sub>τ</sub>",
+    "pi-": "π<sup>−</sup>", "K-": "K<sup>−</sup>", "D-": "D<sup>−</sup>", "Ds-": "D<sub>s</sub><sup>−</sup>",
+    "B-": "B<sup>−</sup>", "Bc-": "B<sub>c</sub><sup>−</sup>", "Lambdacbar-": bar("Λ") + "<sub>c</sub><sup>−</sup>",
+    D0bar: bar("D") + "<sup>0</sup>", B0bar: bar("B") + "<sup>0</sup>", Bs0bar: bar("B") + "<sub>s</sub><sup>0</sup>",
+    Lambdab0bar: bar("Λ") + "<sub>b</sub><sup>0</sup>", "K*0bar": bar("K") + "<sup>*0</sup>",
+    pbar: bar("p"), nbar: bar("n"), Lambdabar: bar("Λ"),
+  };
+  // Quarks and gluon: cards for the confinement lesson. Masses are indicative only (not used in kinematics).
+  const PARTONS = {
+    u: ["u", 2 / 3], d: ["d", -1 / 3], s: ["s", -1 / 3], c: ["c", 2 / 3], b: ["b", -1 / 3], t: ["t", 2 / 3],
+  };
+
+  function negQuarks(q) { const o = {}; for (const k in q) o[k] = k === "mix" ? q[k] : -q[k]; return o; }
+
+  function init(data) {
+    DATA = data;
+    for (const id in data.particles) {
+      const r = data.particles[id];
+      const ct = r.ctau_mm === "inf" ? Infinity : (r.ctau_mm == null ? 0 : r.ctau_mm);
+      const L = r.L || [0, 0, 0];
+      const base = {
+        id, html: r.html, mass: r.mass || 0, ctau: ct, width: r.width, charge: r.charge,
+        J: r.J, Pp: r.P, C: r.C, quarks: { ...r.quarks }, B: r.B, L: [...L], kind: r.kind, track: r.track,
+        hidden: HIDDEN[id] || null, colour: 1, pdgid: r.pdgid, mcid: r.mcid, anti: id,
+      };
+      P[id] = base;
+      const aid = ANTI_NAME[id];
+      if (aid) {
+        base.anti = aid;
+        P[aid] = {
+          ...base, id: aid, html: ANTI_HTML[aid], charge: -r.charge, quarks: negQuarks(r.quarks),
+          B: -r.B, L: L.map((x) => -x), anti: id, mcid: -r.mcid,
+        };
+      }
+    }
+    for (const q in PARTONS) {
+      const [sym, ch] = PARTONS[q];
+      P[q] = { id: q, html: sym, mass: 0, ctau: Infinity, charge: ch, quarks: { [q]: 1 }, B: 1 / 3, L: [0, 0, 0], kind: "quark", track: "q", colour: 3, anti: q + "bar", J: "1/2" };
+      P[q + "bar"] = { ...P[q], id: q + "bar", html: bar(sym), charge: -ch, quarks: { [q]: -1 }, B: -1 / 3, anti: q };
+    }
+    P.g = { id: "g", html: "g", mass: 0, ctau: Infinity, charge: 0, quarks: {}, B: 0, L: [0, 0, 0], kind: "gluon", track: "q", colour: 8, anti: "g", J: "1" };
+    DECAYS.length = 0;
+    for (const d of data.decays) DECAYS.push({ ...d });
+    return P;
+  }
+
+  const sortKey = (ids) => [...ids].sort().join(" ");
+  function conj(ids) { return ids.map((x) => (P[x] ? P[x].anti : x)); }
+  function findDecay(parent, daughters) {
+    const k = sortKey(daughters), kc = sortKey(conj(daughters)), pc = P[parent] ? P[parent].anti : parent;
+    for (const d of DECAYS) {
+      if (d.parent === parent && sortKey(d.daughters) === k) return { ...d, conjugate: false };
+      if (d.parent === pc && sortKey(d.daughters) === kc) return { ...d, conjugate: true };
+    }
+    return null;
+  }
+  function decaysOf(parent) {
+    const pc = P[parent] ? P[parent].anti : parent;
+    const out = [];
+    for (const d of DECAYS) {
+      if (d.parent === parent) out.push({ ...d });
+      else if (d.parent === pc && pc !== parent) out.push({ ...d, daughters: conj(d.daughters), conjugate: true });
+    }
+    return out;
+  }
+  // Decay mode used to continue a chain automatically (largest listed fraction, visible final states first).
+  const AUTO_PREF = { Jpsi: ["mu+", "mu-"], psi2S: ["mu+", "mu-"], Upsilon1S: ["mu+", "mu-"] };
+  function autoDecay(id) {
+    const p = P[id]; if (!p) return null;
+    if (p.kind === "quark" || p.kind === "gluon") return null;
+    if (p.ctau === Infinity || p.ctau > 2000) return null; // long-lived: leaves the tracker (pi, K, mu...)
+    const base = p.anti !== id && !DECAYS.some((d) => d.parent === id) ? p.anti : id;
+    if (AUTO_PREF[base]) return AUTO_PREF[base].slice();
+    const ds = decaysOf(id).filter((d) => !d.limit && d.value);
+    if (!ds.length) return null;
+    ds.sort((a, b) => b.value - a.value);
+    return ds[0].daughters.slice();
+  }
+
+  /* ---------------- four-vectors ---------------- */
+  const v4 = (E, px, py, pz) => ({ E, px, py, pz });
+  const pmag = (p) => Math.hypot(p.px, p.py, p.pz);
+  const mass4 = (p) => { const m2 = p.E * p.E - p.px * p.px - p.py * p.py - p.pz * p.pz; return m2 > 0 ? Math.sqrt(m2) : 0; };
+  const add4 = (a, b) => v4(a.E + b.E, a.px + b.px, a.py + b.py, a.pz + b.pz);
+  const pt = (p) => Math.hypot(p.px, p.py);
+  function eta(p) { const pp = pmag(p); if (pp === Math.abs(p.pz)) return p.pz >= 0 ? 99 : -99; return 0.5 * Math.log((pp + p.pz) / (pp - p.pz)); }
+  function boost(p, bx, by, bz) {
+    const b2 = bx * bx + by * by + bz * bz;
+    if (b2 <= 0) return { ...p };
+    const g = 1 / Math.sqrt(1 - b2), bp = bx * p.px + by * p.py + bz * p.pz, g2 = (g - 1) / b2;
+    return v4(g * (p.E + bp), p.px + g2 * bp * bx + g * bx * p.E, p.py + g2 * bp * by + g * by * p.E, p.pz + g2 * bp * bz + g * bz * p.E);
+  }
+  function isoDir() { const c = 2 * rnd() - 1, s = Math.sqrt(1 - c * c), ph = 2 * Math.PI * rnd(); return [s * Math.cos(ph), s * Math.sin(ph), c]; }
+  function pdk(a, b, c) { const x = (a * a - (b + c) * (b + c)) * (a * a - (b - c) * (b - c)); return x > 0 ? Math.sqrt(x) / (2 * a) : 0; }
+
+  /* n-body phase space (Raubold–Lynch with weight rejection), parent at rest, then boosted.
+     Returns daughters' four-vectors in the frame where the parent has four-momentum P4. */
+  function phaseSpace(P4, masses) {
+    const n = masses.length, M = mass4(P4);
+    const msum = masses.reduce((a, b) => a + b, 0);
+    if (M <= msum) return null;
+    if (n === 1) return [{ ...P4 }];
+    const T = M - msum;
+    // maximum weight estimate (as in ROOT TGenPhaseSpace)
+    let emmax = T + masses[0], emmin = 0, wtmax = 1;
+    for (let i = 1; i < n; i++) { emmin += masses[i - 1]; emmax += masses[i]; wtmax *= pdk(emmax, emmin, masses[i]); }
+    for (let tries = 0; tries < 2000; tries++) {
+      const r = [0]; for (let i = 1; i < n - 1; i++) r.push(rnd()); r.push(1); r.sort((a, b) => a - b);
+      const inv = []; let s = 0;
+      for (let i = 0; i < n; i++) { s += masses[i]; inv.push(r[i] * T + s); }
+      let wt = 1; const pd = [];
+      for (let i = 1; i < n; i++) { pd.push(pdk(inv[i], inv[i - 1], masses[i])); wt *= pd[i - 1]; }
+      if (n > 2 && rnd() * wtmax > wt) continue;
+      // build: particle 0 at rest in subsystem 0; add particle i in frame of subsystem i
+      let parts = [v4(masses[0], 0, 0, 0)];
+      for (let i = 1; i < n; i++) {
+        const q = pd[i - 1], [dx, dy, dz] = isoDir();
+        const Esub = Math.sqrt(q * q + inv[i - 1] * inv[i - 1]);
+        const bx = -q * dx / Esub, by = -q * dy / Esub, bz = -q * dz / Esub;
+        parts = parts.map((p) => boost(p, bx, by, bz));
+        parts.push(v4(Math.sqrt(q * q + masses[i] * masses[i]), q * dx, q * dy, q * dz));
+      }
+      const bx = P4.px / P4.E, by = P4.py / P4.E, bz = P4.pz / P4.E;
+      return parts.map((p) => boost(p, bx, by, bz));
+    }
+    return null;
+  }
+
+  /* ---------------- production (toy spectra, calibrated where stated) ----------------
+     b hadrons: dσ/dpT ∝ pT / (1 + (pT/p0)^2)^3 with p0 = 6 GeV  (mean pT = p0·π/4 ≈ 4.7 GeV, toy)
+     η uniform in |η| < 5.2: puts 3/10.4 ≈ 29% in 2 < η < 5, matching
+     σ(pp→bb̄X, 2<η<5) = 144 μb (LHCb, PRL 118 (2017) 052002) out of ≈ 500 μb total (13 TeV).          */
+  const ETA_MAX = 5.2;
+  const PROD = { b: { p0: 6.0 }, c: { p0: 3.5 }, prompt: { p0: 4.0 } };
+  function samplePt(p0) { let u = 0; while (u === 0) u = rnd(); return p0 * Math.sqrt(Math.pow(u, -0.5) - 1); }
+  function produce(id, kind) {
+    const m = P[id].mass, ptv = samplePt(PROD[kind || "b"].p0), et = (2 * rnd() - 1) * ETA_MAX, ph = 2 * Math.PI * rnd();
+    const px = ptv * Math.cos(ph), py = ptv * Math.sin(ph), pz = ptv * Math.sinh(et);
+    return v4(Math.sqrt(px * px + py * py + pz * pz + m * m), px, py, pz);
+  }
+  function prodKind(id) {
+    const q = P[id] ? P[id].quarks : {};
+    if (q.b) return "b";
+    if (q.c) return "c";
+    return "prompt";
+  }
+  // b-hadron fractions: LHCb, PRD 100 (2019) 031102: fs/(fu+fd) = 0.122 ± 0.006, fΛb/(fu+fd) = 0.259 ± 0.018
+  // (pT 4–25 GeV, 2<η<5). Normalised assuming fu = fd and neglecting Bc, Ξb, Ωb.
+  const FRAG_RATIOS = { fs: 0.122, fL: 0.259 };
+  const FRAG = (() => { const ud = 1 / (1 + FRAG_RATIOS.fs + FRAG_RATIOS.fL); return { u: ud / 2, d: ud / 2, s: ud * FRAG_RATIOS.fs, L: ud * FRAG_RATIOS.fL }; })();
+  function hadronizeB(isB) { // isB: b quark (true) or b̄ antiquark (false)
+    const r = rnd();
+    let key = r < FRAG.u ? "u" : r < FRAG.u + FRAG.d ? "d" : r < FRAG.u + FRAG.d + FRAG.s ? "s" : "L";
+    // b̄ + u → B+, b̄ + d → B0, b̄ + s → Bs0, b̄ + ū d̄ → Λ̄b ; b gives the conjugates
+    const anti = { u: "B+", d: "B0", s: "Bs0", L: "Lambdab0bar" }[key];
+    const hadron = isB ? P[anti].anti : anti;
+    const popped = { u: "u", d: "d", s: "s", L: "ud" }[key];
+    return { hadron, popped, key };
+  }
+
+  /* ---------------- detectors (toy parametrisations; quoted numbers sourced in the UI) ---------------- */
+  const DET = {
+    LHCb: {
+      name: "LHCb", geometry: "forward",
+      trackAcc: (e) => e > 2 && e < 5, muonAcc: (e) => e > 2 && e < 5, calAcc: (e) => e > 2 && e < 4.5,
+      pMinTrack: 2.0, // toy: long tracks need p ≳ 2 GeV
+      muonId: (p4) => pmag(p4) > 3.0, // toy: must traverse the muon filters
+      sigP: (p4) => { const p = pmag(p4); return 0.005 + 0.005 * Math.min(p, 200) / 200; }, // 0.5% → 1.0% at 200 GeV
+      sigE: (E) => Math.hypot(0.10 / Math.sqrt(Math.max(E, 0.05)), 0.01), // toy ECAL
+      sigT: 0.045, // ps, decay-time resolution
+      pid: { K: { K: 0.95, pi: 0.05 }, pi: { pi: 0.95, K: 0.05 }, p: { p: 0.90, K: 0.10 } }, // toy RICH
+      trigger(ev) { // toy, Run-2-like: one muon pT>1.5 GeV, or a hadron pT>3.5 GeV
+        const mus = ev.final.filter((f) => f.det.muonId);
+        if (mus.some((f) => pt(f.p4) > 1.5)) return "μ (pT > 1.5 GeV)";
+        if (ev.final.some((f) => f.det.track && f.part.track !== "mu" && pt(f.p4) > 3.5)) return "hadron (pT > 3.5 GeV)";
+        return null;
+      },
+      bkgDensity: 50, // toy: dimuon combinatorial background per fb⁻¹ per MeV near 5.4 GeV before the final selection (calibrated, see About)
+    },
+    CMS: {
+      name: "CMS", geometry: "barrel",
+      trackAcc: (e) => Math.abs(e) < 2.5, muonAcc: (e) => Math.abs(e) < 2.4, calAcc: (e) => Math.abs(e) < 3.0,
+      pMinTrack: 0.5,
+      muonId: (p4) => (Math.abs(eta(p4)) < 1.2 ? pt(p4) > 3.0 : pmag(p4) > 4.0), // toy: reach the muon stations
+      sigP: (p4, isMu) => { const ae = Math.abs(eta(p4)); return isMu ? (ae < 1.2 ? 0.010 : 0.03) : (ae < 1.4 ? 0.015 : 0.025); }, // μ: 1% barrel, 3% endcaps; tracks 1.5% (|η|<1.4)
+      sigE: (E) => Math.hypot(0.03 / Math.sqrt(Math.max(E, 0.05)), 0.005), // toy ECAL
+      sigT: 0.07, // ps, toy
+      pid: null, // no hadron identification at these momenta: mass hypothesis chosen by the analyst
+      trigger(ev) { // toy, Run-2-like B-physics dimuon trigger: two muons pT > 4 GeV
+        const mus = ev.final.filter((f) => f.det.muonId && pt(f.p4) > 4.0);
+        if (mus.length >= 2) return "dimuon (pT > 4 GeV each)";
+        return null;
+      },
+      bkgDensity: 12.5, // toy: same idea; higher trigger thresholds keep less combinatorics per fb⁻¹
+    },
+  };
+
+  /* ---------------- event simulation ----------------
+     spec = { parent, decay:[ids] (first step), chain: {id:[ids]} optional overrides, prod: 'b'|'c'|'prompt' } */
+  function simulate(spec, detName, opts = {}) {
+    const det = DET[detName];
+    const parts = []; // {id, part, p4, vtx:[x,y,z] mm, end, mother, children, final}
+    const P4 = spec.p4 || produce(spec.parent, spec.prod || prodKind(spec.parent));
+    const root = { id: spec.parent, part: P[spec.parent], p4: P4, vtx: [0, 0, 0], mother: -1, children: [] };
+    parts.push(root);
+    const queue = [[0, spec.decay]];
+    while (queue.length) {
+      const [idx, forced] = queue.shift();
+      const me = parts[idx];
+      const dIds = forced || (spec.chain && spec.chain[me.id]) || autoDecay(me.id);
+      // flight
+      const ct = me.part.ctau;
+      if (!dIds || ct === Infinity) { me.final = true; me.end = null; continue; }
+      const m = me.part.mass, p = pmag(me.p4);
+      const L = ct > 0 ? (p / m) * ct * expo() : 0;
+      const u = p > 0 ? [me.p4.px / p, me.p4.py / p, me.p4.pz / p] : [0, 0, 1];
+      me.flight = L; me.tTrue = ct > 0 ? (L * m) / (p * C_MM_PS) : 0;
+      me.end = [me.vtx[0] + L * u[0], me.vtx[1] + L * u[1], me.vtx[2] + L * u[2]];
+      // decays far outside the tracker are not followed (e.g. K± π± that live metres) unless the sandbox forces it
+      if (L > 3000) {
+        if (idx === 0 && spec.forceDecay) { me.flight = 0; me.tTrue = 0; me.end = me.vtx.slice(); me.forced = true; }
+        else { me.final = true; me.end = null; continue; }
+      }
+      const masses = dIds.map((d) => P[d].mass);
+      const ds = phaseSpace(me.p4, masses);
+      if (!ds) { me.final = true; me.end = null; me.blocked = true; continue; }
+      dIds.forEach((d, i) => {
+        const child = { id: d, part: P[d], p4: ds[i], vtx: me.end.slice(), mother: idx, children: [] };
+        parts.push(child); me.children.push(parts.length - 1);
+        queue.push([parts.length - 1, null]);
+      });
+    }
+    const ev = { spec, det: detName, parts, final: parts.filter((x) => x.final && x !== root || (x === root && x.final && !spec.decay)) };
+    ev.final = parts.filter((x) => x.final && x.mother >= 0);
+    // detector response
+    for (const f of ev.final) f.det = respond(f, det, opts);
+    ev.trigger = det.trigger(ev);
+    // reconstruction of the root decay from its visible final-state descendants
+    const vis = ev.final.filter((f) => f.part.track !== "nu");
+    ev.allSeen = vis.every((f) => f.det.seen);
+    ev.missing = ev.final.some((f) => f.part.track === "nu");
+    ev.muOK = ev.final.filter((f) => f.part.track === "mu").every((f) => f.det.muonId);
+    // particle-identification selection: with a RICH (LHCb) each hadron must be identified as the species the
+    // analysis expects; without hadron PID (CMS) the analyst's mass hypothesis is used and nothing is rejected.
+    ev.pidOK = !det.pid || vis.every((f) => !f.det.seen || !["pi", "K", "p"].includes(f.part.track) || f.det.hyp === ({ pi: "pi+", K: "K+", p: "p" })[f.part.track]);
+    if (ev.allSeen && vis.length) {
+      let sum = v4(0, 0, 0, 0);
+      for (const f of vis) sum = add4(sum, f.det.p4);
+      ev.mass = mass4(sum); ev.pReco = sum;
+    } else ev.mass = null;
+    ev.tTrue = root.tTrue || 0;
+    ev.tReco = ev.tTrue + det.sigT * gauss();
+    ev.reco = !!(ev.allSeen && ev.muOK && ev.pidOK && ev.trigger);
+    return ev;
+  }
+
+  function respond(f, det, opts) {
+    const e = eta(f.p4), t = f.part.track, charged = Math.abs(f.part.charge) > 0.5;
+    const r = { eta: e, seen: false, track: false, muonId: false, p4: null, hyp: null };
+    if (t === "nu") { r.why = "neutrino: invisible"; return r; }
+    if (t === "q") { r.why = "coloured: cannot exist as a free particle"; return r; }
+    if (t === "tau") { r.why = "τ decays within ~mm into ν + X (τ decays not simulated in v0.1)"; return r; }
+    if (!charged) { // photons, π0 photons, neutrons
+      if (t === "gamma" && det.calAcc(e)) {
+        const s = det.sigE(f.p4.E), k = Math.max(0, 1 + s * gauss());
+        r.p4 = v4(f.p4.E * k, f.p4.px * k, f.p4.py * k, f.p4.pz * k); r.seen = true;
+      } else r.why = t === "gamma" ? "outside calorimeter acceptance" : "neutral hadron: not reconstructed in v0.1";
+      return r;
+    }
+    if (!det.trackAcc(e) || pmag(f.p4) < det.pMinTrack) { r.why = "outside tracking acceptance"; return r; }
+    r.track = true;
+    const isMu = t === "mu";
+    if (isMu && det.muonAcc(e) && det.muonId(f.p4)) r.muonId = true;
+    // momentum smearing (direction kept)
+    const s = det.sigP(f.p4, isMu), k = 1 + s * gauss();
+    const px = f.p4.px * k, py = f.p4.py * k, pz = f.p4.pz * k;
+    // mass hypothesis: muons from the muon system, electrons from the calorimeter, hadrons from PID or the analyst
+    let hyp = f.id;
+    if (!isMu && t !== "e") {
+      const trueT = t; // pi, K, p
+      if (det.pid && det.pid[trueT]) {
+        const tab = det.pid[trueT], x = rnd(); let acc = 0, pick = trueT;
+        for (const kk in tab) { acc += tab[kk]; if (x < acc) { pick = kk; break; } }
+        hyp = pick;
+      } else hyp = (opts.hyp && opts.hyp[t]) || "pi";
+      hyp = { pi: "pi+", K: "K+", p: "p" }[hyp] || f.id;
+    }
+    const m = P[hyp] ? P[hyp].mass : f.part.mass;
+    r.p4 = v4(Math.sqrt(px * px + py * py + pz * pz + m * m), px, py, pz);
+    r.hyp = hyp; r.seen = true;
+    return r;
+  }
+
+  /* ---------------- rule engine ---------------- */
+  const CKM = { ud: 0, us: 1, ub: 3, cd: 1, cs: 0, cb: 2, td: 3, ts: 2, tb: 0 }; // powers of λ ≈ 0.225
+  const UP = ["u", "c", "t"], DOWN = ["d", "s", "b"], FL6 = ["u", "d", "s", "c", "b", "t"];
+  const FNAME = { u: "u", d: "d", s: "s", c: "c", b: "b", t: "t" };
+
+  function quarksOf(id, mixChoice) {
+    const q = { ...P[id].quarks };
+    if (q.mix === "K0") { delete q.mix; return mixChoice ? { d: 1, s: -1 } : { s: 1, d: -1 }; }
+    return q;
+  }
+  function grossOf(id, mixChoice) { // count of q + q̄ per flavour, including hidden pairs
+    const g = {}; const q = quarksOf(id, mixChoice);
+    for (const f in q) g[f] = (g[f] || 0) + Math.abs(q[f]);
+    const h = P[id].hidden; if (h) g[h] = (g[h] || 0) + 2;
+    return g;
+  }
+  const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+  const fmtλ = (n) => (n === 0 ? "1" : n === 1 ? "λ" : `λ<sup>${n}</sup>`);
+
+  function check(parentId, dIds) {
+    const par = P[parentId]; const ds = dIds.map((d) => P[d]);
+    const out = { checks: [], notes: [], interaction: null, process: null, ckm: null, verdict: "allowed", tags: [] };
+    const add = (name, ok, detail, level) => out.checks.push({ name, ok, detail, level: level || (ok ? "ok" : "fail") });
+    if (!par || ds.some((x) => !x) || !dIds.length) { out.verdict = "incomplete"; return out; }
+
+    // 1. colour
+    const coloured = ds.filter((x) => x.colour !== 1);
+    if (par.colour !== 1) add("Colour", false, "A quark or gluon cannot be prepared as a free initial state: confinement binds it into hadrons.");
+    else if (coloured.length) add("Colour", false, "Coloured final state: quarks and gluons are confined. They hadronise into colour-singlet mesons and baryons (string breaking), so a free " + coloured.map((x) => x.html).join(", ") + " is never observed.");
+    else add("Colour", true, "All particles are colour singlets.");
+
+    // 2. charge, baryon number, lepton numbers
+    const Q0 = par.charge, Q1 = sum(ds, (x) => x.charge);
+    add("Electric charge", Math.abs(Q0 - Q1) < 1e-6, `Q: ${fmtQ(Q0)} → ${fmtQ(Q1)}`);
+    const B0 = par.B, B1 = sum(ds, (x) => x.B);
+    add("Baryon number", Math.abs(B0 - B1) < 1e-6, `B: ${fmtQ(B0)} → ${fmtQ(B1)}`);
+    const L0 = par.L.reduce((a, b) => a + b, 0), L1 = sum(ds, (x) => x.L.reduce((a, b) => a + b, 0));
+    add("Lepton number", L0 === L1, `L: ${L0} → ${L1}`);
+    const fam = [0, 1, 2].map((i) => par.L[i] - sum(ds, (x) => x.L[i]));
+    const lfv = L0 === L1 && fam.some((x) => x !== 0);
+    add("Lepton flavour (Lₑ, L_μ, L_τ)", !lfv, lfv ? "Violated. Forbidden in the SM: with massive neutrinos the rate is ~10⁻⁵⁰, so observing it would be new physics." : "Each family number conserved.", lfv ? "sm" : "ok");
+
+    // 3. energy
+    const mf = sum(ds, (x) => x.mass);
+    const kin = par.mass > mf;
+    add("Energy (mass threshold)", kin, kin ? `Q-value = ${(1000 * (par.mass - mf)).toFixed(1)} MeV` : `Σm(final) = ${mf.toFixed(4)} GeV ≥ M = ${par.mass.toFixed(4)} GeV`);
+
+    // 4. fermion-number parity (angular momentum: half-integer spins must balance)
+    const half = (x) => (String(x.J || "").includes("/2") ? 1 : 0);
+    const fp = (half(par) + sum(ds, half)) % 2 === 0;
+    add("Angular momentum (spin-½ count)", fp, fp ? "Half-integer spins balance." : "An odd number of half-integer spins cannot match the parent's spin.");
+
+    // 5. Landau–Yang
+    if (par.J === "1" && dIds.length === 2 && dIds.every((d) => d === "gamma")) add("Landau–Yang", false, "A spin-1 particle cannot decay to two photons.");
+
+    // 6. flavour bookkeeping (try both K0S assignments)
+    if (par.colour !== 1 || ds.some((x) => x.colour !== 1)) {
+      out.interaction = "—"; out.process = "Confinement: coloured objects never appear as free initial or final states.";
+      out.verdict = "forbidden"; out.pdg = null; return out;
+    }
+    let best = null;
+    const hasKS = dIds.includes("K0S") || parentId === "K0S";
+    for (const mix of hasKS ? [true, false] : [true]) {
+      const d = {}; FL6.forEach((f) => (d[f] = 0));
+      const q0 = quarksOf(parentId, mix); for (const f in q0) d[f] -= q0[f];
+      dIds.forEach((id) => { const q = quarksOf(id, mix); for (const f in q) d[f] += q[f]; });
+      const g = {}; FL6.forEach((f) => (g[f] = 0));
+      dIds.forEach((id) => { const gg = grossOf(id, mix); for (const f in gg) g[f] += gg[f]; });
+      const g0 = grossOf(parentId, mix);
+      const score = FL6.reduce((a, f) => a + Math.abs(d[f]), 0);
+      if (!best || score < best.score) best = { d, g, g0, score };
+    }
+    const { d, g, g0 } = best;
+    const changed = FL6.filter((f) => d[f] !== 0);
+    const leptons = ds.filter((x) => x.kind === "lepton" || x.kind === "neutrino");
+    const nus = ds.filter((x) => x.kind === "neutrino");
+    const photons = ds.filter((x) => x.id === "gamma");
+    const dF2 = changed.some((f) => Math.abs(d[f]) >= 2);
+
+    if (!changed.length && !nus.length) {
+      // strong or electromagnetic
+      const em = photons.length || leptons.length;
+      out.interaction = em ? "electromagnetic" : "strong";
+      if (par.hidden && (par.hidden === "c" || par.hidden === "b") && !(g[par.hidden] >= 2) && !em) {
+        out.process = `${par.html}: c̄c/b̄b annihilation into gluons (OZI-suppressed, via three gluons)`.replace("c̄c/b̄b", par.hidden === "c" ? "c c̄" : "b b̄");
+        out.tags.push("OZI-suppressed");
+      } else if (em && leptons.length === 2 && !ds.some((x) => x.kind === "meson" || x.kind === "baryon")) {
+        out.process = "annihilation through a virtual photon, γ* → ℓ⁺ℓ⁻";
+      } else out.process = em ? "electromagnetic transition" : "strong decay (flavour conserved)";
+      // C parity for strong/EM decays between C eigenstates
+      const allC = [par, ...ds].every((x) => x.C === "+" || x.C === "-");
+      if (allC) {
+        const cf = ds.reduce((a, x) => a * (x.C === "+" ? 1 : -1), 1), c0 = par.C === "+" ? 1 : -1;
+        add("C parity", cf === c0, `C: ${par.C} → ${cf > 0 ? "+" : "−"}${cf === c0 ? "" : " (strong and EM interactions conserve C)"}`);
+      }
+    } else {
+      out.interaction = "weak";
+      if (dF2) { add("ΔF ≤ 1 at first order", false, "A flavour changes by two units: impossible in a single weak transition (only through mixing or second-order weak processes)."); }
+      const dU = sum(UP, (f) => d[f]), dD = sum(DOWN, (f) => d[f]);
+      const lostUp = UP.filter((f) => d[f] < 0), gainUp = UP.filter((f) => d[f] > 0);
+      const lostDn = DOWN.filter((f) => d[f] < 0), gainDn = DOWN.filter((f) => d[f] > 0);
+      const chargedLeps = leptons.filter((x) => x.kind === "lepton");
+      const sameFlavourPair = chargedLeps.length === 2 && chargedLeps[0].L.join() === chargedLeps[1].L.map((x) => -x).join();
+      const nuPair = nus.length === 2;
+      const hadronsOut = ds.filter((x) => x.kind === "meson" || x.kind === "baryon");
+      const ORD = { t: 6, b: 5, c: 4, s: 3, d: 2, u: 1 };
+      if (!changed.length) {
+        out.process = "purely leptonic charged current: ℓ → ℓ′ ν ν̄ through a virtual W (|V| = 1)";
+        out.ckm = 0;
+      } else if (dU === 0 && dD === 0) {
+        // neutral net change: FCNC, or tree-level with a q q̄ pair created by the W
+        const sector = lostUp.length || gainUp.length ? (lostDn.length || gainDn.length ? "both" : "up") : "down";
+        if (sector === "both") {
+          // e.g. c → s u d̄
+          const a = [...lostUp, ...gainUp], b = [...lostDn, ...gainDn];
+          const qFrom = lostUp[0] || gainUp[0], qTo = gainDn[0] || lostDn[0];
+          const w1 = lostUp.length ? lostUp[0] + gainDn[0] : gainUp[0] + lostDn[0];
+          const w2 = gainUp.length && lostDn.length ? gainUp[0] + lostDn[0] : (lostUp[1] || gainUp[1] || "") + (lostDn[1] || gainDn[1] || "");
+          const p1 = CKM[key(w1)] ?? 0, p2 = CKM[key(w2)] ?? 0;
+          out.ckm = p1 + p2;
+          out.process = `tree-level W emission or exchange (${procStr(d)}); |V<sub>${key(w1)}</sub> V<sub>${key(w2)}</sub>| ~ ${fmtλ(out.ckm)}`;
+          void a; void b; void qFrom; void qTo;
+        } else {
+          const [qa] = sector === "down" ? [lostDn[0] || gainDn[0]] : [lostUp[0] || gainUp[0]];
+          const pair = (sector === "down" ? [gainDn[0], lostDn[0]] : [gainUp[0], lostUp[0]]).sort((x, y) => ORD[y] - ORD[x]);
+          void qa;
+          const from = pair[0], to = pair[1]; // weak decays run heavy → light
+          const extraUp = UP.filter((f) => (g[f] || 0) - (g0[f] || 0) >= 2);
+          const extraDn = DOWN.filter((f) => (g[f] || 0) - (g0[f] || 0) >= 2);
+          const fcncKey = [from, to].sort().join("");
+          if (sector === "down" && extraUp.length && hadronsOut.length && !sameFlavourPair && !nuPair) {
+            const u = extraUp.includes("c") ? "c" : extraUp[0];
+            const p1 = CKM[u + from] ?? 0, p2 = CKM[u + to] ?? 0;
+            out.ckm = p1 + p2;
+            out.process = `tree-level W emission: ${FNAME[from]} → ${u} ${u}̄ ${FNAME[to]} (|V<sub>${u}${from}</sub> V<sub>${u}${to}</sub>| ~ ${fmtλ(out.ckm)})`;
+            if (u === "u") { out.notes.push("Penguin (loop) amplitudes contribute at a similar level, since this tree is CKM-suppressed."); }
+          } else if (sector === "up" && extraDn.length && hadronsOut.length) {
+            const dq = extraDn.includes("s") ? "s" : extraDn[0];
+            out.ckm = (CKM[from + dq] ?? 0) + (CKM[to + dq] ?? 0);
+            out.process = `tree-level W emission: ${FNAME[from]} → ${dq} ${dq}̄ ${FNAME[to]} (|V<sub>${from}${dq}</sub> V<sub>${to}${dq}</sub>| ~ ${fmtλ(out.ckm)})`;
+          } else {
+            // flavour-changing neutral current: loop only
+            const loopλ = { bs: 2, bd: 3, ds: 5, cu: 5 }[fcncKey];
+            out.ckm = loopλ ?? null;
+            out.tags.push("FCNC");
+            out.process = `flavour-changing neutral current ${FNAME[from]} → ${FNAME[to]}: no tree level in the SM, only loops (penguins, boxes)` + (loopλ != null ? `; CKM ~ ${fmtλ(loopλ)}` : "") + (sector === "up" ? "; strongly GIM-suppressed" : "");
+          }
+        }
+      } else if (Math.abs(dU) === 1 && Math.abs(dD) === 1 && dU === -dD) {
+        // one charged-current vertex: q → q' W, W → ℓν or annihilation
+        const u = (lostUp[0] || gainUp[0]), dn = (lostDn[0] || gainDn[0]);
+        out.ckm = CKM[u + dn] ?? 0;
+        const lept = chargedLeps.length + nus.length;
+        if (lept === 2) out.process = (hadronsOut.length ? "semileptonic" : "leptonic annihilation") + ` charged current, W → ℓν (|V<sub>${u}${dn}</sub>| ~ ${fmtλ(out.ckm)})`;
+        else if (hadronsOut.length) out.process = `hadronic charged current (|V<sub>${u}${dn}</sub>| ~ ${fmtλ(out.ckm)}); the W must also produce the extra quarks`;
+        else out.process = "charged current";
+      } else {
+        out.process = `net flavour change (${procStr(d)}) needs more than one weak vertex`;
+        out.tags.push("multi-W");
+      }
+      // helicity suppression for spin-0 → two leptons
+      if (par.J === "0" && dIds.length === 2 && leptons.length === 2) {
+        const ml = Math.max(...leptons.map((x) => x.mass));
+        const r = (ml / par.mass) ** 2;
+        if (r < 0.05) { out.tags.push("helicity-suppressed"); out.notes.push(`Helicity suppression: a spin-0 meson decaying to ℓℓ or ℓν needs a chirality flip, so the rate carries (m<sub>ℓ</sub>/M)² ≈ ${r.toExponential(1)}.`); }
+      }
+      if (out.ckm != null && !out.tags.includes("FCNC")) {
+        const heavy = ["t", "b", "c", "s", "d", "u"].find((f) => quarksOf(parentId, true)[f] || par.hidden === f);
+        const base = { b: 2, c: 0, s: 1, d: 0, u: 0, t: 0 }[heavy] ?? 0;
+        const extra = out.ckm - base;
+        out.ckmLead = base;
+        if (extra === 1) { out.tags.push("Cabibbo-suppressed"); out.notes.push(`Cabibbo-suppressed: one extra power of λ ≈ 0.225 relative to the leading ${heavy}-quark transition (~${fmtλ(base)}).`); }
+        else if (extra >= 2) { out.tags.push("CKM-suppressed"); out.notes.push(`CKM-suppressed: ${fmtλ(extra)} relative to the leading ${heavy}-quark transition, so other amplitudes (e.g. penguins) can compete.`); }
+      }
+    }
+    // verdict
+    const hard = out.checks.filter((c) => !c.ok && c.level === "fail");
+    const sm = out.checks.filter((c) => !c.ok && c.level === "sm");
+    if (hard.length) out.verdict = "forbidden";
+    else if (sm.length) out.verdict = "forbidden-sm";
+    else if (out.tags.some((t) => ["FCNC", "helicity-suppressed", "OZI-suppressed", "Cabibbo-suppressed", "CKM-suppressed", "multi-W"].includes(t))) out.verdict = "suppressed";
+    out.pdg = findDecay(parentId, dIds);
+    return out;
+  }
+  function key(s) { // CKM element key from a pair of flavours (order-free)
+    const u = s.split("").find((x) => UP.includes(x)), d = s.split("").find((x) => DOWN.includes(x));
+    return (u || "") + (d || "");
+  }
+  function procStr(d) { // net change of N(q) − N(q̄) per flavour
+    const parts = FL6.filter((f) => d[f] !== 0).map((f) => `Δ${f} = ${d[f] > 0 ? "+" : "−"}${Math.abs(d[f])}`);
+    return parts.length ? parts.join(", ") : "no net flavour change";
+  }
+  function fmtQ(x) { if (Math.abs(x - Math.round(x)) < 1e-6) return String(Math.round(x)).replace("-", "−"); const n = Math.round(x * 3); return `${n < 0 ? "−" : ""}${Math.abs(n)}/3`; }
+
+  /* ---------------- statistics helpers ---------------- */
+  function zAsimov(s, b) { if (s <= 0) return 0; if (b <= 0) return Math.sqrt(2 * s * 10); return Math.sqrt(2 * ((s + b) * Math.log(1 + s / b) - s)); }
+
+  return {
+    init, P, DECAYS, DET, FRAG, FRAG_RATIOS, ETA_MAX, C_MM_PS, rnd, gauss, expo, poisson, setSeed,
+    v4, pmag, mass4, add4, pt, eta, boost, phaseSpace, produce, prodKind, hadronizeB, simulate, check,
+    findDecay, decaysOf, autoDecay, zAsimov,
+  };
+})();
+
+
+</script>
+<script>
+/* Flavour Lab — interface: missions, sandbox, event display, analysis. Requires FL (engine.js). */
+{
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const DATA = JSON.parse(document.getElementById("fl-data").textContent);
+  FL.init(DATA);
+  const P = FL.P;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const H = (id) => (P[id] ? P[id].html : esc(id));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("fl:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("fl:" + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+  };
+  const minus = (s) => String(s).replace(/^-/, "−");
+  const f2 = (x, d = 2) => minus(x.toFixed(d));
+  const sci = (x, d = 2) => { if (!x) return "0"; const e = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** e; return `${m.toFixed(d)} × 10<sup>${minus(String(e))}</sup>`; };
+  const pdgBR = (rec) => {
+    if (!rec || rec.value == null) return "";
+    const v = rec.value, e1 = rec.errPlus, e2 = rec.errMinus;
+    const e = Math.floor(Math.log10(Math.abs(v))), s = 10 ** e;
+    if (rec.limit) return `&lt; ${(v / s).toFixed(1)} × 10<sup>${minus(String(e))}</sup> (90% CL limit)`;
+    if (rec.derived) return `${(v * 100).toFixed(1)}% (derived)`;
+    const err = e1 != null ? (Math.abs(e1 - e2) / Math.max(e1, e2) < 0.05 ? ` ± ${(e1 / s).toFixed(2)}` : ` <sup>+${(e1 / s).toFixed(2)}</sup><sub>−${(e2 / s).toFixed(2)}</sub>`) : "";
+    return `(${(v / s).toFixed(2)}${err}) × 10<sup>${minus(String(e))}</sup>`;
+  };
+  const math = (el) => {
+    if (window.renderMathInElement) {
+      try { window.renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }], throwOnError: false }); } catch (e) { /* keep raw TeX */ }
+    }
+  };
+
+  /* ================= state ================= */
+  const S = {
+    det: store.get("det", "LHCb") === "CMS" ? "CMS" : "LHCb",
+    mode: "missions",
+    mission: store.get("mission", "hadron"),
+    done: store.get("done", {}),
+    acc: {}, // acc[mission][det]
+    lastEv: null, lastHad: null,
+    sb: { parent: "Bs0", ds: ["mu+", "mu-"], acc: null },
+  };
+
+  /* ================= canvas helpers ================= */
+  function ctxFor(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, w, h };
+  }
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888";
+  const FONT = '"IBM Plex Sans", system-ui, sans-serif';
+
+  /* ================= histograms ================= */
+  class Hist {
+    constructor(lo, hi, nb) { this.lo = lo; this.hi = hi; this.nb = nb; this.reset(); }
+    reset() { this.s = new Float64Array(this.nb); this.b = new Float64Array(this.nb); this.n = 0; }
+    fill(x, sig, w = 1) { if (!(x >= this.lo && x < this.hi)) return; const i = Math.floor((x - this.lo) / (this.hi - this.lo) * this.nb); (sig ? this.s : this.b)[i] += w; this.n += w; }
+    x(i) { return this.lo + (i + 0.5) * (this.hi - this.lo) / this.nb; }
+  }
+  function drawHist(cv, h, o = {}) {
+    const { c, w, h: ht } = ctxFor(cv);
+    c.clearRect(0, 0, w, ht);
+    const L = 40, R = 10, T = 10, B = 30, pw = w - L - R, ph = ht - T - B;
+    const tot = Array.from({ length: h.nb }, (_, i) => h.s[i] + h.b[i]);
+    let ymax = Math.max(1, ...tot) * 1.15;
+    const logy = !!o.logy;
+    const Y = (v) => { if (logy) { const lv = Math.log10(Math.max(v, 0.5)), lm = Math.log10(Math.max(ymax, 2)); return T + ph - (Math.max(lv, Math.log10(0.5)) - Math.log10(0.5)) / (lm - Math.log10(0.5)) * ph; } return T + ph - (v / ymax) * ph; };
+    const X = (x) => L + (x - h.lo) / (h.hi - h.lo) * pw;
+    const ink = css("--ink"), muted = css("--muted"), line = css("--line"), acc = css("--accent");
+    c.strokeStyle = line; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(L, T); c.lineTo(L, T + ph); c.lineTo(L + pw, T + ph); c.stroke();
+    const bw = pw / h.nb;
+    for (let i = 0; i < h.nb; i++) {
+      const x0 = L + i * bw;
+      if (o.truth) {
+        if (h.b[i] > 0) { c.fillStyle = muted; c.globalAlpha = 0.55; c.fillRect(x0, Y(h.b[i]), bw - 0.5, T + ph - Y(h.b[i])); }
+        if (h.s[i] > 0) { c.fillStyle = acc; c.globalAlpha = 0.9; c.fillRect(x0, Y(h.b[i] + h.s[i]), bw - 0.5, Y(h.b[i]) - Y(h.b[i] + h.s[i])); }
+        c.globalAlpha = 1;
+      } else if (tot[i] > 0) { c.fillStyle = ink; c.globalAlpha = 0.78; c.fillRect(x0, Y(tot[i]), bw - 0.5, T + ph - Y(tot[i])); c.globalAlpha = 1; }
+    }
+    if (o.curve) { c.strokeStyle = css("--bad"); c.lineWidth = 2; c.beginPath(); o.curve.forEach(([x, y], i) => { const px = X(x), py = Y(y); i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke(); }
+    if (o.vline != null && o.vline > h.lo && o.vline < h.hi) {
+      c.strokeStyle = css("--bad"); c.setLineDash([4, 3]); c.lineWidth = 1.3; c.beginPath(); c.moveTo(X(o.vline), T); c.lineTo(X(o.vline), T + ph); c.stroke(); c.setLineDash([]);
+      if (o.vlabel) { c.fillStyle = css("--bad"); c.font = `12px ${FONT}`; c.textAlign = X(o.vline) > L + pw * 0.7 ? "right" : "left"; c.fillText(o.vlabel, X(o.vline) + (c.textAlign === "right" ? -4 : 4), T + 12); }
+    }
+    if (o.band) { c.fillStyle = acc; c.globalAlpha = 0.08; c.fillRect(X(o.band[0]), T, X(o.band[1]) - X(o.band[0]), ph); c.globalAlpha = 1; }
+    c.fillStyle = muted; c.font = `11px ${FONT}`; c.textAlign = "center";
+    const ticks = o.ticks || niceTicks(h.lo, h.hi, Math.max(3, Math.floor(pw / 70)));
+    for (const t of ticks) { c.fillText(fmtTick(t), X(t), T + ph + 14); c.beginPath(); c.strokeStyle = line; c.moveTo(X(t), T + ph); c.lineTo(X(t), T + ph + 4); c.stroke(); }
+    c.textAlign = "right"; c.fillText(o.xlabel || "", L + pw, T + ph + 27);
+    c.save(); c.translate(11, T + ph / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; c.fillText(logy ? "candidates (log)" : "candidates", 0, 0); c.restore();
+    c.textAlign = "right"; c.fillText(String(Math.round(logy ? ymax : ymax / 1.15)), L - 4, T + 10);
+  }
+  function niceTicks(lo, hi, n) { const span = hi - lo, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0)); const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0); const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) out.push(+t.toFixed(10)); return out; }
+  function fmtTick(t) { return minus(Math.abs(t) >= 10 || Number.isInteger(t) ? String(+t.toFixed(1)) : String(+t.toFixed(2))); }
+
+  /* ================= event display ================= */
+  const TRK = { mu: "#ff6fa8", e: "#5fd39a", pi: "#c9cfdd", K: "#8ea4ff", p: "#f0b35a", gamma: "#f2e27d", nu: "#6b7390", heavy: "#ffffff", n: "#8a7f6a" };
+  const colorOf = (f) => TRK[f.part.track] || "#c9cfdd";
+  function legendHTML() {
+    const it = [["μ", TRK.mu], ["e", TRK.e], ["π", TRK.pi], ["K", TRK.K], ["p", TRK.p], ["γ", TRK.gamma, "dashed"], ["ν", TRK.nu, "dotted"]];
+    return it.map(([n, c, s]) => `<span><i style="background:${s ? "transparent" : c};border-top:${s ? `2px ${s} ${c}` : "0"}"></i>${n}</span>`).join("") + `<span>faint = outside acceptance</span>`;
+  }
+
+  function drawDisplay() {
+    const cv = $("#evd"); const { c, w, h } = ctxFor(cv);
+    c.fillStyle = "#0b0e19"; c.fillRect(0, 0, w, h);
+    const had = S.mode === "missions" && S.mission === "hadron";
+    $("#legend").hidden = had;
+    if (had) { drawString(c, w, h, S.lastHad, S.hadT ?? 1); $("#dtag").textContent = "Lund string picture · schematic"; return; }
+    if (S.det === "LHCb") drawLHCb(c, w, h, S.lastEv); else drawCMS(c, w, h, S.lastEv);
+    $("#dtag").innerHTML = S.det === "LHCb" ? "LHCb-like · top view (x–z) · toy geometry" : "CMS-like · transverse view (x–y) · toy geometry";
+    if (S.lastEv) drawVertexInset(c, w, h, S.lastEv);
+  }
+
+  function drawLHCb(c, w, h, ev) {
+    const z0 = -0.8, z1 = 20.6, xr = 5.6;
+    const s = Math.min((w - 20) / (z1 - z0), (h - 40) / (2 * xr));
+    const ox = 10 - z0 * s, oy = h / 2;
+    const Z = (z) => ox + z * s, Xp = (x) => oy - x * s;
+    const box = (za, zb, xa, label, fill, stroke) => {
+      c.fillStyle = fill; c.fillRect(Z(za), Xp(xa), (zb - za) * s, 2 * xa * s);
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.strokeRect(Z(za), Xp(xa), (zb - za) * s, 2 * xa * s); }
+      if (label && (zb - za) * s > 26) { c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "center"; c.fillText(label, Z((za + zb) / 2), Xp(xa) - 5); }
+    };
+    // acceptance cone (300 mrad and 15 mrad)
+    c.strokeStyle = "rgba(142,164,255,.25)"; c.setLineDash([5, 5]); c.lineWidth = 1;
+    for (const th of [0.3, -0.3, 0.015, -0.015]) { c.beginPath(); c.moveTo(Z(0), Xp(0)); c.lineTo(Z(z1), Xp(Math.tan(th) * z1)); c.stroke(); }
+    c.setLineDash([]);
+    box(-0.25, 0.8, 0.12, "VELO", "rgba(142,164,255,.35)");
+    box(0.99, 2.2, 0.75, "RICH1", "rgba(255,255,255,.05)", "rgba(255,255,255,.18)");
+    box(2.3, 2.7, 0.85, "", "rgba(255,255,255,.08)");
+    c.fillStyle = "rgba(142,164,255,.12)"; c.strokeStyle = "rgba(142,164,255,.45)";
+    c.beginPath(); c.moveTo(Z(3.0), Xp(1.2)); c.lineTo(Z(7.8), Xp(2.6)); c.lineTo(Z(7.8), Xp(-2.6)); c.lineTo(Z(3.0), Xp(-1.2)); c.closePath(); c.fill(); c.stroke();
+    if (4.8 * s > 40) { c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "center"; c.fillText("Magnet (4 Tm)", Z(5.4), Xp(2.6) - 5); }
+    box(7.9, 9.4, 3.0, "Tracking", "rgba(255,255,255,.08)");
+    box(9.5, 11.9, 3.5, "RICH2", "rgba(255,255,255,.05)", "rgba(255,255,255,.18)");
+    box(12.5, 13.3, 3.9, "ECAL", "rgba(95,211,154,.16)");
+    box(13.3, 15.0, 4.3, "HCAL", "rgba(240,179,90,.14)");
+    for (let k = 0; k < 4; k++) { const za = 15.3 + k * 1.2; box(za, za + 0.25, 4.2 + k * 0.3, k === 0 ? "" : "", "rgba(255,111,168,.25)"); if (k < 3) box(za + 0.3, za + 1.1, 4.2 + k * 0.3, "", "rgba(255,255,255,.04)"); }
+    c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "center"; c.fillText("Muon", Z(17.2), Xp(5.1) - 5);
+    c.fillStyle = "#59607a"; c.textAlign = "left"; c.fillText("z →  (beam axis, m)", Z(0.2), h - 8 > Xp(-5.6) ? Xp(-5.6) + 14 : h - 8);
+    if (!ev) return;
+    const zm = 5.3;
+    for (const f of ev.final) {
+      const p = f.p4, pp = FL.pmag(p), col = colorOf(f), seen = f.det && f.det.seen, t = f.part.track;
+      const zA = f.vtx[2] / 1000, xA = f.vtx[0] / 1000;
+      c.globalAlpha = seen ? 1 : 0.28; c.strokeStyle = col; c.lineWidth = seen ? 2 : 1.4;
+      c.setLineDash(t === "gamma" || t === "n" ? [5, 4] : t === "nu" ? [1.5, 4] : []);
+      let pts = [];
+      if (p.pz <= 0) { const L = 1.5; pts = [[zA, xA], [zA + L * p.pz / pp, xA + L * p.px / pp]]; }
+      else {
+        const tx = p.px / p.pz, q = Math.abs(f.part.charge) > 0.5 ? Math.sign(f.part.charge) : 0;
+        const zEnd = t === "mu" ? (f.det && f.det.muonId ? 19.9 : 15.6) : t === "e" || t === "gamma" ? 12.9 : t === "nu" ? 20.5 : 14.2;
+        if (q && zEnd > zm && zA < zm) {
+          const xk = xA + tx * (zm - zA), tx2 = tx - q * 0.3 * 4.0 / Math.max(pp, 0.3);
+          pts = [[zA, xA], [zm, xk], [zEnd, xk + tx2 * (zEnd - zm)]];
+        } else pts = [[zA, xA], [zEnd, xA + tx * (zEnd - zA)]];
+      }
+      c.beginPath(); pts.forEach(([z, x], i) => { const X0 = Z(z), Y0 = Xp(Math.max(-xr, Math.min(xr, x))); i ? c.lineTo(X0, Y0) : c.moveTo(X0, Y0); }); c.stroke();
+      c.setLineDash([]); c.globalAlpha = 1;
+    }
+  }
+
+  function drawCMS(c, w, h, ev) {
+    const R = 7.6, s = (Math.min(w * 0.72, h) - 24) / (2 * R), cx = Math.min(w * 0.38, w / 2), cy = h / 2;
+    const ring = (r1, r2, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(cx, cy, r2 * s, 0, 2 * Math.PI); c.arc(cx, cy, r1 * s, 0, 2 * Math.PI, true); c.fill(); };
+    ring(0.03, 1.1, "rgba(142,164,255,.13)");
+    ring(1.29, 1.75, "rgba(95,211,154,.16)");
+    ring(1.8, 2.95, "rgba(240,179,90,.14)");
+    ring(2.95, 3.15, "rgba(255,255,255,.22)");
+    [[4.0, 4.4], [4.9, 5.3], [5.9, 6.3], [6.9, 7.3]].forEach(([a, b]) => ring(a, b, "rgba(255,111,168,.22)"));
+    [[3.15, 4.0], [4.4, 4.9], [5.3, 5.9], [6.3, 6.9]].forEach(([a, b]) => ring(a, b, "rgba(255,255,255,.035)"));
+    c.fillStyle = "#7d859c"; c.font = `11px ${FONT}`; c.textAlign = "left";
+    const lab = (t, r) => c.fillText(t, cx + r * s * 0.71 + 4, cy - r * s * 0.71);
+    lab("Tracker", 1.0); lab("ECAL", 1.6); lab("HCAL", 2.6); lab("Solenoid 3.8 T", 3.05); lab("Muon stations", 6.0);
+    // r–z inset (wide screens only)
+    const showRZ = w > 540;
+    const iw = Math.min(210, w * 0.3), ih = iw * 0.62, ix = w - iw - 12, iy = h - ih - 30;
+    const zs = iw / 22, ZZ = (z) => ix + iw / 2 + z * zs, RR = (r) => iy + ih - 6 - r * zs;
+    if (showRZ) {
+      c.strokeStyle = "rgba(255,255,255,.15)"; c.strokeRect(ix, iy, iw, ih);
+      c.fillStyle = "rgba(142,164,255,.13)"; c.fillRect(ZZ(-2.8), RR(1.1), 5.6 * zs, 1.1 * zs);
+      c.fillStyle = "rgba(255,111,168,.18)"; c.fillRect(ZZ(-6.6), RR(7.4), 13.2 * zs, 3.4 * zs);
+      c.fillStyle = "#7d859c"; c.fillText("r–z view: |η| < 2.5 tracker", ix + 4, iy + 13);
+    }
+    if (!ev) return;
+    for (const f of ev.final) {
+      const p = f.p4, col = colorOf(f), seen = f.det && f.det.seen, t = f.part.track;
+      const q = Math.abs(f.part.charge) > 0.5 ? Math.sign(f.part.charge) : 0, ptv = FL.pt(p);
+      c.globalAlpha = seen ? 1 : 0.28; c.strokeStyle = col; c.lineWidth = seen ? 2 : 1.4;
+      c.setLineDash(t === "gamma" || t === "n" ? [5, 4] : t === "nu" ? [1.5, 4] : []);
+      const rStop = t === "mu" ? (f.det && f.det.muonId ? 7.35 : 3.3) : t === "e" || t === "gamma" ? 1.5 : t === "nu" ? 7.6 : 2.4;
+      let x = f.vtx[0] / 1000, y = f.vtx[1] / 1000, ph = Math.atan2(p.py, p.px), sTot = 0;
+      c.beginPath(); c.moveTo(cx + x * s, cy - y * s);
+      const ds = 0.02;
+      while (sTot < 14) {
+        const r = Math.hypot(x, y); if (r >= rStop) break;
+        const B = r < 2.95 ? 3.8 : r < 3.15 ? 0 : -1.8;
+        if (q && ptv > 0) ph += -q * 0.3 * B / ptv * ds;
+        x += Math.cos(ph) * ds; y += Math.sin(ph) * ds; sTot += ds;
+        c.lineTo(cx + x * s, cy - y * s);
+        if (q && ptv > 0 && B && sTot > 2 * Math.PI * ptv / (0.3 * 3.8) + 0.05) break; // looper
+      }
+      c.stroke();
+      // r–z inset
+      const th = 2 * Math.atan(Math.exp(-FL.eta(p))), dirz = Math.cos(th), dirr = Math.sin(th);
+      const Lmax = Math.min(dirr > 1e-6 ? Math.min(rStop, 7.4) / dirr : 99, Math.abs(dirz) > 1e-6 ? 10.5 / Math.abs(dirz) : 99);
+      if (showRZ) { c.beginPath(); c.moveTo(ZZ(0), RR(0)); c.lineTo(ZZ(dirz * Lmax), RR(dirr * Lmax)); c.stroke(); }
+      c.setLineDash([]); c.globalAlpha = 1;
+    }
+  }
+
+  function drawVertexInset(c, w, h, ev) {
+    const heavy = ev.parts.filter((x) => x.end && x.flight > 1e-4);
+    if (!heavy.length) return;
+    const iw = Math.min(200, w * 0.32), ih = 104, ix = 10, iy = 10;
+    c.fillStyle = "rgba(11,14,25,.92)"; c.fillRect(ix, iy, iw, ih); c.strokeStyle = "rgba(255,255,255,.2)"; c.strokeRect(ix, iy, iw, ih);
+    const lhcb = S.det === "LHCb";
+    const proj = (v) => (lhcb ? [v[2], v[0]] : [v[0], v[1]]);
+    let maxd = 0.5; for (const x of heavy) { const [a, b] = proj(x.end); maxd = Math.max(maxd, Math.abs(a), Math.abs(b)); }
+    const sc = (Math.min(iw, ih * 1.6) * 0.38) / maxd, ox = lhcb ? ix + 26 : ix + iw / 2, oy = iy + ih / 2 + 6;
+    const PT = (v) => { const [a, b] = proj(v); return [ox + a * sc, oy - b * sc]; };
+    c.save(); c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
+    for (const f of ev.final) {
+      const [x0, y0] = PT(f.vtx), p = f.p4; const [dx, dy] = lhcb ? [p.pz, p.px] : [p.px, p.py]; const n = Math.hypot(dx, dy) || 1;
+      c.strokeStyle = colorOf(f); c.globalAlpha = f.det && f.det.seen ? 0.95 : 0.3; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (dx / n) * iw * 0.45, y0 - (dy / n) * iw * 0.45); c.stroke();
+    }
+    c.globalAlpha = 1;
+    for (const x of heavy) { const [a0, b0] = PT(x.vtx), [a1, b1] = PT(x.end); c.strokeStyle = "#fff"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(a0, b0); c.lineTo(a1, b1); c.stroke(); c.setLineDash([]); c.fillStyle = "#fff"; c.beginPath(); c.arc(a1, b1, 2.6, 0, 7); c.fill(); }
+    c.fillStyle = "#ffd6e6"; c.beginPath(); const [px, py] = PT([0, 0, 0]); c.arc(px, py, 3, 0, 7); c.fill();
+    c.restore();
+    const root = ev.parts[0];
+    c.fillStyle = "#c9cfdd"; c.font = `11px ${FONT}`; c.textAlign = "left";
+    c.fillText(`vertex zoom (${lhcb ? "z–x" : "x–y"}, mm)`, ix + 6, iy + 13);
+    if (root.flight != null) c.fillText(`flight ${root.flight.toFixed(2)} mm · t = ${root.tTrue.toFixed(2)} ps`, ix + 6, iy + ih - 6);
+  }
+
+  // Lund string schematic for the hadronisation mission
+  function drawString(c, w, h, had, t) {
+    const cy = h * 0.46, cx = w / 2, span = Math.min(w * 0.42, 380);
+    c.font = `13px ${FONT}`; c.textAlign = "center";
+    if (!had) {
+      c.fillStyle = "#a3a9ba"; c.fillText("Collide to produce a b b̄ pair and watch the colour string break.", cx, cy);
+      return;
+    }
+    const e = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
+    const t1 = e(t / 0.45), t2 = e((t - 0.45) / 0.55);
+    const dq = t < 0.45 ? span * 0.75 * t1 : span * 0.75 + span * 0.25 * t2;
+    const qL = cx - dq, qR = cx + dq;
+    const dot = (x, y, col, lab) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.fillStyle = "#0b0e19"; c.font = `600 12px ${FONT}`; c.fillText(lab, x, y + 4); };
+    const zig = (xa, xb, amp, col) => { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); const n = Math.max(6, Math.floor((xb - xa) / 9)); for (let i = 0; i <= n; i++) { const x = xa + (xb - xa) * i / n, y = cy + (i % 2 ? amp : -amp); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); };
+    // b (left) takes an antiquark (meson) or a u d diquark (Λb); b̄ (right) takes a quark or an anti-diquark
+    const partL = (k) => ({ u: "ū", d: "d̄", s: "s̄", L: "ud" }[k]), partR = (k) => ({ u: "u", d: "d", s: "s", L: "ūd̄" }[k]);
+    const kL = had.b.key, kR = had.bb.key;
+    if (t < 0.45) {
+      zig(qL + 10, qR - 10, 5 + 6 * t1, "#f2e27d");
+      dot(qL, cy, "#ff6fa8", "b"); dot(qR, cy, "#8ea4ff", "b̄");
+      c.fillStyle = "#a3a9ba"; c.font = `12px ${FONT}`; c.fillText("colour flux tube: energy grows ∝ κ·r", cx, cy - 28);
+    } else {
+      const bk1 = cx - span * 0.45, bk2 = cx + span * 0.45; // break points
+      zig(bk1 + 16, bk2 - 16, 4, "rgba(242,226,125,.7)");
+      const sep = 22 * t2;
+      dot(qL, cy, "#ff6fa8", "b"); dot(bk1 - 14 - sep * 0.4, cy, "#c9cfdd", partL(kL));
+      dot(qR, cy, "#8ea4ff", "b̄"); dot(bk2 + 14 + sep * 0.4, cy, "#c9cfdd", partR(kR));
+      c.globalAlpha = t2; c.fillStyle = "#e8ebf4"; c.font = `600 15px ${FONT}`;
+      c.fillText(plain(had.b.hadron), (qL + bk1 - 14) / 2, cy + 44);
+      c.fillText(plain(had.bb.hadron), (qR + bk2 + 14) / 2, cy + 44);
+      c.font = `12px ${FONT}`; c.fillStyle = "#a3a9ba"; c.fillText("light hadrons (π, K, …)", cx, cy + 44);
+      c.globalAlpha = 1;
+      c.fillStyle = "#a3a9ba"; c.fillText("the string breaks: q q̄ pairs tunnel out of the vacuum", cx, cy - 28);
+    }
+    c.fillStyle = "#59607a"; c.font = `11px ${FONT}`;
+    c.fillText("Schematic, not to scale. P(q q̄) ∝ exp(−π m⊥²/κ), so s s̄ (and diquark) pairs are rarer.", cx, h - 14);
+  }
+  const PLAIN = { "B+": "B⁺", "B-": "B⁻", B0: "B⁰", B0bar: "B̄⁰", Bs0: "B⁰s", Bs0bar: "B̄⁰s", Lambdab0: "Λ⁰b", Lambdab0bar: "Λ̄⁰b" };
+  const plain = (id) => PLAIN[id] || id;
+
+  /* ================= missions ================= */
+  const PDGm = (id) => P[id].mass;
+  const MISSIONS = [];
+  const M = (m) => { MISSIONS.push(m); return m; };
+  const dkey = (mid, det) => (mid === "hadron" ? "any" : det);
+  const acc = (mid) => { S.acc[mid] = S.acc[mid] || {}; const k = dkey(mid, S.det); if (!S.acc[mid][k]) S.acc[mid][k] = MISSIONS.find((m) => m.id === mid).newAcc(); return S.acc[mid][k]; };
+  const accOf = (mid, det) => (S.acc[mid] || {})[dkey(mid, det)];
+
+  // ---- 1. hadronisation
+  M({
+    id: "hadron", kicker: "QCD · confinement", title: "Why do we never see a free b quark?",
+    goal: "Produce b b̄ pairs and watch them turn into hadrons. Count which b hadrons appear and compare with LHCb's measured production fractions.",
+    newAcc: () => ({ pairs: 0, n: { u: 0, d: 0, s: 0, L: 0 }, tried: false }),
+    objectives: [
+      ["Produce 500 b b̄ pairs", (a) => a.pairs >= 500],
+      ["Measure f<sub>s</sub>/(f<sub>u</sub>+f<sub>d</sub>) to better than ±0.015", (a) => { const r = ratio(a); return r && r.err < 0.015; }],
+      ["Try to detect a free b quark", (a) => a.tried],
+    ],
+    notes: `<p>The colour field between a separating \\(b\\) and \\(\\bar b\\) is squeezed into a flux tube with roughly constant energy per unit length, the string tension \\(\\kappa \\approx 1\\,\\text{GeV/fm}\\). At large distances the static potential grows linearly, \\(V(r) \\simeq -\\tfrac{4}{3}\\tfrac{\\alpha_s}{r} + \\kappa r\\), so isolating a quark would cost unbounded energy.</p>
+      <p>Before that happens the string breaks: a \\(q\\bar q\\) pair tunnels out of the vacuum. In the Lund model the probability is \\(\\propto \\exp(-\\pi m_\\perp^2/\\kappa)\\), which suppresses \\(s\\bar s\\) and diquark pairs. That is why \\(B_s\\) mesons and \\(\\Lambda_b\\) baryons are rarer than \\(B^+\\) and \\(B^0\\).</p>
+      <p>Hadronisation is non-perturbative, so these fractions are measured, not computed. The game samples LHCb's values: \\(f_s/(f_u+f_d) = 0.122 \\pm 0.006\\) and \\(f_{\\Lambda_b}/(f_u+f_d) = 0.259 \\pm 0.018\\). The baryon fraction depends strongly on \\(p_T\\).</p>
+      <p class="src">Source: LHCb, Phys. Rev. D 100 (2019) 031102 (13 TeV, p<sub>T</sub> 4–25 GeV, 2&lt;η&lt;5). The fractions do not depend on which detector you choose here.</p>`,
+    collide(n) {
+      const a = acc("hadron");
+      for (let i = 0; i < n; i++) { const b = FL.hadronizeB(true), bb = FL.hadronizeB(false); a.pairs++; a.n[b.key]++; a.n[bb.key]++; S.lastHad = { b, bb }; }
+      const hd = S.lastHad;
+      $("#evinfo").innerHTML = `b → <b>${H(hd.b.hadron)}</b> (picked up ${hd.b.key === "L" ? "a u d diquark" : "a " + hd.b.key + "̄ antiquark"}) · b̄ → <b>${H(hd.bb.hadron)}</b>`;
+    },
+    animate: true,
+    panel(el) {
+      const a = acc("hadron"), tot = a.n.u + a.n.d + a.n.s + a.n.L, r = ratio(a);
+      const rows = [["B<sup>+</sup>, B<sup>−</sup> (u)", "u"], ["B<sup>0</sup>, <span class=ovl>B</span><sup>0</sup> (d)", "d"], ["B<sup>0</sup><sub>s</sub>, <span class=ovl>B</span><sup>0</sup><sub>s</sub> (s)", "s"], ["Λ<sub>b</sub>, <span class=ovl>Λ</span><sub>b</sub> (ud)", "L"]];
+      el.innerHTML = `<h3>b-hadron census</h3>
+        <div class="bars">${rows.map(([lab, k]) => { const f = tot ? a.n[k] / tot : 0, e = FL.FRAG[k]; return `<div class="bar"><span>${lab}</span><span class="tr"><span class="fill" style="width:${(100 * f).toFixed(1)}%"></span><span class="exp" style="left:${(100 * e).toFixed(1)}%"></span></span><span class="num">${a.n[k]}</span></div>`; }).join("")}</div>
+        <p class="hint">Bars: your counts. Pink ticks: LHCb's measured fractions.</p>
+        <table class="kv"><tr><td>b b̄ pairs</td><td class="num">${a.pairs}</td></tr>
+        <tr><td>f<sub>s</sub>/(f<sub>u</sub>+f<sub>d</sub>) measured</td><td class="num">${r ? `${r.v.toFixed(3)} ± ${r.err.toFixed(3)}` : "—"}</td></tr>
+        <tr><td>LHCb 2019</td><td class="num">0.122 ± 0.006</td></tr></table>
+        <button id="freeQ">Look for a free b quark</button><div id="freeQmsg"></div>`;
+      $("#freeQ").onclick = () => {
+        a.tried = true;
+        $("#freeQmsg").innerHTML = `<div class="callout bad" style="margin-top:8px">Nothing to find. A bare b quark carries colour, and no detector has ever recorded a coloured object. Pulling the b away from the b̄ stores energy in the string until a q q̄ pair forms, so what reaches the detector is always a colour-singlet hadron. (Even the top quark, which decays before it can hadronise, is seen only through its decay products.)</div>`;
+        refreshObjectives();
+      };
+    },
+  });
+  function ratio(a) { const ud = a.n.u + a.n.d; if (!ud || !a.n.s) return null; const v = a.n.s / ud; return { v, err: v * Math.sqrt(1 / a.n.s + 1 / ud) }; }
+
+  // sideband-subtracted moments in a window (flat background)
+  function peakStats(list, lo, hi, w0, w1) {
+    const sb = list.filter((m) => (m >= lo && m < w0) || (m > w1 && m <= hi));
+    const dens = sb.length / ((w0 - lo) + (hi - w1));
+    const sr = list.filter((m) => m >= w0 && m <= w1), W = w1 - w0, c0 = (w0 + w1) / 2;
+    const nS = sr.length - dens * W; if (nS < 5) return null;
+    const sx = sr.reduce((a, m) => a + m, 0) - dens * W * c0;
+    const sxx = sr.reduce((a, m) => a + m * m, 0) - dens * (w1 ** 3 - w0 ** 3) / 3;
+    const mean = sx / nS, varr = Math.max(sxx / nS - mean * mean, 1e-12);
+    return { nS, mean, sigma: Math.sqrt(varr), err: Math.sqrt(varr / nS) };
+  }
+
+  // ---- 2. J/psi
+  M({
+    id: "jpsi", kicker: "QED · quarkonium", title: "Find the J/ψ peak",
+    goal: "Record prompt J/ψ → μ⁺μ⁻ decays, reconstruct the dimuon mass and measure the peak. Then do the same with the other detector and compare resolutions.",
+    newAcc: () => ({ h: new Hist(2.9, 3.3, 80), m: [], gen: 0, reco: 0 }),
+    objectives: [
+      ["Reconstruct 200 J/ψ candidates", (a) => { const s = peakStats(a.m, 2.9, 3.3, 3.0, 3.2); return s && s.nS >= 200; }],
+      ["Measure m(J/ψ) with statistical uncertainty below 2 MeV", (a) => { const s = peakStats(a.m, 2.9, 3.3, 3.0, 3.2); return s && s.err < 0.002; }],
+      ["Compare: at least 100 candidates with both LHCb and CMS", () => ["LHCb", "CMS"].every((d) => { const a = accOf("jpsi", d); const s = a && peakStats(a.m, 2.9, 3.3, 3.0, 3.2); return s && s.nS >= 100; })],
+    ],
+    notes: `<p>The J/ψ is a \\(c\\bar c\\) state with \\(J^{PC} = 1^{--}\\), the quantum numbers of the photon. It lies below the \\(D\\bar D\\) threshold, so it cannot decay by the strong interaction while keeping its charm. Annihilation into hadrons needs three gluons (OZI suppression), which makes the state extremely narrow: the PDG width is about <span id="jpsiW"></span>.</p>
+      <p>About 6% of the time it decays through a virtual photon to \\(e^+e^-\\) and another 6% to \\(\\mu^+\\mu^-\\): equal rates, as lepton universality requires (PDG: <span id="jpsiBR"></span>).</p>
+      <p>The width of the peak you see is <em>detector resolution</em>, MeV-scale, not the keV-scale natural width. For a two-body decay, \\(\\sigma_m/m \\approx \\tfrac{1}{\\sqrt2}\\,\\sigma_p/p\\) per track. LHCb's forward spectrometer measures momenta to 0.5–1%, and the CMS barrel to about 1% for muons, worse in the endcaps.</p>`,
+    collide(n) {
+      const a = acc("jpsi");
+      for (let i = 0; i < n; i++) {
+        const ev = FL.simulate({ parent: "Jpsi", decay: ["mu+", "mu-"], prod: "prompt" }, S.det); a.gen++; keep(ev, n);
+        if (ev.reco) { a.reco++; a.h.fill(ev.mass, true); a.m.push(ev.mass); for (let k = FL.poisson(0.35); k > 0; k--) { const x = 2.9 + 0.4 * FL.rnd(); a.h.fill(x, false); a.m.push(x); } }
+      }
+      evInfo(S.lastEv);
+    },
+    panel(el) {
+      const a = acc("jpsi"), st = peakStats(a.m, 2.9, 3.3, 3.0, 3.2);
+      const cmp = ["LHCb", "CMS"].map((d) => { const x = accOf("jpsi", d); const s = x && peakStats(x.m, 2.9, 3.3, 3.0, 3.2); return `<tr><td>${d}</td><td class="num">${s ? (1000 * s.sigma).toFixed(1) + " MeV" : "—"}</td></tr>`; }).join("");
+      el.innerHTML = `<h3>Dimuon mass</h3><div class="hwrap"><canvas id="h1"></canvas></div>
+        <label class="chk"><input type="checkbox" id="truth" ${S.truth ? "checked" : ""}> Show simulation truth (signal vs background)</label>
+        <table class="kv">
+          <tr><td>Signal (sideband-subtracted)</td><td class="num">${st ? st.nS.toFixed(0) : "—"}</td></tr>
+          <tr><td>Peak position</td><td class="num">${st ? `${(1000 * st.mean).toFixed(1)} ± ${(1000 * st.err).toFixed(1)} MeV` : "—"}</td></tr>
+          <tr><td>PDG ${DATA.edition}</td><td class="num">${(1000 * PDGm("Jpsi")).toFixed(3)} MeV</td></tr>
+          <tr><td>Resolution σ</td><td class="num">${st ? (1000 * st.sigma).toFixed(1) + " MeV" : "—"}</td></tr>
+          <tr><td>Efficiency (reco / produced)</td><td class="num">${a.gen ? (100 * a.reco / a.gen).toFixed(2) + " %" : "—"}</td></tr></table>
+        <h3>Resolution by detector</h3><table class="kv">${cmp}</table>
+        <p class="hint">Estimates use the window 3.0–3.2 GeV with a flat background taken from the sidebands. Background events are a <span class="toy">toy</span>.</p>`;
+      drawHist($("#h1"), a.h, { xlabel: "m(μ⁺μ⁻) [GeV]", truth: S.truth, vline: PDGm("Jpsi"), vlabel: "PDG", band: [3.0, 3.2] });
+      $("#truth").onchange = (e) => { S.truth = e.target.checked; renderPanel(); };
+    },
+  });
+
+  // ---- 3. B+ lifetime
+  const T0 = 0.3; // ps, toy displacement requirement
+  M({
+    id: "bplus", kicker: "Weak interaction · vertexing", title: "Measure the B⁺ lifetime",
+    goal: "Reconstruct B⁺ → J/ψ K⁺ (J/ψ → μ⁺μ⁻), find the mass peak, then measure how long the B⁺ lives from its flight distance.",
+    newAcc: () => ({ c: [], gen: 0, hyp: "pi", toggled: false }),
+    objectives: [
+      ["Select 300 B⁺ candidates in the mass window", (a) => sel(a).length >= 300],
+      ["Measure τ(B⁺) with statistical precision better than 5%", (a) => { const f = tauFit(a); return f && f.err / f.tau < 0.05; }],
+      ["At CMS, switch the kaon mass hypothesis and watch the peak move", () => { const a = accOf("bplus", "CMS"); return a && a.toggled; }],
+    ],
+    notes: `<p>At quark level this is \\(\\bar b \\to \\bar c\\, c\\, \\bar s\\): a tree-level \\(W\\) emission proportional to \\(V_{cb}V_{cs}^*\\sim\\lambda^2\\). The small \\(|V_{cb}|\\approx 0.04\\) is why b hadrons live about 1.5 ps, longer than charm hadrons despite the larger phase space (\\(\\Gamma \\propto G_F^2 m_b^5/192\\pi^3\\) in the spectator picture).</p>
+      <p>The decay time comes from the flight distance: \\(t = L\\,m/|\\vec p|\\) (with \\(c=1\\)). Boosted B mesons fly millimetres to centimetres. A vertex detector measures \\(L\\), and the resolution \\(\\sigma_t\\) is about 45 fs at LHCb.</p>
+      <p>Requiring a displaced vertex (here \\(t > ${T0}\\) ps) removes prompt background but sculpts the decay-time distribution. Because the exponential is memoryless, fitting only \\(t>t_0\\) still gives \\(\\hat\\tau = \\langle t - t_0\\rangle\\).</p>
+      <p>CMS has no K/π identification at these momenta, so the analyst assigns a mass to the extra track. With the pion mass the peak slides down.</p><p>PDG: \\(\\tau(B^+)/\\tau(B^0)\\) = <span id="bratio"></span>. The difference is a \\(1/m_b^3\\) effect (Pauli interference) in the heavy-quark expansion.</p>`,
+    collide(n) {
+      const a = acc("bplus");
+      for (let i = 0; i < n; i++) {
+        const parent = FL.rnd() < 0.5 ? "B+" : "B-";
+        const ev = FL.simulate({ parent, decay: parent === "B+" ? ["Jpsi", "K+"] : ["Jpsi", "K-"] }, S.det, { hyp: { K: S.det === "CMS" ? a.hyp : "K" } });
+        a.gen++; keep(ev, n);
+        if (ev.reco) {
+          const mus = ev.final.filter((f) => f.part.track === "mu"), k = ev.final.find((f) => f.part.track === "K");
+          const mm = mus.reduce((s, f) => FL.add4(s, f.det.p4), FL.v4(0, 0, 0, 0));
+          a.c.push({ mm, kp: [k.det.p4.px, k.det.p4.py, k.det.p4.pz], t: ev.tReco, sig: true });
+          for (let j = FL.poisson(0.4); j > 0; j--) { // toy prompt combinatorial background: J/ψ + random track
+            const m = 5.0 + Math.min(0.6, FL.expo() / 2.5);
+            a.c.push({ mFixed: m, t: (S.det === "LHCb" ? 0.045 : 0.07) * FL.gauss() + (FL.rnd() < 0.08 ? 0.35 * FL.expo() : 0), sig: false });
+          }
+        }
+      }
+      evInfo(S.lastEv);
+    },
+    panel(el) {
+      const a = acc("bplus"), hm = new Hist(5.0, 5.6, 60), ht = new Hist(-0.5, 10, 42);
+      const hypMass = S.det === "LHCb" ? PDGm("K+") : PDGm(a.hyp === "K" ? "K+" : "pi+");
+      for (const c of a.c) { const m = massOf(c, hypMass); hm.fill(m, c.sig); }
+      const s = sel(a); for (const c of s) ht.fill(c.t, c.sig);
+      const f = tauFit(a);
+      const curve = f ? Array.from({ length: 60 }, (_, i) => { const t = T0 + i * (10 - T0) / 59; return [t, f.n * (10.5 / 42) / f.tau * Math.exp(-(t - T0) / f.tau)]; }) : null;
+      el.innerHTML = `<h3>B⁺ candidate mass</h3><div class="hwrap short"><canvas id="h1"></canvas></div>
+        ${S.det === "CMS" ? `<div class="row"><span class="hint">Mass hypothesis for the extra track:</span><div class="seg"><button id="hpi" aria-pressed="${a.hyp === "pi"}">π</button><button id="hK" aria-pressed="${a.hyp === "K"}">K</button></div></div>` : `<p class="hint">LHCb's RICH identifies the kaon, so its mass is used automatically.</p>`}
+        <h3>Decay time (window 5.22–5.34 GeV, t &gt; ${T0} ps)</h3><div class="hwrap short"><canvas id="h2"></canvas></div>
+        <table class="kv"><tr><td>Selected candidates</td><td class="num">${s.length}</td></tr>
+        <tr><td>Fitted τ(B⁺)</td><td class="num">${f ? `${f.tau.toFixed(3)} ± ${f.err.toFixed(3)} ps` : "—"}</td></tr>
+        <tr><td>PDG ${DATA.edition}</td><td class="num">${(DATA.particles["B+"].tau_s * 1e12).toFixed(3)} ps</td></tr></table>`;
+      drawHist($("#h1"), hm, { xlabel: "m(J/ψ h⁺) [GeV]", truth: S.truth, vline: PDGm("B+"), vlabel: "PDG", band: [5.22, 5.34] });
+      drawHist($("#h2"), ht, { xlabel: "t [ps]", truth: S.truth, logy: true, curve });
+      if (S.det === "CMS") {
+        $("#hpi").onclick = () => { a.hyp = "pi"; a.toggled = true; renderPanel(); refreshObjectives(); };
+        $("#hK").onclick = () => { a.hyp = "K"; a.toggled = true; renderPanel(); refreshObjectives(); };
+      }
+    },
+  });
+  function massOf(c, mh) { if (c.mFixed != null) return c.mFixed; const [x, y, z] = c.kp; const E = Math.sqrt(x * x + y * y + z * z + mh * mh); return FL.mass4(FL.add4(c.mm, FL.v4(E, x, y, z))); }
+  function sel(a) { const mh = a === accOf("bplus", "LHCb") ? PDGm("K+") : PDGm(a.hyp === "K" ? "K+" : "pi+"); return a.c.filter((c) => { const m = massOf(c, mh); return m > 5.22 && m < 5.34 && c.t > T0; }); }
+  function tauFit(a) { const s = sel(a); if (s.length < 20) return null; const tau = s.reduce((x, c) => x + (c.t - T0), 0) / s.length; return { tau, err: tau / Math.sqrt(s.length), n: s.length }; }
+
+  // ---- 4. Bs -> mu mu
+  const SIG_BB_FB = 5e11; // σ(pp→bb̄) ≈ 500 μb = 5×10¹¹ fb
+  const ROC_K = 4; // toy selection: ε_B = ε_S^4
+  M({
+    id: "bsmumu", kicker: "Rare FCNC · discovery", title: "Discover B⁰s → μ⁺μ⁻",
+    goal: "One B⁰s in about 300 million decays to two muons. First simulate signal to learn your detector's efficiency and mass resolution, then choose luminosity and selection, and run the experiment.",
+    newAcc: () => ({ gen: 0, reco: 0, m: [], L: S.det === "LHCb" ? 9 : 100, eps: 0.35, c10: 1, exp: null, c10Tried: false, discovered: false }),
+    objectives: [
+      ["Simulate 2000 signal events (your Monte Carlo)", (a) => a.gen >= 2000],
+      ["Observe B⁰s → μ⁺μ⁻ at 5σ or more in a pseudo-experiment", (a) => a.discovered],
+      ["Run an experiment with C<sub>10</sub> ≠ C<sub>10</sub><sup>SM</sup> (new physics)", (a) => a.c10Tried],
+    ],
+    notes: `<p>\\(b\\to s\\mu^+\\mu^-\\) has no tree-level diagram in the SM: it proceeds through \\(Z\\)-penguin and \\(W\\)-box loops dominated by the top quark (\\(V_{tb}V_{ts}^*\\sim\\lambda^2\\)). For a pseudoscalar going to two leptons, angular momentum also forces a chirality flip, giving a factor \\(m_\\mu^2\\):</p>
+      $$\\mathcal{B}(B_s\\to\\mu^+\\mu^-) = \\tau_{B_s}\\,\\frac{G_F^2\\alpha^2}{16\\pi^3}\\,|V_{tb}V_{ts}^*|^2 f_{B_s}^2\\, m_{B_s} m_\\mu^2 \\sqrt{1-\\frac{4m_\\mu^2}{m_{B_s}^2}}\\;|C_{10}|^2$$
+      <p>This is at \\(t=0\\); the measured, time-integrated rate carries an extra \\(1/(1-y_s)\\). The only hadronic input is the decay constant \\(f_{B_s}\\) from lattice QCD, which makes the mode theoretically clean. Left-handed semileptonic SMEFT operators shift \\(C_9 = -C_{10}\\), so this decay constrains them directly.</p>
+      <p>SM prediction: \\((3.66\\pm0.14)\\times10^{-9}\\). PDG ${DATA.edition} average: <span id="bsBR"></span>. The game scales the rate by \\(|C_{10}/C_{10}^{\\rm SM}|^2\\).</p>
+      <p class="src">Yield: \\(N = L\\,\\sigma_{b\\bar b}\\cdot 2 f_s\\cdot\\mathcal{B}\\cdot\\varepsilon\\), with \\(\\sigma_{b\\bar b}\\approx 500\\,\\mu\\)b and \\(f_s\\) from LHCb. Background is a <span class="toy">toy</span>, set so that 9 fb⁻¹ at LHCb gives about the 14% statistical precision of LHCb's 2021 result, B = (3.09<sup>+0.46</sup><sub>−0.43</sub>) × 10⁻⁹. SM value as quoted in that paper (arXiv:2108.09284).</p>`,
+    collide(n) {
+      const a = acc("bsmumu");
+      for (let i = 0; i < n; i++) {
+        const parent = FL.rnd() < 0.5 ? "Bs0" : "Bs0bar";
+        const ev = FL.simulate({ parent, decay: ["mu+", "mu-"] }, S.det); a.gen++; keep(ev, n);
+        if (ev.reco) { a.reco++; a.m.push(ev.mass); }
+      }
+      evInfo(S.lastEv);
+    },
+    panel(el) {
+      const a = acc("bsmumu");
+      const eff = a.gen ? a.reco / a.gen : 0, effErr = a.gen ? Math.sqrt(Math.max(eff * (1 - eff), 1e-9) / a.gen) : 0;
+      const sm = robustSigma(a.m) || (S.det === "LHCb" ? 0.026 : 0.08);
+      const BR = FL.findDecay("Bs0", ["mu+", "mu-"]).value * a.c10 ** 2;
+      const nBs = a.L * SIG_BB_FB * 2 * FL.FRAG.s;
+      const S0 = nBs * BR * eff, Sx = S0 * a.eps * 0.954;
+      const W = 4 * sm * 1000; // MeV
+      const Bx = FL.DET[S.det].bkgDensity * a.L * W * Math.pow(a.eps, ROC_K); // toy: per fb⁻¹ per MeV before selection
+      const Z = FL.zAsimov(Sx, Bx);
+      const ready = a.gen >= 200 && a.reco >= 5;
+      el.innerHTML = `<h3>Your detector, from simulation</h3>
+        <table class="kv"><tr><td>Signal events simulated</td><td class="num">${a.gen}</td></tr>
+        <tr><td>Efficiency ε (trigger × acceptance × reco)</td><td class="num">${a.gen ? `${(100 * eff).toFixed(2)} ± ${(100 * effErr).toFixed(2)} %` : "—"}</td></tr>
+        <tr><td>Mass resolution σ<sub>m</sub></td><td class="num">${a.m.length > 10 ? (1000 * sm).toFixed(1) + " MeV" : "—"}</td></tr></table>
+        <h3>Plan the experiment</h3>
+        <div class="slider"><label for="sL">Integrated luminosity</label><span class="num">${a.L < 1 ? a.L.toFixed(2) : a.L.toFixed(1)} fb⁻¹</span><input id="sL" type="range" min="-1" max="2.6" step="0.01" value="${Math.log10(a.L)}"></div>
+        <div class="row"><button id="pL9">LHCb Run 1+2: 9 fb⁻¹</button></div>
+        <div class="slider"><label for="sE">Selection: signal efficiency kept</label><span class="num">${(100 * a.eps).toFixed(0)} %</span><input id="sE" type="range" min="0.05" max="1" step="0.01" value="${a.eps}"></div>
+        <div class="slider"><label for="sC">C<sub>10</sub> / C<sub>10</sub><sup>SM</sup> (new physics)</label><span class="num">${a.c10.toFixed(2)}</span><input id="sC" type="range" min="0.5" max="1.5" step="0.01" value="${a.c10}"></div>
+        <table class="kv"><tr><td>B⁰s + B̄⁰s produced</td><td class="num">${sci(nBs, 2)}</td></tr>
+        <tr><td>Branching fraction used</td><td class="num">${sci(BR, 2)}</td></tr>
+        <tr><td>Expected signal in ±2σ<sub>m</sub></td><td class="num">${ready ? Sx.toFixed(1) : "—"}</td></tr>
+        <tr><td>Expected background in ±2σ<sub>m</sub> <span class="toy">toy</span></td><td class="num">${ready ? Bx.toFixed(1) : "—"}</td></tr>
+        <tr><td>Expected significance</td><td class="num"><b>${ready ? Z.toFixed(1) + " σ" : "—"}</b></td></tr></table>
+        <button class="primary" id="runExp" ${ready ? "" : "disabled"}>Run the experiment</button>
+        ${ready ? "" : `<p class="hint">Simulate at least 200 signal events first: you need to know your efficiency and resolution before you can plan.</p>`}
+        <div id="expOut"></div>`;
+      const upd = () => { renderPanel(); };
+      $("#sL").oninput = (e) => { a.L = 10 ** +e.target.value; upd(); };
+      $("#pL9").onclick = () => { a.L = 9; upd(); };
+      $("#sE").oninput = (e) => { a.eps = +e.target.value; upd(); };
+      $("#sC").oninput = (e) => { a.c10 = +e.target.value; upd(); };
+      $("#runExp").onclick = () => {
+        // pseudo-experiment in 5.0–5.8 GeV
+        const dens = Bx / W; // per MeV
+        const nb = FL.poisson(dens * 800), ns = FL.poisson(S0 * a.eps);
+        const h = new Hist(5.0, 5.8, 40), mBs = PDGm("Bs0");
+        for (let i = 0; i < nb; i++) h.fill(5.0 + 0.8 * FL.rnd(), false);
+        for (let i = 0; i < ns; i++) h.fill(mBs + sm * FL.gauss(), true);
+        let nObs = 0; for (let i = 0; i < h.nb; i++) { const x = h.x(i); if (Math.abs(x - mBs) < 2 * sm) nObs += h.s[i] + h.b[i]; }
+        const bExp = dens * W, zObs = nObs > bExp ? FL.zAsimov(nObs - bExp, bExp) : 0;
+        a.exp = { h, nObs, bExp, zObs, L: a.L };
+        if (zObs >= 5) a.discovered = true;
+        if (Math.abs(a.c10 - 1) > 0.02) a.c10Tried = true;
+        renderExp(a); refreshObjectives();
+      };
+      if (a.exp) renderExp(a);
+    },
+  });
+  function renderExp(a) {
+    const out = $("#expOut"); if (!out) return;
+    const e = a.exp;
+    out.innerHTML = `<h3 style="margin-top:.6rem">Your data, ${e.L.toFixed(1)} fb⁻¹</h3><div class="hwrap short"><canvas id="h3"></canvas></div>
+      <div class="callout ${e.zObs >= 5 ? "" : "bad"}"><span class="big">${e.zObs.toFixed(1)} σ</span><br>${e.nObs} candidates in the window, ${e.bExp.toFixed(1)} expected from background.
+      ${e.zObs >= 5 ? "That is an observation." : e.zObs >= 3 ? "Evidence, not yet an observation." : "Not significant yet. More luminosity or a smarter selection?"}</div>`;
+    drawHist($("#h3"), e.h, { xlabel: "m(μ⁺μ⁻) [GeV]", truth: S.truth, vline: PDGm("Bs0"), vlabel: "B⁰s" });
+  }
+  function robustSigma(m) { if (m.length < 10) return null; const s = [...m].sort((x, y) => x - y); const q = (p) => s[Math.floor(p * (s.length - 1))]; return (q(0.8413) - q(0.1587)) / 2; }
+
+  // For single collisions show what happened; for batches show the last reconstructed event, if any.
+  let batchShown = false;
+  function keep(ev, n) { if (n === 1) { S.lastEv = ev; return; } if (ev.reco || !batchShown) { S.lastEv = ev; batchShown = !!ev.reco; } }
+
+  /* ================= event info line ================= */
+  function evInfo(ev) {
+    if (!ev) return;
+    const root = ev.parts[0], p = FL.pmag(root.p4), et = FL.eta(root.p4);
+    const chain = root.children.map((i) => H(ev.parts[i].id)).join(" ");
+    let why = "";
+    if (!ev.reco) {
+      const lost = ev.final.find((f) => f.part.track !== "nu" && f.det && !f.det.seen);
+      if (lost) why = `${H(lost.id)} ${lost.det.why}`;
+      else if (!ev.muOK) why = "a muon did not reach the muon system";
+      else if (!ev.pidOK) why = "a hadron was misidentified by the RICH";
+      else if (!ev.trigger) why = "the trigger did not fire";
+      else if (ev.missing) why = "a neutrino escaped: the mass cannot be reconstructed";
+    }
+    $("#evinfo").innerHTML = `<b>${H(root.id)}</b> → ${chain} · p = ${p.toFixed(1)} GeV · η = ${f2(et)}${root.flight == null ? "" : root.part.ctau > 0 ? ` · flight ${root.flight.toFixed(2)} mm` : " · decays promptly"}<br>` +
+      (ev.reco ? `Trigger: ${esc(ev.trigger)} · reconstructed m = <b class="num">${ev.mass.toFixed(4)} GeV</b>` : `<span style="color:var(--bad)">Not reconstructed:</span> ${why || "—"}`);
+    $("#evd").setAttribute("aria-label", `Event display: ${root.id} decay, ${ev.reco ? "reconstructed" : "not reconstructed"}`);
+  }
+
+  /* ================= sandbox ================= */
+  const PARENTS = [["Beauty", ["B+", "B-", "B0", "B0bar", "Bs0", "Bs0bar", "Lambdab0", "Lambdab0bar", "Bc+"]], ["Charm & charmonium", ["D0", "D0bar", "D+", "D-", "Ds+", "Lambdac+", "Jpsi", "psi2S", "Upsilon1S"]], ["Light", ["K+", "K-", "K0S", "pi+", "pi0", "rho0", "omega", "phi", "eta", "Lambda", "n", "p"]], ["Leptons", ["tau-", "mu-"]], ["Quarks (try it)", ["b", "c", "t"]]];
+  const PALETTE = [
+    ["Leptons", ["e-", "e+", "mu-", "mu+", "tau-", "tau+", "nu_e", "nu_ebar", "nu_mu", "nu_mubar", "nu_tau", "nu_taubar"]],
+    ["Photon & light mesons", ["gamma", "pi+", "pi-", "pi0", "K+", "K-", "K0S", "eta", "rho0", "omega", "phi", "K*0", "K*0bar"]],
+    ["Baryons", ["p", "pbar", "n", "nbar", "Lambda", "Lambdabar"]],
+    ["Charm & charmonium", ["D0", "D0bar", "D+", "D-", "Ds+", "Ds-", "Lambdac+", "Lambdacbar-", "Jpsi", "psi2S"]],
+    ["Beauty", ["B+", "B-", "B0", "B0bar", "Bs0", "Bs0bar"]],
+    ["Quarks & gluon (confinement test)", ["u", "ubar", "d", "dbar", "s", "sbar", "c", "cbar", "b", "bbar", "g"]],
+  ];
+  const EXAMPLES = [["Bs0", ["mu+", "mu-"]], ["B+", ["Jpsi", "K+"]], ["B+", ["K+", "e+", "mu-"]], ["Jpsi", ["gamma", "gamma"]], ["B+", ["bbar", "u"]], ["p", ["e+", "pi0"]], ["B0", ["K+", "pi-"]], ["D0", ["K+", "K-"]], ["tau-", ["mu-", "nu_mubar", "nu_tau"]], ["B+", ["K+", "nu_e", "nu_ebar"]], ["Jpsi", ["p", "pbar"]], ["pi0", ["gamma", "gamma", "gamma"]]];
+
+  function buildSandbox() {
+    const sel = $("#sbParent");
+    sel.innerHTML = PARENTS.map(([g, ids]) => `<optgroup label="${esc(g)}">${ids.map((id) => `<option value="${id}">${esc(plainName(id))}</option>`).join("")}</optgroup>`).join("");
+    sel.value = S.sb.parent;
+    sel.onchange = () => { S.sb.parent = sel.value; S.sb.acc = null; renderSandbox(); };
+    $("#sbPalette").innerHTML = PALETTE.map(([g, ids]) => `<div class="grp">${esc(g)}</div><div class="chips">${ids.map((id) => `<button class="chip ${P[id].colour !== 1 ? "q" : ""}" data-add="${id}" aria-label="Add ${esc(plainName(id))}">${H(id)}</button>`).join("")}</div>`).join("");
+    $("#sbPalette").onclick = (e) => { const b = e.target.closest("[data-add]"); if (!b) return; if (S.sb.ds.length >= 6) return; S.sb.ds.push(b.dataset.add); S.sb.acc = null; renderSandbox(); };
+    $("#sbClear").onclick = () => { S.sb.ds = []; S.sb.acc = null; renderSandbox(); };
+    $("#sbExamples").innerHTML = EXAMPLES.map(([p, d], i) => `<button data-ex="${i}">${H(p)} → ${d.map(H).join(" ")}</button>`).join("");
+    $("#sbExamples").onclick = (e) => { const b = e.target.closest("[data-ex]"); if (!b) return; const [p, d] = EXAMPLES[+b.dataset.ex]; S.sb.parent = p; S.sb.ds = d.slice(); sel.value = p; S.sb.acc = null; renderSandbox(); };
+  }
+  function plainName(id) { const d = document.createElement("div"); d.innerHTML = H(id).replace(/<span class="ovl">(.*?)<\/span>/g, "$1̄"); return d.textContent; }
+  function renderSandbox() {
+    $("#sbChosen").innerHTML = `<b>${H(S.sb.parent)}</b><span class="arrow">→</span>` + (S.sb.ds.length ? S.sb.ds.map((id, i) => `<button data-rm="${i}" aria-label="Remove ${esc(plainName(id))}">${H(id)} ×</button>`).join("") : `<span class="hint">empty</span>`);
+    $("#sbChosen").onclick = (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; S.sb.ds.splice(+b.dataset.rm, 1); S.sb.acc = null; renderSandbox(); };
+    renderPanel();
+  }
+  function sandboxPanel(el) {
+    const r = FL.check(S.sb.parent, S.sb.ds);
+    const V = { allowed: "Allowed", suppressed: "Allowed, but suppressed", forbidden: "Forbidden", "forbidden-sm": "Forbidden in the Standard Model: a new-physics search", incomplete: "Choose a final state" }[r.verdict];
+    const canSim = r.verdict === "allowed" || r.verdict === "suppressed" || r.verdict === "forbidden-sm";
+    const a = S.sb.acc;
+    el.innerHTML = `<h3>Verdict</h3><div class="verdict ${r.verdict === "incomplete" ? "" : r.verdict}">${V}${r.tags.length ? `<div style="font-weight:500;font-size:.85rem;margin-top:2px">${r.tags.map(esc).join(" · ")}</div>` : ""}</div>
+      ${r.verdict !== "incomplete" ? `<ul class="checks">${r.checks.map((c) => `<li><span class="ic ${c.ok ? "ok" : c.level}">${c.ok ? "✓" : "✗"}</span><span>${esc(c.name)}<small>${c.detail}</small></span></li>`).join("")}</ul>
+      <table class="kv"><tr><td>Interaction</td><td>${esc(r.interaction || "—")}</td></tr></table>
+      <p style="font-size:.9rem;margin:.4rem 0">${r.process || ""}</p>${r.notes.map((n) => `<p class="hint">${n}</p>`).join("")}
+      <div class="callout" style="margin:.4rem 0">${r.pdg ? `PDG ${DATA.edition}: B = ${pdgBR(r.pdg)} <span class="hint">[${esc(r.pdg.pdgid)}${r.pdg.conjugate ? ", charge conjugate" : ""}]</span>` : "Not in this game's table of measured decays (v0.1 lists 36)."}</div>` : ""}
+      <div class="row"><button class="primary" id="sbSim1" ${canSim ? "" : "disabled"}>Simulate 1</button><button id="sbSim500" ${canSim ? "" : "disabled"}>Simulate 500</button></div>
+      ${r.verdict === "forbidden-sm" ? `<p class="hint">Simulated as if new physics allowed it, to see what the signal would look like.</p>` : ""}
+      ${a ? `<h3 style="margin-top:.5rem">Visible invariant mass</h3><div class="hwrap short"><canvas id="h1"></canvas></div>
+      <table class="kv"><tr><td>Decays simulated</td><td class="num">${a.n}</td></tr><tr><td>${a.miss ? "Visible products reconstructed" : "Fully reconstructed"} (${S.det})</td><td class="num">${a.n ? (100 * a.reco / a.n).toFixed(1) : 0} %</td></tr>
+      <tr><td>With an invisible neutrino</td><td class="num">${a.n ? (100 * a.miss / a.n).toFixed(0) : 0} %</td></tr></table>
+      ${a.miss ? `<p class="hint">Neutrinos escape, so the visible mass falls short of the parent mass and the decay cannot be closed kinematically. At a hadron collider the initial momentum is unknown. At an e⁺e⁻ B factory such as Belle II, where the other B in the event can be reconstructed, decays like B → Kνν̄ become measurable.</p>` : ""}` : ""}`;
+    if (canSim) { $("#sbSim1").onclick = () => sbRun(1); $("#sbSim500").onclick = () => sbRun(500); }
+    if (a) drawHist($("#h1"), a.h, { xlabel: "visible mass [GeV]", vline: P[S.sb.parent].mass, vlabel: "parent mass" });
+  }
+  function sbRun(n) {
+    const par = S.sb.parent, M0 = P[par].mass;
+    if (!S.sb.acc) S.sb.acc = { n: 0, reco: 0, miss: 0, h: new Hist(0, Math.max(0.5, M0 * 1.15), 60) };
+    const a = S.sb.acc;
+    for (let i = 0; i < n; i++) {
+      const ev = FL.simulate({ parent: par, decay: S.sb.ds.slice(), forceDecay: true }, S.det, { hyp: { K: "K", p: "p" } });
+      if (!ev.final.length) { $("#evinfo").innerHTML = ev.parts[0].blocked ? "Below threshold: the daughters are heavier than the parent." : "This decay cannot be simulated."; return; }
+      a.n++; keep(ev, n);
+      if (ev.missing) a.miss++;
+      if (ev.allSeen && ev.mass != null) { a.h.fill(ev.mass, true); if (ev.reco) a.reco++; }
+    }
+    evInfo(S.lastEv); drawDisplay(); renderPanel();
+  }
+
+  /* ================= rendering & wiring ================= */
+  function currentMission() { return MISSIONS.find((m) => m.id === S.mission) || MISSIONS[0]; }
+  function renderMissionList() {
+    $("#mlist").innerHTML = MISSIONS.map((m, i) => `<button class="mcard ${S.done[m.id] ? "done" : ""}" data-m="${m.id}" aria-current="${m.id === S.mission}"><span class="st">${S.done[m.id] ? "✓" : i + 1}</span><span class="k">${esc(m.kicker)}</span><span class="t">${esc(m.title)}</span></button>`).join("");
+  }
+  function renderMissionView() {
+    const m = currentMission(), a = acc(m.id);
+    $("#mview").innerHTML = `<div class="kick">${esc(m.kicker)}</div><h2>${esc(m.title)}</h2><p class="goal">${esc(m.goal)}</p>
+      <ul class="objs" id="objs">${m.objectives.map(([t, f]) => `<li class="${f(a) ? "done" : ""}"><span>${t}</span></li>`).join("")}</ul>
+      <details class="notes" ${matchMedia("(max-width: 760px)").matches ? "" : "open"}><summary>Physics notes</summary><div class="body">${m.notes}</div></details>`;
+    const fill = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+    fill("jpsiW", `${(1e6 * DATA.particles.Jpsi.width).toFixed(1)} keV`);
+    const jm = FL.findDecay("Jpsi", ["mu+", "mu-"]), je = FL.findDecay("Jpsi", ["e+", "e-"]);
+    fill("jpsiBR", `B(μμ) = ${(100 * jm.value).toFixed(2)}%, B(ee) = ${(100 * je.value).toFixed(2)}%`);
+    fill("bratio", (DATA.particles["B+"].tau_s / DATA.particles.B0.tau_s).toFixed(3));
+    fill("bsBR", pdgBR(FL.findDecay("Bs0", ["mu+", "mu-"])));
+    math($("#mview"));
+  }
+  function refreshObjectives() {
+    const m = currentMission(), a = acc(m.id), ul = $("#objs"); if (!ul) return;
+    let all = true;
+    m.objectives.forEach(([, f], i) => { const d = !!f(a); ul.children[i].classList.toggle("done", d); if (!d) all = false; });
+    if (all && !S.done[m.id]) { S.done[m.id] = true; store.set("done", S.done); renderMissionList(); }
+  }
+  function renderPanel() {
+    const el = $("#analysis");
+    if (S.mode === "sandbox") sandboxPanel(el); else currentMission().panel(el);
+  }
+  function updateCount() {
+    if (S.mode === "sandbox") { const a = S.sb.acc; $("#count").textContent = a ? `${a.n} decays simulated` : ""; return; }
+    const m = currentMission(), a = acc(m.id);
+    $("#count").textContent = m.id === "hadron" ? `${a.pairs} b b̄ pairs` : `${a.gen} events · ${S.det}`;
+  }
+  let anim = null;
+  function run(n) {
+    if (S.mode === "sandbox") { batchShown = false; const r = FL.check(S.sb.parent, S.sb.ds); if (["allowed", "suppressed", "forbidden-sm"].includes(r.verdict)) sbRun(n); else $("#evinfo").innerHTML = "This decay is forbidden, so there is nothing to simulate. Change the final state."; updateCount(); return; }
+    const m = currentMission();
+    batchShown = false;
+    m.collide(n);
+    if (m.animate && n === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cancelAnimationFrame(anim); const t0 = performance.now();
+      const step = (now) => { S.hadT = Math.min(1, (now - t0) / 1400); drawDisplay(); if (S.hadT < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+    } else { S.hadT = 1; drawDisplay(); }
+    renderPanel(); refreshObjectives(); updateCount();
+  }
+  function setDet(d) {
+    S.det = d; store.set("det", d);
+    $("#detLHCb").setAttribute("aria-pressed", d === "LHCb"); $("#detCMS").setAttribute("aria-pressed", d === "CMS");
+    S.lastEv = null; if (S.mode === "sandbox") S.sb.acc = null;
+    $("#evinfo").innerHTML = `Switched to the ${d}-like detector. Each detector keeps its own data.`;
+    drawDisplay(); renderPanel(); if (S.mode === "missions") refreshObjectives(); updateCount();
+  }
+  function setMode(mode) {
+    S.mode = mode; S.lastEv = null;
+    $("#tabM").setAttribute("aria-selected", mode === "missions"); $("#tabS").setAttribute("aria-selected", mode === "sandbox");
+    $("#missionsPane").hidden = mode !== "missions"; $("#sandboxPane").hidden = mode !== "sandbox";
+    $("#run1").textContent = mode === "sandbox" ? "Simulate" : "Collide";
+    if (mode === "sandbox") renderSandbox(); else { renderMissionView(); renderPanel(); }
+    $("#evinfo").innerHTML = mode === "sandbox" ? "Build a decay: the verdict updates as you add particles." : "Press <b>Collide</b> (or the space bar) to record an event.";
+    drawDisplay(); updateCount();
+  }
+
+  // wiring
+  $("#legend").innerHTML = legendHTML();
+  $("#pdgEd").textContent = DATA.edition;
+  $("#detLHCb").onclick = () => setDet("LHCb");
+  $("#detCMS").onclick = () => setDet("CMS");
+  $("#tabM").onclick = () => setMode("missions");
+  $("#tabS").onclick = () => setMode("sandbox");
+  $("#mlist").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; S.mission = b.dataset.m; store.set("mission", S.mission); S.lastEv = null; S.lastHad = null; renderMissionList(); renderMissionView(); renderPanel(); drawDisplay(); updateCount(); $("#evinfo").innerHTML = "Press <b>Collide</b> (or the space bar) to record an event."; };
+  $("#run1").onclick = () => run(1);
+  $("#run100").onclick = () => run(100);
+  $("#run1000").onclick = () => run(1000);
+  $("#run10k").onclick = () => run(10000);
+  $("#resetBtn").onclick = () => { if (S.mode === "sandbox") S.sb.acc = null; else if (S.acc[S.mission]) delete S.acc[S.mission][dkey(S.mission, S.det)]; S.lastEv = null; S.lastHad = null; drawDisplay(); renderPanel(); if (S.mode === "missions") refreshObjectives(); updateCount(); };
+  $("#aboutBtn").onclick = () => { $("#about").hidden = false; $("#aboutClose").focus(); };
+  $("#aboutClose").onclick = () => { $("#about").hidden = true; $("#aboutBtn").focus(); };
+  $("#about").onclick = (e) => { if (e.target.id === "about") $("#about").hidden = true; };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("#about").hidden) { $("#about").hidden = true; return; }
+    if (e.code === "Space" && !e.target.closest("input,select,textarea,button,[contenteditable]")) { e.preventDefault(); run(1); }
+  });
+  const ro = new ResizeObserver(() => { drawDisplay(); if (S.mode === "missions" || S.sb.acc) renderPanel(); });
+  ro.observe($("#display"));
+  window.addEventListener("load", () => { if (S.mode === "missions") math($("#mview")); });
+  if (!MISSIONS.some((m) => m.id === S.mission)) S.mission = "hadron";
+  buildSandbox(); renderMissionList(); setDet(S.det); setMode("missions");
+}
+
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</body>
+</html>
