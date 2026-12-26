@@ -1,0 +1,838 @@
+# Flavour Lab — Recent results.
+# One [[papers]] block per card. TeX goes inside \( ... \) and needs no escaping in '...' or '''...''' strings.
+# HTML is allowed in slide bodies. Every number must come from the paper; say where in `source`.
+# Rebuild with:  python3 build.py   (then copy dist/index.html to play/index.html)
+
+updated = "2026-12-26"
+
+[people.patil]
+name = "Praveen S. Patil"
+inspire = "https://inspirehep.net/authors/2771620"
+
+[people.mandal]
+name = "Rusa Mandal"
+inspire = "https://inspirehep.net/authors/1320507"
+
+[topics]
+kaon = "SMEFT & kaons"
+rare = "Rare b → s"
+lcda = "B-meson LCDAs"
+ff = "Form factors"
+bc = "b → c"
+bsm = "BSM & dark matter"
+tools = "Simulation tools"
+
+# ───────────────────────────────────────────── Praveen S. Patil
+[[papers]]
+id = "2605.23759"
+arxiv = "2605.23759"
+featured = true
+date = "2026-05-22"
+venue = "Preprint · arXiv v2, Oct 2026"
+title = '''Correlated \(b\to s\) and \(s\to d\) rare semileptonic transitions in the Standard Model Effective Field Theory'''
+short = "SMEFT: b → s meets s → d"
+authors = ["Nilakshi Das", "Rusa Mandal", "Praveen S. Patil"]
+people = ["patil", "mandal"]
+topics = ["kaon", "rare"]
+hook = '''Fit the \(b\to s\mu\mu\) and \(b\to s\nu\bar\nu\) data in SMEFT, then ask what the same operators do to rare kaon decays.'''
+key = { value = '''\(\chi^2/\text{dof}:\ 2.97\to1.86\)''', label = '''SM vs. the \(\tilde c_{ql}^{(1)}\) fit, 30 observables''' }
+points = [
+  '''Left-handed four-fermion operators \(\tilde c_{ql}^{(1,3)}\) describe the data best. The \(Z\)-coupling operator \(\tilde c_Z\) also improves the fit.''',
+  '''Flavour-universal couplings would strongly enhance rare kaon decays beyond the bounds. \(U(3)^5\) and \(U(2)^5\) MFV restore agreement.''',
+  '''Complex coefficients can shift CP asymmetries in \(B\to K^{(*)}\mu\mu\) at the percent level in specific \(q^2\) bins.''',
+]
+source = "Abstract; fit values, kaon predictions and CP asymmetries from the tables of arXiv:2605.23759v2"
+
+[papers.figs.main]
+type = "interval"
+title = '''\(\mathcal B(K^+\to\pi^+\nu\bar\nu)\)'''
+unit = '''\(\times10^{-11}\)'''
+min = 5.0
+max = 17.0
+ticks = [6, 8, 10, 12, 14, 16]
+note = '''MFV rows: \(\tilde c_{ql}^{(1)}\) scenario.'''
+[[papers.figs.main.rows]]
+label = "NA62"
+v = 13.0
+ep = 3.3
+em = 3.0
+kind = "exp"
+[[papers.figs.main.rows]]
+label = "SM"
+v = 8.856
+ep = 0.429
+em = 0.410
+kind = "sm"
+[[papers.figs.main.rows]]
+label = '''\(U(3)^5\)'''
+v = 9.329
+ep = 0.478
+em = 0.422
+kind = "np"
+[[papers.figs.main.rows]]
+label = '''\(U(2)^5\)'''
+v = 8.418
+ep = 0.463
+em = 0.393
+kind = "np"
+
+[papers.figs.chi2]
+type = "bars"
+title = '''\(\chi^2_{\min}/\text{dof}\) of the \(b\to s\) fit'''
+unit = ""
+min = 0.0
+max = 3.2
+ticks = [0, 1, 2, 3]
+note = "dof: 30 (SM), 28 (one complex coefficient), 26 (two)."
+[[papers.figs.chi2.rows]]
+label = "SM"
+v = 2.970
+kind = "sm"
+[[papers.figs.chi2.rows]]
+label = '''\(\tilde c_{ql}^{(1)}\)'''
+v = 1.864
+kind = "np"
+[[papers.figs.chi2.rows]]
+label = '''\(\tilde c_{ql}^{(3)}\)'''
+v = 1.881
+kind = "np"
+[[papers.figs.chi2.rows]]
+label = '''\(\tilde c_Z\)'''
+v = 2.195
+kind = "np"
+[[papers.figs.chi2.rows]]
+label = "best 2D fits"
+v = 1.56
+kind = "np"
+
+[[papers.slides]]
+h = '''Why correlate \(b\to s\) with \(s\to d\)?'''
+body = '''<ul>
+<li>Rare \(b\to s\mu^+\mu^-\) observables and Belle II's \(B^+\to K^+\nu\bar\nu\) rate have shown persistent tensions with the SM.</li>
+<li>In SMEFT the operators behind them carry quark-flavour indices. Swap \(bs\) for \(sd\) and the same structures drive \(s\to d\,\ell\ell\) and \(s\to d\,\nu\bar\nu\).</li>
+<li>A flavour hypothesis that explains the \(b\to s\) data therefore predicts rare kaon decays, which NA62 and KOTO test.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Fit first, then confront the kaons"
+body = '''<ul>
+<li>Combined \(\chi^2\) fit to 30 \(b\to s(\mu^+\mu^-,\nu\bar\nu)\) observables, including \(B\to K^{(*)}\mu^+\mu^-\) rates and angular data, Belle II's \(B^+\to K^+\nu\bar\nu\) and the \(B\to K^*\nu\bar\nu\) bound.</li>
+<li>Dimension-six coefficients allowed to be complex: \(\tilde c_{ql}^{(1)}\), \(\tilde c_{ql}^{(3)}\) and \(\tilde c_Z=\tfrac12\big(\tilde c_{Hq}^{(1)}+\tilde c_{Hq}^{(3)}\big)\), one and two at a time.</li>
+<li>Kaon sector under three flavour hypotheses: flavour-universal, \(U(3)^5\) MFV and \(U(2)^5\).</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Left-handed operators win"
+fig = "chi2"
+body = '''<p>Best fits (real parts, flavour indices \([32,22]\)):</p>
+<p>\(\mathrm{Re}\,\tilde c_{ql}^{(1)}=-0.744\pm0.154\)<br>\(\mathrm{Re}\,\tilde c_{ql}^{(3)}=-0.739\pm0.188\)</p>
+<p>The \(Z\)-coupling operator alone is weaker, but it improves the two-operator fits.</p>'''
+
+[[papers.slides]]
+h = "What the kaons say"
+fig = "main"
+body = '''<p>With flavour-universal couplings the rare kaon rates come out strongly enhanced, in conflict with data.</p>
+<p>MFV restores the CKM hierarchy. For \(K_L\to\pi^0\nu\bar\nu\): \(U(3)^5\) gives \(3.18^{+0.84}_{-0.62}\times10^{-11}\) and \(U(2)^5\) gives \(2.74^{+0.69}_{-0.47}\times10^{-11}\), against KOTO's \(<2.2\times10^{-9}\) (90% CL).</p>'''
+
+[[papers.slides]]
+h = "CP asymmetries and what to measure next"
+body = '''<ul>
+<li>\(A_{CP}(B\to K\mu^+\mu^-)\) for \(q^2\in[0.1,0.98]\) GeV²: SM \((0.168\pm0.021)\times10^{-3}\); the \((\tilde c_{ql}^{(1)},\tilde c_Z)\) fit allows \(6.9^{+3.6}_{-4.7}\times10^{-3}\); LHCb measures \((88\pm57\pm1)\times10^{-3}\).</li>
+<li>The \(q^2\) and \(q^2_{\rm rec}\) spectra of \(B\to K^{(*)}\nu\bar\nu\) respond differently to the different operators. Belle II can separate them.</li>
+<li>Kaon decays are a flavour-symmetry test of any \(b\to s\) explanation.</li>
+</ul>'''
+
+[[papers.lab]]
+label = "B⁺ → K⁺ ν ν̄"
+parent = "B+"
+ds = ["K+", "nu_e", "nu_ebar"]
+[[papers.lab]]
+label = "K⁺ → π⁺ ν ν̄"
+parent = "K+"
+ds = ["pi+", "nu_e", "nu_ebar"]
+[[papers.lab]]
+label = "B⁺ → K⁺ μ⁺ μ⁻"
+parent = "B+"
+ds = ["K+", "mu+", "mu-"]
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2502.08427"
+arxiv = "2502.08427"
+doi = "10.1007/JHEP07(2025)068"
+date = "2025-02-12"
+venue = "JHEP 07 (2025) 068"
+title = '''Investigating non-local contributions in \(B_s\to\phi\bar\ell\ell\) including higher-twist effects'''
+short = "Charm loops in Bs → φℓℓ"
+authors = ["M. S. A. Alam Khan", "Rusa Mandal", "Praveen S. Patil", "Ipsita Ray"]
+people = ["patil", "mandal"]
+topics = ["rare", "lcda", "ff"]
+hook = '''The charm loop is the hardest hadronic piece of \(b\to s\ell\ell\). How large is it once higher-twist \(B_s\) LCDAs are included?'''
+key = { value = '''\(\approx 10\times\)''', label = "non-local form factors with twist 5 and 6, compared with twist ≤ 4" }
+points = [
+  '''Twist-5 and twist-6 three-particle LCDAs undo a partial cancellation between twists. The non-local form factors grow by about an order of magnitude.''',
+  '''LCSR at spacelike \(q^2\), continued into the decay region by a twice-subtracted dispersion relation through \(\phi\), \(J/\psi\) and \(\psi(2S)\).''',
+  '''The \(q^2\)-dependent shift of \(C_9\) is larger than before, yet still consistent with the SM within uncertainties.''',
+]
+source = "Abstract; q² points and subtraction point from the paper"
+
+[papers.figs.main]
+type = "q2"
+title = '''Where the pieces sit in \(q^2\)'''
+points = [-9, -7, -5, -3, -1]
+sub = -1
+res = ["phi", "Jpsi", "psi2S"]
+note = "Pole positions and the decay region use PDG 2026 masses. The continuum is modelled above 4m_D²."
+
+[[papers.slides]]
+h = "The charm-loop problem"
+body = '''<ul>
+<li>\(B_s\to\phi\mu^+\mu^-\) is a clean LHCb channel (PDG 2026: \(\mathcal B=8.17\times10^{-7}\)).</li>
+<li>The four-quark operators \(O_{1,2}\), with a \(c\bar c\) loop emitting the photon, give a non-local amplitude that enters like a \(q^2\)-dependent shift of \(C_9\).</li>
+<li>Before \(C_9\) can be read as new physics, this shift has to be computed.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "LCSR below threshold, dispersion relation above"
+body = '''<ul>
+<li>Light-cone sum rules with \(B_s\)-meson LCDAs, now including three-particle twist 5 and twist 6.</li>
+<li>Non-local form factors computed at spacelike \(q^2=-9,-7,-5,-3,-1\) GeV².</li>
+<li>Hadronic dispersion relation, twice subtracted at \(q_0^2=-1\) GeV², with \(\phi\), \(J/\psi\) and \(\psi(2S)\). Measured two-body \(B_s\to\phi+\)resonance decays supplement the LCSR input, and a model describes the continuum above \(4m_D^2\).</li>
+<li>Local \(B_s\to\phi\) form factors updated with the same higher-twist terms.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Higher twist is not small here"
+body = '''<ul>
+<li>Up to twist 4, contributions partially cancel. Twist 5 and 6 break the cancellation, and the non-local form factors grow by about an order of magnitude.</li>
+<li>\(\Delta C_9\) stays positive over most of the \(q^2\) range.</li>
+<li>It is larger than the SM estimate without non-factorisable charm loops, but consistent with it within uncertainties. The differential branching fraction agrees with data.</li>
+</ul>'''
+
+[[papers.slides]]
+h = '''The \(q^2\) map'''
+fig = "main"
+layout = "full"
+body = '''<p>LCSR works where the charm loop is far off shell (\(q^2<0\)). The dispersion relation carries it across the resonances into the decay region.</p>'''
+
+[[papers.lab]]
+label = "Bₛ → φ μ⁺ μ⁻"
+parent = "Bs0"
+ds = ["phi", "mu+", "mu-"]
+[[papers.lab]]
+label = "Bₛ → J/ψ φ"
+parent = "Bs0"
+ds = ["Jpsi", "phi"]
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2402.16737"
+arxiv = "2402.16737"
+doi = "10.1007/JHEP06(2024)212"
+date = "2024-02-26"
+venue = "JHEP 06 (2024) 212"
+title = '''Probing the inverse moment of \(B_s\)-meson distribution amplitude via \(B_s\to\eta_s\) form factors'''
+short = "λ of the Bₛ LCDA via Bₛ → ηₛ"
+authors = ["Rusa Mandal", "Praveen S. Patil", "Ipsita Ray"]
+people = ["patil", "mandal"]
+topics = ["lcda", "ff"]
+hook = '''\(\lambda_{B_s}\) enters every \(B_s\)-meson light-cone sum rule, yet it was poorly known.'''
+key = { value = '''\(\lambda_{B_s}=480\pm92\ \text{MeV}\)''', label = "Exponential model for the Bₛ LCDAs" }
+points = [
+  '''LCSR \(B_s\to\eta_s\) form factors are matched to HPQCD lattice values at \(q^2=0\).''',
+  '''The \(s\) quark moves the result by about 20% from the non-strange QCD sum-rule value. The uncertainty is 1.5 times smaller than the earlier sum-rule estimate.''',
+  '''The extracted value is then used to compare \(B_s\to D_s\) and \(B_s\to K\) form factors with earlier analyses.''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "band"
+title = "Inverse moments, Exponential model"
+unit = "MeV"
+min = 150.0
+max = 700.0
+ticks = [200, 300, 400, 500, 600]
+highlight = 1
+[[papers.figs.main.rows]]
+label = '''\(\lambda_B\)'''
+v = 338.0
+ep = 68.0
+em = 68.0
+kind = "sm"
+ref = "PLB 848 (2024) 138345"
+[[papers.figs.main.rows]]
+label = '''\(\lambda_{B_s}\)'''
+v = 480.0
+ep = 92.0
+em = 92.0
+kind = "np"
+ref = "JHEP 06 (2024) 212"
+
+[[papers.slides]]
+h = "One number in every B-meson sum rule"
+body = '''<p>$$\lambda_{B_q}^{-1}=\int_0^\infty\! d\omega\,\frac{\phi_+^{B_q}(\omega)}{\omega}$$</p>
+<ul>
+<li>It sets the normalisation of light-cone sum rules built on \(B_q\)-meson LCDAs.</li>
+<li>For \(B_s\) the \(s\) quark shifts it. The QCD sum rule gave \(\lambda_{B_s}/\lambda_B=1.19\pm0.14\) [JHEP 10 (2020) 043], with a large uncertainty.</li>
+</ul>'''
+
+[[papers.slides]]
+h = '''Lattice at \(q^2=0\), sum rules everywhere'''
+body = '''<ul>
+<li>Probe: \(B_s\to\eta_s\), where \(\eta_s\) is the \(s\bar s\) pseudoscalar computed in lattice QCD.</li>
+<li>\(f_{\eta_s}\) from two-point sum rules with finite \(m_s\).</li>
+<li>\(B_s\to\eta_s\) form factors from LCSR with \(B_s\) LCDAs, then matched to HPQCD at \(q^2=0\). This fixes \(\lambda_{B_s}\).</li>
+</ul>'''
+
+[[papers.slides]]
+h = '''\(\lambda_{B_s}=480\pm92\) MeV'''
+fig = "main"
+body = '''<p>The result is consistent with the QCD sum rule and has a 1.5 times smaller uncertainty.</p>
+<p>The \(s\) quark moves it by about 20% from the non-strange value.</p>
+<p>The companion extraction of \(\lambda_B\) from \(B\to K\) uses the same strategy.</p>'''
+
+[[papers.slides]]
+h = "What it feeds"
+body = '''<ul>
+<li>\(B_s\to D_s\) and \(B_s\to K\) form factors, compared with earlier analyses.</li>
+<li>Any \(B_s\)-meson LCSR, such as the \(B_s\to\phi\) charm-loop analysis.</li>
+</ul>'''
+
+[[papers.lab]]
+label = "Bₛ → Dₛ⁻ μ⁺ ν"
+parent = "Bs0"
+ds = ["Ds-", "mu+", "nu_mu"]
+[[papers.lab]]
+label = "Bₛ → K⁻ μ⁺ ν"
+parent = "Bs0"
+ds = ["K-", "mu+", "nu_mu"]
+
+# ───────────────────────────────────────────── Rusa Mandal
+[[papers]]
+id = "2609.09120"
+arxiv = "2609.09120"
+date = "2026-09-08"
+venue = "Preprint · Sep 2026"
+title = "Complex Scalar Dark Matter with a Vector-Like Quark and Lepton: Precision, Flavor, and HL-LHC"
+short = "Dark matter with vector-like fermions"
+authors = ["Lipika Kolay", "Rusa Mandal", "Manimala Mitra", "Dipankar Pradhan", "Subham Saha"]
+people = ["mandal"]
+topics = ["bsm"]
+hook = '''A \(Z_3\)-stable complex scalar plus vector-like fermions: can dark matter leave the Higgs resonance and still pass flavour tests?'''
+key = { value = '''\(m_{\rm DM}\gtrsim1.0,\ m_{\rm VLQ}\gtrsim1.5\ \text{TeV}\)''', label = "viable parameter space" }
+points = [
+  '''Semi- and co-annihilation through the vector-like quark and lepton give the relic density away from the Higgs resonance.''',
+  '''One-loop meson mixing and rare decays bound the VLQ sector. Charged lepton flavour violation bounds the VLL Yukawas.''',
+  '''Direct detection requires \(\lambda_{\Phi H}\lesssim5\times10^{-3}\) and \(y_d\lesssim0.05\). At 2σ the LHC excludes VLQs up to ≈ 1.6 TeV and VLLs up to ≈ 0.38 TeV.''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "limits"
+title = "Mass scales"
+unit = "TeV"
+min = 0.0
+max = 2.0
+ticks = [0, 0.5, 1, 1.5, 2]
+note = "Green: viable region starts. Pink: LHC 2σ exclusion reach, which depends on the DM mass."
+[[papers.figs.main.rows]]
+label = '''\(m_{\rm DM}\)'''
+v = 1.0
+dir = ">"
+kind = "np"
+[[papers.figs.main.rows]]
+label = '''\(m_{\rm VLQ}\)'''
+v = 1.5
+dir = ">"
+kind = "np"
+[[papers.figs.main.rows]]
+label = "LHC: VLQ"
+v = 1.6
+dir = "<"
+kind = "exp"
+[[papers.figs.main.rows]]
+label = "LHC: VLL"
+v = 0.38
+dir = "<"
+kind = "exp"
+
+[[papers.slides]]
+h = "Beyond the Higgs portal"
+body = '''<ul>
+<li>With only the Higgs portal, the observed relic density pushes scalar dark matter towards the Higgs resonance.</li>
+<li>A down-type vector-like quark and a charged vector-like lepton open semi- and co-annihilation channels. The dark matter is a \(Z_3\)-stabilised complex scalar.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Every precision test at one loop"
+body = '''<ul>
+<li>Neutral-meson mixing, rare meson decays, charged lepton flavour violation, lepton \(g-2\) and \(Z\)-pole observables.</li>
+<li>Combined with relic density, direct and indirect detection, and LHC searches.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "What survives"
+fig = "main"
+body = '''<ul>
+<li>Meson mixing and rare decays dominate the VLQ limits. Charged LFV restricts the VLL Yukawas.</li>
+<li>Direct detection requires \(\lambda_{\Phi H}\lesssim5\times10^{-3}\) and \(y_d\lesssim0.05\) for TeV-scale VLQs. Indirect detection adds nothing yet.</li>
+<li>The HL-LHC reaches 3σ discovery in an extended region.</li>
+</ul>'''
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2603.05372"
+arxiv = "2603.05372"
+date = "2026-03-05"
+venue = "Preprint · arXiv v4, Dec 2026"
+title = "Connecting Flavor and Baryon Asymmetry via Leptogenesis in Effective Froggatt–Nielsen Theory"
+short = "Flavour + leptogenesis"
+authors = ["Cheshta Batra", "Rusa Mandal", "Kunal Rawat", "Tom Tong"]
+people = ["mandal"]
+topics = ["bsm"]
+hook = '''One \(U(1)_{\rm FN}\) flavon for fermion hierarchies, neutrino masses, dark matter and the baryon asymmetry.'''
+key = { value = '''\(\approx5\times\)''', label = "baryon asymmetry from flavour-dependent washout, compared with one flavour" }
+points = [
+  '''The lightest right-handed neutrino is dark matter, from freeze-in or freeze-out. The two heavier ones make the lepton asymmetry.''',
+  '''Three-flavour Boltzmann equations with spectator processes. Flavon-induced CP violation is negligible.''',
+  '''The heavier RHNs must be nearly degenerate: \(\Delta M/M\sim10^{-3}\) at \(M\sim10^8\) GeV (freeze-in), \(\sim10^{-7}\) for TeV RHNs (freeze-out).''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "loglog"
+title = "Required degeneracy of the heavier RHNs"
+xlabel = "M (GeV)"
+ylabel = "ΔM / M"
+xmin = 1e2
+xmax = 1e10
+ymin = 1e-8
+ymax = 1e-2
+note = "Orders of magnitude as stated in the abstract."
+[[papers.figs.main.points]]
+x = 1e3
+y = 1e-7
+label = "freeze-out DM · TeV"
+[[papers.figs.main.points]]
+x = 1e8
+y = 1e-3
+label = "freeze-in DM · 10⁸ GeV"
+
+[[papers.slides]]
+h = "One symmetry, five puzzles"
+body = '''<ul>
+<li>A \(U(1)_{\rm FN}\), broken by a complex flavon, generates masses and mixing through higher-dimensional operators.</li>
+<li>Three right-handed neutrinos with a type-I seesaw. Complex FN coefficients reproduce CKM and PMNS and induce CP violation in mesons.</li>
+<li>The lightest RHN is dark matter. The heavier two drive leptogenesis.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Flavoured leptogenesis, done fully"
+body = '''<ul>
+<li>One-loop CP asymmetries for each lepton flavour, from decays and flavon-induced scatterings.</li>
+<li>Three-flavour Boltzmann equations with spectator processes.</li>
+<li>Both dark-matter regions work, at very different FN scales.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Results"
+fig = "main"
+body = '''<ul>
+<li>The asymmetry arises in the three-flavour regime. Flavour-dependent washout enhances it by about 5 over the one-flavour approximation.</li>
+<li>Flavon-induced CP violation is negligible.</li>
+<li>The lighter the heavy RHNs, the more degenerate they must be.</li>
+</ul>'''
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2309.10165"
+arxiv = "2309.10165"
+doi = "10.1007/JHEP12(2023)015"
+date = "2023-09-18"
+venue = "JHEP 12 (2023) 015"
+title = '''\(B\to D_0^*\) and \(B_s\to D_{s0}^*\) form factors from QCD light-cone sum rules'''
+short = "Scalar charm form factors"
+authors = ["Nico Gubernari", "Alexander Khodjamirian", "Rusa Mandal", "Thomas Mannel"]
+people = ["mandal"]
+topics = ["ff", "bc"]
+hook = '''Scalar charm mesons are broad and their spectrum is debated. Their \(B\to D_0^*\) form factors had not been computed with B-meson LCSRs.'''
+key = { value = "2 spectra", label = '''one broad \(D_0^*(2300)\), or two poles \(D_0^*(2105)\) and \(D_0^*(2451)\)''' }
+points = [
+  '''First LCSR for these transitions: B-meson LCDAs up to twist 4, finite \(m_c\), \(m_s\) included.''',
+  '''Two scenarios for \(D_0^*\): PDG's broad \(D_0^*(2300)\) with its width, or two poles from \(B\to D\pi\pi\). \(B_s\to D_{s0}^*(2317)\) is treated as one resonance.''',
+  '''Branching ratios compared with data and HQET. Also predicts \(R(D_0^*)\), \(R(D_{s0}^*)\) and the decay constants.''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "levels"
+title = "Charm-meson levels"
+min = 1800.0
+max = 2550.0
+note = "Masses as in the state names. The glow marks the broad PDG state, not its exact width."
+cols = ["reference", "PDG: one state", "two poles", "Bₛ"]
+[[papers.figs.main.states]]
+col = 0
+m = "D0"
+label = "D"
+kind = "ref"
+[[papers.figs.main.states]]
+col = 0
+m = "D*+"
+label = "D*"
+kind = "ref"
+[[papers.figs.main.states]]
+col = 1
+m = 2300
+label = "D₀*(2300)"
+kind = "broad"
+[[papers.figs.main.states]]
+col = 2
+m = 2105
+label = "D₀*(2105)"
+kind = "np"
+[[papers.figs.main.states]]
+col = 2
+m = 2451
+label = "D₀*(2451)"
+kind = "np"
+[[papers.figs.main.states]]
+col = 3
+m = 2317
+label = "D*ₛ₀(2317)"
+kind = "sm"
+
+[[papers.slides]]
+h = "The scalar charm puzzle"
+body = '''<ul>
+<li>Orbitally excited charm mesons (\(D^{**}\)) feed into, and form backgrounds to, \(B\to D^{(*)}\ell\nu\) measurements.</li>
+<li>The scalar \(D_0^*\) is broad. An analysis of \(B\to D\pi\pi\) suggests two poles instead of one.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Method"
+fig = "main"
+body = '''<ul>
+<li>LCSR with B-meson LCDAs, two- and three-particle, up to twist 4.</li>
+<li>Finite \(m_c\), with \(m_s\) included for \(B_s\).</li>
+<li>Both spectra are computed, with the large total width of \(D_0^*(2300)\) included.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Outputs"
+body = '''<ul>
+<li>Form factors for \(B\to D_0^*\) in both scenarios and for \(B_s\to D_{s0}^*\).</li>
+<li>Semileptonic branching ratios compared with data and HQET-based predictions.</li>
+<li>LFU ratios \(R(D_0^*)\) and \(R(D_{s0}^*)\), plus the decay constants of \(D_0^*\) and \(D_{s0}^*\).</li>
+</ul>'''
+
+[[papers.lab]]
+label = "B⁰ → D*⁻ τ⁺ ν (b → c)"
+parent = "B0"
+ds = ["D*-", "tau+", "nu_tau"]
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2308.07033"
+arxiv = "2308.07033"
+doi = "10.1016/j.physletb.2023.138345"
+date = "2023-08-14"
+venue = "Phys. Lett. B 848 (2024) 138345"
+title = "Constraining inverse moment of B-meson distribution amplitude using Lattice QCD data"
+short = "λ of the B LCDA from the lattice"
+authors = ["Rusa Mandal", "Soumitra Nandi", "Ipsita Ray"]
+people = ["mandal"]
+topics = ["lcda", "ff"]
+hook = '''\(\lambda_B\) normalises every B-meson LCSR, but the QCD sum rule leaves it uncertain.'''
+key = { value = '''\(\lambda_B=338\pm68\ \text{MeV}\)''', label = "Exponential model, HPQCD B → K at q² = 0" }
+points = [
+  '''LCSR \(B\to K\) form factors are written in terms of B-meson LCDAs.''',
+  '''They are matched to HPQCD lattice form factors at zero momentum transfer.''',
+  '''The uncertainty is half that of the QCD sum-rule estimate.''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "band"
+title = "Inverse moments, Exponential model"
+unit = "MeV"
+min = 150.0
+max = 700.0
+ticks = [200, 300, 400, 500, 600]
+highlight = 0
+[[papers.figs.main.rows]]
+label = '''\(\lambda_B\)'''
+v = 338.0
+ep = 68.0
+em = 68.0
+kind = "sm"
+ref = "PLB 848 (2024) 138345"
+[[papers.figs.main.rows]]
+label = '''\(\lambda_{B_s}\)'''
+v = 480.0
+ep = 92.0
+em = 92.0
+kind = "np"
+ref = "JHEP 06 (2024) 212"
+
+[[papers.slides]]
+h = '''Why \(\lambda_B\) matters'''
+body = '''<ul>
+<li>\(\lambda_B\) is the inverse moment of the leading B-meson LCDA \(\phi_+(\omega)\).</li>
+<li>It normalises LCSRs built on B-meson LCDAs. Until this work it came from QCD sum rules with a large uncertainty.</li>
+</ul>'''
+
+[[papers.slides]]
+h = '''Lattice in, \(\lambda_B\) out'''
+fig = "main"
+body = '''<ul>
+<li>LCSR for \(B\to K\) with B-meson LCDAs, using the Exponential model.</li>
+<li>Matched to HPQCD at \(q^2=0\), the result is \(\lambda_B=338\pm68\) MeV, a twofold reduction in uncertainty.</li>
+<li>The same idea was applied to \(B_s\) in JHEP 06 (2024) 212.</li>
+</ul>'''
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2307.14972"
+arxiv = "2307.14972"
+doi = "10.1088/1475-7516/2023/11/074"
+date = "2023-07-27"
+venue = "JCAP 11 (2023) 074"
+title = "Exploring Freeze-out and Freeze-in Dark Matter via Effective Froggatt–Nielsen Theory"
+short = "Flavon-portal dark matter"
+authors = ["Rusa Mandal", "Tom Tong"]
+people = ["mandal"]
+topics = ["bsm"]
+hook = "Can the flavon that builds the fermion hierarchies also be the portal to dark matter?"
+key = { value = "GeV – TeV", label = "mediator and dark-matter masses, via freeze-out and freeze-in" }
+points = [
+  '''The lightest right-handed neutrino is the dark matter and the flavon is the mediator. Neutrino masses come from a type-I seesaw.''',
+  '''Spin-independent rates (tree and loop) are within reach of future XENON and LZ upgrades.''',
+  '''The tightest constraints come from FCNCs: radiative lepton decays, meson mixing and top decays.''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "freeze"
+title = "Two ways to make dark matter"
+note = "Schematic, not a result of the paper."
+
+[[papers.slides]]
+h = "A flavon portal"
+body = '''<ul>
+<li>A complex scalar flavon in an effective Froggatt–Nielsen theory. Its vev and the cut-off set fermion masses and mixing.</li>
+<li>The lightest right-handed neutrino is the dark matter, with the flavon mediating to the SM.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Freeze-out and freeze-in"
+fig = "main"
+body = '''<ul>
+<li>Both mechanisms work, for mediator and dark-matter masses from O(GeV) to O(TeV).</li>
+<li>Tree-level spin-dependent and tree plus loop spin-independent cross sections are predicted. The SI rates are within reach of future XENON and LZ upgrades.</li>
+<li>FCNC processes are the most constraining and the most testable.</li>
+</ul>'''
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2203.06827"
+arxiv = "2203.06827"
+doi = "10.1007/JHEP08(2024)151"
+date = "2022-03-13"
+venue = "JHEP 08 (2024) 151"
+title = '''A new Monte Carlo generator for BSM physics in \(B\to K^*\ell^+\ell^-\) decays with an application to lepton non-universality in angular distributions'''
+short = "EvtGen for B → K*ℓℓ"
+authors = ["Alexei Sibidanov", "Thomas E. Browder", "Shawn Dubey", "Shahab Kohani", "Rusa Mandal", "Saurabh Sandilya", "Rahul Sinha", "Sven E. Vahsen"]
+people = ["mandal"]
+topics = ["tools", "rare"]
+hook = "Put new-physics amplitudes inside the experiment's own event generator, then fit the full angular distribution."
+key = { value = "50 ab⁻¹", label = "simulated Belle II sample, 4D unbinned fit" }
+points = [
+  '''A new EvtGen model for \(B\to K^*\ell^+\ell^-\) with improved SM amplitudes and general BSM Wilson coefficients.''',
+  '''Four-dimensional unbinned maximum-likelihood fits to simulated Belle II data.''',
+  '''Using correlations between observables improves sensitivity, especially to \(C_7\) and \(C_7'\) in the di-electron channel.''',
+]
+source = "Abstract"
+
+[papers.figs.main]
+type = "angles"
+title = '''\(B\to K^*(\to K\pi)\,\ell^+\ell^-\) angles'''
+note = "Schematic of the angular variables."
+
+[[papers.slides]]
+h = "Lepton universality in angles"
+body = '''<ul>
+<li>Lepton non-universal new physics would make the \(\mu\mu\) and \(ee\) angular distributions of \(B\to K^*\ell\ell\) differ.</li>
+<li>The paper adds a new \(B\to K^*\ell^+\ell^-\) model to EvtGen, the generator Belle II uses. It has improved SM amplitudes and allows any BSM point.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Sensitivity at Belle II"
+fig = "main"
+body = '''<ul>
+<li>Four-dimensional unbinned maximum-likelihood fit, in \(q^2\) and the three angles, on a simulated 50 ab⁻¹ sample.</li>
+<li>Exploiting correlations between observables improves sensitivity, especially to \(C_7\) and \(C_7'\) in the di-electron channel.</li>
+</ul>'''
+
+[[papers.lab]]
+label = "B⁰ → K*⁰ μ⁺ μ⁻"
+parent = "B0"
+ds = ["K*0", "mu+", "mu-"]
+[[papers.lab]]
+label = "B⁰ → K*⁰ e⁺ e⁻"
+parent = "B0"
+ds = ["K*0", "e+", "e-"]
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2203.08493"
+arxiv = "2203.08493"
+doi = "10.1007/JHEP05(2022)029"
+date = "2022-03-16"
+venue = "JHEP 05 (2022) 029"
+title = '''\(B\to D_1(2420)\) and \(B\to D_1'(2430)\) form factors from QCD light-cone sum rules'''
+short = "Axial charm form factors"
+authors = ["Nico Gubernari", "Alexander Khodjamirian", "Rusa Mandal", "Thomas Mannel"]
+people = ["mandal"]
+topics = ["ff", "bc"]
+hook = '''Two \(1^+\) charm mesons sit almost on top of each other. Can a sum rule tell them apart?'''
+key = { value = '''\(D_1\) and \(D_1'\)''', label = "first LCSR form factors for both" }
+points = [
+  '''LCSR with B-meson LCDAs up to twist 4.''',
+  '''A combination of interpolating currents, fixed with two-point sum rules, separates the \(D_1\) and \(D_1'\) contributions.''',
+  '''Gives form factors and lepton-flavour-universality ratios for \(B\to D_1^{(\prime)}\ell\nu\).''',
+]
+source = "Abstract (INSPIRE)"
+
+[papers.figs.main]
+type = "levels"
+title = "Charm-meson levels"
+min = 1800.0
+max = 2550.0
+note = "Masses as in the state names. One state is narrow, the other broad."
+cols = ["reference", "1⁺ states"]
+[[papers.figs.main.states]]
+col = 0
+m = "D0"
+label = "D"
+kind = "ref"
+[[papers.figs.main.states]]
+col = 0
+m = "D*+"
+label = "D*"
+kind = "ref"
+[[papers.figs.main.states]]
+col = 1
+m = 2420
+label = "D₁(2420)"
+kind = "np"
+[[papers.figs.main.states]]
+col = 1
+m = 2430
+label = "D₁′(2430)"
+kind = "broad"
+
+[[papers.slides]]
+h = "Two neighbours, one sum rule"
+fig = "main"
+body = '''<ul>
+<li>\(D_1(2420)\) and \(D_1'(2430)\) both have \(J^P=1^+\) and nearly the same mass.</li>
+<li>A combination of interpolating currents, fixed with two-point sum rules, separates their contributions.</li>
+<li>The paper gives the first LCSR form factors for both, with B-meson LCDAs up to twist 4, and predicts the LFU ratios.</li>
+</ul>'''
+
+[[papers.lab]]
+label = "B⁰ → D*⁻ τ⁺ ν (b → c)"
+parent = "B0"
+ds = ["D*-", "tau+", "nu_tau"]
+
+# ─────────────────────────────────────────────
+[[papers]]
+id = "2107.01080"
+arxiv = "2107.01080"
+doi = "10.1103/PhysRevD.104.053007"
+date = "2021-07-02"
+venue = "Phys. Rev. D 104 (2021) 053007"
+title = '''Impact of \(B\to K\nu\bar\nu\) measurements on beyond the Standard Model theories'''
+short = "What B → Kνν̄ would mean"
+authors = ["Thomas E. Browder", "Nilendra G. Deshpande", "Rusa Mandal", "Rahul Sinha"]
+people = ["mandal"]
+topics = ["rare", "bsm"]
+hook = '''\(B\to K\nu\bar\nu\) has a clean SM prediction and no charm-loop problem. An enhancement would be unambiguous new physics.'''
+key = { value = "2.7σ", label = "Belle II's later (2023) evidence above the SM" }
+points = [
+  '''In 2021 Belle II's inclusive tagging, with earlier BaBar and Belle data, hinted at an enhanced \(B^+\to K^+\nu\bar\nu\).''',
+  '''General dimension-six EFT including light right-handed neutrinos. All scalar and vector leptoquarks and a minimal vector \(Z'\) are tested.''',
+  '''Viable scenarios also address other neutral- and charged-current B tensions. Their correlations tell them apart.''',
+]
+source = "Abstract; the Belle II 2023 result and the SM value used for comparison are later inputs, as labelled"
+
+[papers.figs.main]
+type = "interval"
+title = '''\(\mathcal B(B^+\to K^+\nu\bar\nu)\)'''
+unit = '''\(\times10^{-6}\)'''
+min = 0.0
+max = 34.0
+ticks = [0, 5, 10, 15, 20, 25, 30]
+note = "Belle II 2023 came after this paper. SM value as used in arXiv:2605.23759."
+[[papers.figs.main.rows]]
+label = "SM"
+v = 4.879
+ep = 0.223
+em = 0.223
+kind = "sm"
+[[papers.figs.main.rows]]
+label = "Belle II '23"
+v = 23.0
+ep = 7.0
+em = 7.0
+kind = "exp"
+
+[[papers.slides]]
+h = "The cleanest rare decay"
+body = '''<ul>
+<li>The SM prediction for \(B\to K^{(*)}\nu\bar\nu\) is accurately known, with no non-factorisable charm loops and no power corrections of the \(\ell\ell\) kind.</li>
+<li>For a long time the low tagging efficiency kept it behind \(B\to K^{(*)}\ell\ell\). Belle II's inclusive tagging changed that.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Which new physics?"
+body = '''<ul>
+<li>The most general dimension-six Hamiltonian, including light right-handed neutrinos.</li>
+<li>All scalar and vector leptoquarks, and a generic vector \(Z'\) with minimal new content.</li>
+<li>The viable scenarios also address other neutral- and charged-current B tensions. The correlations they predict discriminate between them.</li>
+</ul>'''
+
+[[papers.slides]]
+h = "Since then"
+fig = "main"
+body = '''<p>In 2023 Belle II reported evidence for \(B^+\to K^+\nu\bar\nu\), 2.7σ above the SM: \((2.3\pm0.5^{+0.5}_{-0.4})\times10^{-5}\).</p>
+<p>That is the kind of enhancement the paper had mapped onto models.</p>'''
+
+[[papers.lab]]
+label = "B⁺ → K⁺ ν ν̄"
+parent = "B+"
+ds = ["K+", "nu_e", "nu_ebar"]
+[[papers.lab]]
+label = "B⁰ → K*⁰ ν ν̄ (limit)"
+parent = "B0"
+ds = ["K*0", "nu_e", "nu_ebar"]
+
+# ───────────────────────────────────────────── talks (Indico)
+[[talks]]
+date = "2023-10-30"
+end = "2023-11-01"
+title = "Flavour physics lectures"
+event = "Belle II Physics Week 2023, school"
+place = "KEK, Tsukuba"
+speakers = ["Rusa Mandal"]
+url = "https://indico.belle2.org/event/9402/contributions/66289/"
+note = "From the flavour structure of the SM to weak-decay effective theory and the operator product expansion."
+
+[[talks]]
+date = "2024-01-03"
+title = "Flavour & BSM Synergy"
+event = "WHEPP XVII"
+place = "IIT Gandhinagar"
+speakers = ["Rukmani Mohanta", "Rusa Mandal"]
+url = "https://indico.global/event/8293/contributions/75497/"

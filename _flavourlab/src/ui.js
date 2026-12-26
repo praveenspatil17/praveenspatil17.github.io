@@ -1020,7 +1020,18 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("#about").hidden) { $("#about").hidden = true; return; }
     if (e.key === "Escape" && !$("#hist").hidden) { $("#hist").hidden = true; $("#histVideo").pause(); return; }
-    if (e.code === "Space" && !e.target.closest("input,select,textarea,button,[contenteditable]")) { e.preventDefault(); run(1); }
+    if (e.code === "Space" && document.body.dataset.view !== "results" && !e.target.closest("input,select,textarea,button,[contenteditable]")) { e.preventDefault(); run(1); }
+  });
+  // "Simulate in the Lab" buttons on the Recent results cards load a decay into the sandbox.
+  window.addEventListener("fl:try", (e) => {
+    const { parent, ds, from } = e.detail || {};
+    if (!P[parent] || !Array.isArray(ds) || !ds.every((d) => P[d])) return;
+    if (S.mode !== "sandbox") setMode("sandbox");
+    S.sb.parent = parent; S.sb.ds = ds.slice(); S.sb.acc = null; S.lastEv = null; S.anim = null;
+    $("#sbParent").value = parent; $("#sbFilter").value = "";
+    renderSandbox();
+    $("#evinfo").innerHTML = `Loaded from <b>Recent results</b>${from ? ` (${esc(from)})` : ""}. Press <b>Simulate</b> to see the decay in the detector.`;
+    drawDisplay(); updateCount();
   });
   const ro = new ResizeObserver(() => { drawDisplay(); if (S.mode === "missions" || S.sb.acc) renderPanel(); });
   ro.observe($("#display"));
