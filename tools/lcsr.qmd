@@ -1,0 +1,82 @@
+---
+title: "Light-cone sum rules: form factors"
+subtitle: "Module F"
+description: "Vector, scalar and tensor heavy-to-light form factors from light-cone sum rules with pion and kaon distribution amplitudes, compared with lattice QCD and EOS."
+css: ../assets/css/sumrules.css
+---
+
+::: {.status-row}
+[Prototype]{.chip .prototype} Leading order in $\alpha_s$, twist 2 and 3. For masses and decay constants, see the [QCD sum rules](sumrules.qmd).
+:::
+
+Choose a transition. The page evaluates $f_+$, $f_0$ and $f_T$ from the light-cone expansion of the correlation function, compares them with lattice QCD, and shows each step.
+
+```{=html}
+<div class="widget srw" id="lcsr">
+  <div class="grid">
+    <form autocomplete="off" novalidate onsubmit="return false">
+      <label for="lc-proc">Transition</label>
+      <select id="lc-proc"></select>
+      <label for="lc-fhmode">Heavy-meson decay constant</label>
+      <select id="lc-fhmode"><option value="flag">FLAG average, 2+1+1</option><option value="lo">Leading-order sum rule</option><option value="hand">Set by hand</option></select>
+      <div class="fields" id="lc-fields"></div>
+      <p class="hint">Illustrative starting values. <button type="button" id="lc-reset">Reset values</button></p>
+    </form>
+    <div>
+      <div class="results" id="lc-results" aria-live="polite"></div>
+      <label for="lc-ff">Plot</label>
+      <select id="lc-ff"><option value="fp">Vector form factor f₊</option><option value="f0">Scalar form factor f₀</option><option value="fT">Tensor form factor f_T</option></select>
+      <div class="fig scan"><svg id="lc-plot" role="img" aria-label="Form factor against q squared"></svg><div class="tip" id="lc-tip" hidden></div></div>
+      <div class="legend" id="lc-legend"></div>
+      <p class="hint" id="lc-note"></p>
+    </div>
+  </div>
+  <div class="sr-bar"><h3>Comparison of f₊ at q² = 0</h3></div>
+  <div class="forest" id="lc-cmp"></div>
+  <div class="sr-bar"><h3>Derivation</h3><button type="button" id="lc-all">Open all steps</button></div>
+  <div class="steps" id="lc-steps"></div>
+  <div class="tools-row">
+    <button type="button" id="lc-texcopy">Copy LaTeX</button>
+    <button type="button" id="lc-tex">Download .tex</button>
+    <a class="btnlike" id="lc-pdf" href="#">Open PDF</a>
+    <a class="btnlike" href="../examples/SumRuleLab.wl" download>Download SumRuleLab.wl</a>
+    <button type="button" id="lc-mma">Copy Mathematica input</button>
+    <button type="button" id="lc-snipbtn" aria-expanded="false" aria-controls="lc-snippet">Show Python snippet</button>
+    <button type="button" id="lc-link">Copy permalink</button>
+    <span class="copied" id="lc-copied" aria-live="polite"></span>
+  </div>
+  <pre class="snippet" id="lc-snippet" hidden><code></code></pre>
+  <div class="tools-row"><button type="button" id="lc-py">Re-derive in Python</button></div>
+  <div class="engine" style="margin:.6rem 0 0"><span class="dot" id="lc-dot"></span><span id="lc-engine" aria-live="polite">Showing the derivation stored when the site was built. The button runs the same code live in your browser.</span></div>
+</div>
+<script src="../assets/js/sumrules-data.js"></script>
+<script src="../assets/js/srcore.js"></script>
+<script src="../assets/js/srui.js"></script>
+<script src="../assets/js/lcsr.js"></script>
+```
+
+## How to read the results
+
+- **Size of twist 3.** It is enhanced by $\mu_\pi=m_\pi^2/(m_u+m_d)$ and is as large as twist 2.
+- **$B\to\pi$ and $B_s\to K$.** The leading-order result agrees with the $O(\alpha_s)$ result from EOS to within 10% up to $q^2=5$ GeV². Part of this is a cancellation between corrections.
+- **Charm.** Leading order overshoots lattice QCD by up to 20%. Do not use the $D\to\pi$ and $D\to K$ curves for phenomenology.
+- **No errors are shown** for this page's result, because the missing $O(\alpha_s)$ terms are not estimated.
+
+## Validation
+
+::: {.table-scroll}
+| Check | Result | Status |
+|:--|:--|:--|
+| $f_+$, $f_0$, $f_T$ against [EOS](https://eoshep.org/) at $\alpha_s\to0$, twist 2 and 3 | up to $2\times10^{-3}$, the size of $m_\pi^2$ terms | run by hand |
+| OPE form against the final sum rules | equal | automated |
+| $f_+(0)=f_0(0)$ | exact | automated |
+| Page numerics against the Python package | equal | automated |
+:::
+
+## Sources
+
+Lattice results: [FLAG Review 2024](https://arxiv.org/abs/2411.04268) and [HPQCD](https://arxiv.org/abs/2207.12468). Reference curves: EOS 1.1.1 with its default inputs. Pion and kaon Gegenbauer moments: EOS defaults.
+
+## Not included yet
+
+$O(\alpha_s)$ hard kernels, three-particle and twist-4 terms, vector mesons in the final state, $B$-meson distribution amplitudes, baryons, and uncertainties.

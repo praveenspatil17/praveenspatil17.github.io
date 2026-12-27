@@ -7,7 +7,7 @@ toc: false
 A small, carefully validated toolkit for hadronic form factors in semileptonic and rare $B$ decays. Everything runs in your browser (Python via [Pyodide](https://pyodide.org)); the same code will ship as an installable Python package so that every result can be reproduced offline.
 
 ::: {.callout-note appearance="simple"}
-Two modules have working prototypes: the **conformal map** in module C and the **sum-rule derivations** in module E. The others are placeholders.
+Three modules have working prototypes: the **conformal map** in module C, the **QCD sum rules** in module E and the **light-cone sum rules** in module F. The others are placeholders.
 :::
 
 ```{=html}
@@ -45,8 +45,14 @@ Two modules have working prototypes: the **conformal map** in module C and the *
   </article>
   <article class="module">
     <span class="letter">Module E · <span class="chip prototype">Prototype</span></span>
-    <h3><a href="sumrules.html">QCD sum rules, step by step</a></h3>
-    <p>Decay constants and masses of heavy-light mesons from two-point sum rules, and a first light-cone sum rule, with every step of the derivation shown and exported as LaTeX.</p>
+    <h3><a href="sumrules.html">QCD sum rules</a></h3>
+    <p>Masses and decay constants of D, B, B<sub>c</sub>, charmonium and bottomonium states at O(α<sub>s</sub>), with the full derivation and a comparison with lattice QCD.</p>
+    <div class="companions">Companion notes<span>None yet</span></div>
+  </article>
+  <article class="module">
+    <span class="letter">Module F · <span class="chip prototype">Prototype</span></span>
+    <h3><a href="lcsr.html">Light-cone sum rules</a></h3>
+    <p>B → π, B → K, B<sub>s</sub> → K, D → π and D → K form factors from light-cone sum rules, compared with lattice QCD and EOS.</p>
     <div class="companions">Companion notes<span>None yet</span></div>
   </article>
 </div>
@@ -58,4 +64,5 @@ Two modules have working prototypes: the **conformal map** in module C and the *
 2. Modules A–C for $b\to c$ transitions; first tool release with a DOI.
 3. $b\to s$ transitions ($B\to K^{(*)}$, $B_s\to\phi$) and HEPData inputs.
 4. Module D, and a server back end only if a calculation needs one.
-5. Module E: $O(\alpha_s)$ and dimension-6 terms, then higher-twist light-cone sum rules, then baryons.
+5. Module E: $O(\alpha_s^2)$ terms, light mesons and baryons.
+6. Module F: $O(\alpha_s)$ kernels, twist 4, vector mesons and $B$-meson distribution amplitudes.

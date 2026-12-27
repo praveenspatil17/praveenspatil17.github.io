@@ -1,0 +1,31 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,slashed,booktabs,xcolor,geometry}
+\geometry{margin=2.4cm}\allowdisplaybreaks
+\newcommand{\qq}{\langle\bar qq\rangle}
+\newcommand{\GG}{\left\langle\tfrac{\alpha_s}{\pi}G^2\right\rangle}
+\newcommand{\qGq}{\langle\bar q g_s\sigma Gq\rangle}
+\newcommand{\status}[1]{\hfill{\normalfont\small\textcolor{gray}{[#1]}}}
+\begin{document}
+\begin{center}\Large\bfseries Two-point sum rule for two heavy quarks: $j=\bar Q_2\,\gamma_\mu\,Q_1$\end{center}
+\section{Correlation function\status{input}}
+\begin{equation}\Pi(p)=i\int d^4x\,e^{ip\cdot x}\,\langle0|T\{j_\mu(x)\,j^\dagger_\nu(0)\}|0\rangle,\qquad j_\mu=\bar Q_2\,\gamma_\mu\,Q_1.\end{equation}The transverse part $\Pi_T$ is the coefficient of $-g_{\mu\nu}$.
+
+\section{Time-ordered product: Wick contraction\status{derived}}
+\begin{equation}\langle0|T\{j(x)j^\dagger(0)\}|0\rangle=-\mathrm{Tr}\!\left[\gamma_\mu\,S_1^{ij}(x,0)\,\gamma_\nu\,S_2^{ji}(0,x)\right].\end{equation}Heavy quarks do not condense, so only perturbation theory and gluon condensates appear.
+
+\section{Perturbative spectral density\status{derived}}
+With $\lambda=[s-(M_1+M_2)^2][s-(M_1-M_2)^2]$,\begin{equation}\rho^{\rm pert}(s)=\frac{\lambda^{1/2}}{8\pi^2s}\left[2s-M_1^2-M_2^2-\frac{(M_1^2-M_2^2)^2}{s}+6M_1M_2\right].\end{equation}
+
+\section{$O(\alpha_s)$ correction to the spectral density\status{computed; checked}}
+Virtual and real-gluon diagrams, with exact quark masses. No short closed form is quoted here. The numerics use a table of $\rho^{(1)}/\rho^{\rm pert}$ from a direct numerical calculation, which reproduces the known equal-mass vector and pseudoscalar results and their moments. The pole masses are then converted to $\overline{\rm MS}$ masses:\begin{equation}M^{\rm pole}=M(\mu)\left[1+\frac{\alpha_sC_F}{4\pi}\left(4+3\ln\frac{\mu^2}{M^2}\right)\right].\end{equation}
+
+\section{Gluon condensate\status{derived}}
+Both gluons on either line, and one on each. With exact masses there is no infrared subtraction:\begin{equation}\hat\Pi^{GG}=\GG\int_0^1\!dx\,e^{-s_x/M^2}\sum_n\frac{g_n(x)}{M^{2n}},\qquad s_x=\frac{M_1^2}{1-x}+\frac{M_2^2}{x},\end{equation}The functions $g_n(x)$ come from the engine. They are long for unequal masses, so they are given in the Mathematica file and in nlo\_tables.json rather than here.
+
+\section{Hadronic side, duality and Borel transform\status{assumption: duality}}
+\begin{equation}\Pi^{\rm had}=\frac{f_H^2M_H^2}{M_H^2-p^2}+\int_{s_h}^\infty\!ds\,\frac{\rho^h(s)}{s-p^2},\qquad\langle0|\bar Q_2\gamma_\mu Q_1|H\rangle=f_HM_H\,\epsilon_\mu,\end{equation}\begin{equation}\rho^h(s)\simeq\rho(s)\,\theta(s-s_0),\qquad\hat{\mathcal B}\,\frac1{s-p^2}=e^{-s/M^2}.\end{equation}
+
+\section{Sum rules\status{derived}}
+\begin{align}f_H^2M_H^2e^{-M_H^2/M^2}&=\int_{(M_1+M_2)^2}^{s_0}\!\!ds\,e^{-s/M^2}\left[\rho^{\rm pert}+\rho^{(1)}\right]+\hat\Pi^{GG}\equiv\hat\Pi(M^2,s_0),\\ M_H^2&=-\frac{d}{d(1/M^2)}\ln\hat\Pi(M^2,s_0).\end{align}The threshold $s_0$ is fixed by the measured mass. Not included: $O(\alpha_s^2)$ and Coulomb resummation, which matter most for bottomonium.
+
+\end{document}

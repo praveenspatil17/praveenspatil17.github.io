@@ -1,17 +1,21 @@
-# SumRuleLab v0.1 (working title)
+# SumRuleLab v0.2 (working title)
 
-QCD sum rules with every intermediate step visible. Pure Python (sympy, mpmath).
+QCD sum rules with every intermediate step visible. Pure Python (sympy, mpmath). Units: GeV.
 
-    from sumrulelab import TwoPoint, PionLCSR
-    T = TwoPoint('P')              # j = qbar Gamma Q ; 'P', 'S', 'V' or 'A'
-    T.show()                       # all steps; T.show('wick'), 'pert', 'qq', 'mix', 'GG', 'sumrule' for one
-    T.to_latex('derivation.tex')   # complete, compilable LaTeX
-    T.to_mathematica('fB.wl')      # sum rule as Mathematica functions (not yet run in a Mathematica kernel)
-    T.numerics(MQ=4.18, s0=35.6, M2=5.0, qq=-0.0206, GG=0.012, m0sq=0.8, MH=5.279)   # GeV units
+    from sumrulelab import TwoPoint, Channel, LCSR
 
-`python3 tests.py --full` (from the repository root) re-derives the gluon condensate and, if `eoshep` is installed, compares with EOS.
+    T = TwoPoint('P')                      # j = qbar Gamma Q ; 'P', 'S', 'V' or 'A'
+    T.show()                               # the derivation, step by step ; T.show('GG') for one step
+    T.to_latex('derivation.tex')
 
-Scope: heavy-light mesons, LO in alpha_s, OPE through dimension 5; B->pi LCSR at LO, twist 2 only.
-Not for phenomenology yet: O(alpha_s), dimension 6, and twist 3 and 4 are missing, and each is or can be numerically important.
-The step texts are templates; every coefficient of the two-point OPE printed in them comes from the engine.
-The LCSR formula was worked out by hand and only its trace is checked by the engine.
+    C = Channel('b', 's', 'P')             # heavy quark, second quark (u, s, c, b), current
+    C.result(MH=5.3669, M2=5.5, mu=3.0)    # s0 fitted to the mass, then f_H, at O(alpha_s)
+    C.budget(5.3669, 5.5, 3.0, (4.5, 6.5), (3.0, 5.0))   # with the error budget
+
+    LCSR('B->pi').ff(5.0)                  # f_+, f_0, f_T at q^2 = 5 (leading order, twist 2 and 3)
+
+`examples/SumRuleLab.wl` is a self-contained Mathematica version of the derivation and of the main sum rules.
+
+Scope of the two-point sum rules: D, D_s, B, B_s, B_c, charmonium and bottomonium, for 0-, 1-, 0+ and 1+ currents.
+Exact quark masses at leading order and O(alpha_s); condensates through dimension 6 for heavy-light mesons.
+Not included: O(alpha_s^2), O(alpha_s) corrections to <G^2> and <qbar G q>, Coulomb resummation.

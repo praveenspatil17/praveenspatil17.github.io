@@ -1,3 +1,4 @@
-"""SumRuleLab (v0.1, working title): QCD sum rules with every intermediate step visible."""
+"""SumRuleLab v0.2 (working title): QCD sum rules with every intermediate step visible."""
 from .twopoint import TwoPoint
-from .lcsr import PionLCSR
+from .channels import Channel
+from .lcsr import LCSR, PionLCSR

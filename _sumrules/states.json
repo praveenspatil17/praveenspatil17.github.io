@@ -1,0 +1,497 @@
+{
+ "edition": "2026",
+ "groups": [
+  {
+   "name": "Charmed mesons",
+   "states": [
+    {
+     "id": "D",
+     "label": "D⁺",
+     "jp": "0⁻",
+     "qc": "c d̄",
+     "ch": "cuP",
+     "note": "",
+     "mass": 1.869665,
+     "err": 4.7e-05
+    },
+    {
+     "id": "Dst",
+     "label": "D*(2010)⁺",
+     "jp": "1⁻",
+     "qc": "c d̄",
+     "ch": "cuV",
+     "note": "",
+     "mass": 2.010268,
+     "err": 4.4e-05
+    },
+    {
+     "id": "D0st",
+     "label": "D₀*(2300)",
+     "jp": "0⁺",
+     "qc": "c q̄",
+     "ch": "cuS",
+     "note": "",
+     "mass": 2.343204,
+     "err": 0.0097
+    },
+    {
+     "id": "D1",
+     "label": "D₁(2430)⁰",
+     "jp": "1⁺",
+     "qc": "c ū",
+     "ch": "cuA",
+     "note": "",
+     "mass": 2.412035,
+     "err": 0.0092
+    },
+    {
+     "id": "D1n",
+     "label": "D₁(2420)⁰",
+     "jp": "1⁺",
+     "qc": "c ū",
+     "ch": null,
+     "note": "The narrow 1⁺ state belongs to the j = 3/2 doublet and decouples from the axial current in the heavy-quark limit. It needs a current with a derivative.",
+     "mass": 2.422082,
+     "err": 0.00058
+    }
+   ]
+  },
+  {
+   "name": "Charmed-strange mesons",
+   "states": [
+    {
+     "id": "Ds",
+     "label": "Dₛ⁺",
+     "jp": "0⁻",
+     "qc": "c s̄",
+     "ch": "csP",
+     "note": "",
+     "mass": 1.968355,
+     "err": 6.8e-05
+    },
+    {
+     "id": "Dsst",
+     "label": "Dₛ*⁺",
+     "jp": "1⁻",
+     "qc": "c s̄",
+     "ch": "csV",
+     "note": "",
+     "mass": 2.112198,
+     "err": 0.0004
+    },
+    {
+     "id": "Ds0",
+     "label": "Dₛ₀*(2317)⁺",
+     "jp": "0⁺",
+     "qc": "c s̄",
+     "ch": "csS",
+     "note": "",
+     "mass": 2.317775,
+     "err": 0.00051
+    },
+    {
+     "id": "Ds1",
+     "label": "Dₛ₁(2460)⁺",
+     "jp": "1⁺",
+     "qc": "c s̄",
+     "ch": "csA",
+     "note": "",
+     "mass": 2.459501,
+     "err": 0.00063
+    },
+    {
+     "id": "Ds1n",
+     "label": "Dₛ₁(2536)⁺",
+     "jp": "1⁺",
+     "qc": "c s̄",
+     "ch": null,
+     "note": "The narrow 1⁺ state belongs to the j = 3/2 doublet and needs a current with a derivative.",
+     "mass": 2.535115,
+     "err": 6e-05
+    }
+   ]
+  },
+  {
+   "name": "Bottom mesons",
+   "states": [
+    {
+     "id": "B",
+     "label": "B⁰",
+     "jp": "0⁻",
+     "qc": "d b̄",
+     "ch": "buP",
+     "note": "",
+     "mass": 5.279717,
+     "err": 8.4e-05
+    },
+    {
+     "id": "Bst",
+     "label": "B*",
+     "jp": "1⁻",
+     "qc": "q b̄",
+     "ch": "buV",
+     "note": "",
+     "mass": 5.324745,
+     "err": 0.0002
+    },
+    {
+     "id": "B0st",
+     "label": "B₀* (not observed)",
+     "jp": "0⁺",
+     "qc": "q b̄",
+     "ch": "buS",
+     "note": "",
+     "mass": null,
+     "err": null
+    },
+    {
+     "id": "B1",
+     "label": "B₁, j = 1/2 (not observed)",
+     "jp": "1⁺",
+     "qc": "q b̄",
+     "ch": "buA",
+     "note": "",
+     "mass": null,
+     "err": null
+    }
+   ]
+  },
+  {
+   "name": "Bottom-strange mesons",
+   "states": [
+    {
+     "id": "Bs",
+     "label": "Bₛ⁰",
+     "jp": "0⁻",
+     "qc": "s b̄",
+     "ch": "bsP",
+     "note": "",
+     "mass": 5.366932,
+     "err": 9.9e-05
+    },
+    {
+     "id": "Bsst",
+     "label": "Bₛ*",
+     "jp": "1⁻",
+     "qc": "s b̄",
+     "ch": "bsV",
+     "note": "",
+     "mass": 5.415442,
+     "err": 0.0014
+    },
+    {
+     "id": "Bs0",
+     "label": "Bₛ₀* (not observed)",
+     "jp": "0⁺",
+     "qc": "s b̄",
+     "ch": "bsS",
+     "note": "",
+     "mass": null,
+     "err": null
+    },
+    {
+     "id": "Bs1",
+     "label": "Bₛ₁, j = 1/2 (not observed)",
+     "jp": "1⁺",
+     "qc": "s b̄",
+     "ch": "bsA",
+     "note": "",
+     "mass": null,
+     "err": null
+    }
+   ]
+  },
+  {
+   "name": "Bottom-charm mesons",
+   "states": [
+    {
+     "id": "Bc",
+     "label": "B_c⁺",
+     "jp": "0⁻",
+     "qc": "c b̄",
+     "ch": "bcP",
+     "note": "",
+     "mass": 6.27447,
+     "err": 0.00032
+    },
+    {
+     "id": "Bcst",
+     "label": "B_c* (not observed)",
+     "jp": "1⁻",
+     "qc": "c b̄",
+     "ch": "bcV",
+     "note": "",
+     "mass": null,
+     "err": null
+    },
+    {
+     "id": "Bc0",
+     "label": "B_c0* (not observed)",
+     "jp": "0⁺",
+     "qc": "c b̄",
+     "ch": "bcS",
+     "note": "",
+     "mass": null,
+     "err": null
+    },
+    {
+     "id": "Bc1",
+     "label": "B_c1 (not observed)",
+     "jp": "1⁺",
+     "qc": "c b̄",
+     "ch": "bcA",
+     "note": "",
+     "mass": null,
+     "err": null
+    }
+   ]
+  },
+  {
+   "name": "Charmonium",
+   "states": [
+    {
+     "id": "etac",
+     "label": "η_c(1S)",
+     "jp": "0⁻⁺",
+     "qc": "c c̄",
+     "ch": "ccP",
+     "note": "",
+     "mass": 2.984095,
+     "err": 0.0003
+    },
+    {
+     "id": "Jpsi",
+     "label": "J/ψ(1S)",
+     "jp": "1⁻⁻",
+     "qc": "c c̄",
+     "ch": "ccV",
+     "note": "",
+     "mass": 3.0969,
+     "err": 6.2e-06
+    },
+    {
+     "id": "chic0",
+     "label": "χ_c0(1P)",
+     "jp": "0⁺⁺",
+     "qc": "c c̄",
+     "ch": "ccS",
+     "note": "",
+     "mass": 3.415497,
+     "err": 0.00019
+    },
+    {
+     "id": "chic1",
+     "label": "χ_c1(1P)",
+     "jp": "1⁺⁺",
+     "qc": "c c̄",
+     "ch": "ccA",
+     "note": "",
+     "mass": 3.51067,
+     "err": 5.1e-05
+    },
+    {
+     "id": "hc",
+     "label": "h_c(1P)",
+     "jp": "1⁺⁻",
+     "qc": "c c̄",
+     "ch": null,
+     "note": "Needs a tensor current or one with a derivative.",
+     "mass": 3.525368,
+     "err": 0.00014
+    },
+    {
+     "id": "chic2",
+     "label": "χ_c2(1P)",
+     "jp": "2⁺⁺",
+     "qc": "c c̄",
+     "ch": null,
+     "note": "Needs a spin-2 current with a derivative.",
+     "mass": 3.556168,
+     "err": 7.2e-05
+    },
+    {
+     "id": "psi2S",
+     "label": "ψ(2S)",
+     "jp": "1⁻⁻",
+     "qc": "c c̄",
+     "ch": null,
+     "note": "Radial excitations need a two-resonance hadronic side.",
+     "mass": 3.686097,
+     "err": 1.1e-05
+    }
+   ]
+  },
+  {
+   "name": "Bottomonium",
+   "states": [
+    {
+     "id": "etab",
+     "label": "η_b(1S)",
+     "jp": "0⁻⁺",
+     "qc": "b b̄",
+     "ch": "bbP",
+     "note": "",
+     "mass": 9.398698,
+     "err": 0.002
+    },
+    {
+     "id": "Ups",
+     "label": "Υ(1S)",
+     "jp": "1⁻⁻",
+     "qc": "b b̄",
+     "ch": "bbV",
+     "note": "",
+     "mass": 9.4604,
+     "err": 9.8e-05
+    },
+    {
+     "id": "chib0",
+     "label": "χ_b0(1P)",
+     "jp": "0⁺⁺",
+     "qc": "b b̄",
+     "ch": "bbS",
+     "note": "",
+     "mass": 9.85944,
+     "err": 0.00042
+    },
+    {
+     "id": "chib1",
+     "label": "χ_b1(1P)",
+     "jp": "1⁺⁺",
+     "qc": "b b̄",
+     "ch": "bbA",
+     "note": "",
+     "mass": 9.89278,
+     "err": 0.00026
+    },
+    {
+     "id": "chib2",
+     "label": "χ_b2(1P)",
+     "jp": "2⁺⁺",
+     "qc": "b b̄",
+     "ch": null,
+     "note": "Needs a spin-2 current with a derivative.",
+     "mass": 9.91221,
+     "err": 0.00026
+    }
+   ]
+  },
+  {
+   "name": "Light mesons (planned)",
+   "states": [
+    {
+     "id": "pi",
+     "label": "π⁺",
+     "jp": "0⁻",
+     "qc": "u d̄",
+     "ch": null,
+     "note": "Light-quark correlators are planned.",
+     "mass": 0.13957,
+     "err": 1.8e-07
+    },
+    {
+     "id": "K",
+     "label": "K⁺",
+     "jp": "0⁻",
+     "qc": "u s̄",
+     "ch": null,
+     "note": "Light-quark correlators are planned.",
+     "mass": 0.493677,
+     "err": 1.5e-05
+    },
+    {
+     "id": "rho",
+     "label": "ρ(770)⁰",
+     "jp": "1⁻⁻",
+     "qc": "q q̄",
+     "ch": null,
+     "note": "Light-quark correlators are planned.",
+     "mass": 0.775261,
+     "err": 0.00023
+    },
+    {
+     "id": "Kst",
+     "label": "K*(892)⁰",
+     "jp": "1⁻",
+     "qc": "d s̄",
+     "ch": null,
+     "note": "Light-quark correlators are planned.",
+     "mass": 0.895556,
+     "err": 0.0002
+    },
+    {
+     "id": "phi",
+     "label": "φ(1020)",
+     "jp": "1⁻⁻",
+     "qc": "s s̄",
+     "ch": null,
+     "note": "Light-quark correlators are planned.",
+     "mass": 1.01946,
+     "err": 1.6e-05
+    }
+   ]
+  },
+  {
+   "name": "Baryons (planned)",
+   "states": [
+    {
+     "id": "p",
+     "label": "p",
+     "jp": "1/2⁺",
+     "qc": "u u d",
+     "ch": null,
+     "note": "Baryon currents are planned.",
+     "mass": 0.938272,
+     "err": 2.9e-10
+    },
+    {
+     "id": "Lam",
+     "label": "Λ",
+     "jp": "1/2⁺",
+     "qc": "u d s",
+     "ch": null,
+     "note": "Baryon currents are planned.",
+     "mass": 1.115683,
+     "err": 6.4e-06
+    },
+    {
+     "id": "Lc",
+     "label": "Λ_c⁺",
+     "jp": "1/2⁺",
+     "qc": "u d c",
+     "ch": null,
+     "note": "Baryon currents are planned.",
+     "mass": 2.286462,
+     "err": 0.00014
+    },
+    {
+     "id": "Lb",
+     "label": "Λ_b⁰",
+     "jp": "1/2⁺",
+     "qc": "u d b",
+     "ch": null,
+     "note": "Baryon currents are planned.",
+     "mass": 5.619568,
+     "err": 0.00016
+    }
+   ]
+  }
+ ],
+ "quarks": {
+  "b": [
+   4.186,
+   null,
+   "GeV"
+  ],
+  "c": [
+   1.2729,
+   null,
+   "GeV"
+  ],
+  "s": [
+   92.9,
+   null,
+   "MeV"
+  ]
+ }
+}

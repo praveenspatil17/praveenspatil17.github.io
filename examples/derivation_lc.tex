@@ -1,0 +1,28 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,slashed,booktabs,xcolor,geometry}
+\geometry{margin=2.4cm}\allowdisplaybreaks
+\newcommand{\qq}{\langle\bar qq\rangle}
+\newcommand{\GG}{\left\langle\tfrac{\alpha_s}{\pi}G^2\right\rangle}
+\newcommand{\qGq}{\langle\bar q g_s\sigma Gq\rangle}
+\newcommand{\status}[1]{\hfill{\normalfont\small\textcolor{gray}{[#1]}}}
+\begin{document}
+\begin{center}\Large\bfseries Light-cone sum rules for heavy-to-light form factors\end{center}
+\section{Correlation function\status{input}}
+For a heavy meson $H=(Q\bar q_2)$ and a light pseudoscalar $P=(q_1\bar q_2)$ with $p^2\simeq0$,\begin{equation}\Pi_\mu(p,q)=i\int d^4x\,e^{iq\cdot x}\langle P(p)|T\{\bar q_1(x)\Gamma_\mu Q(x),\,m_Q\bar Q(0)i\gamma_5q_2(0)\}|0\rangle,\end{equation}with $\Gamma_\mu=\gamma_\mu$ for $f_+,f_0$ and $\Gamma_\mu=-i\sigma_{\mu\nu}q^\nu$ for $f_T$.
+
+\section{Time-ordered product: heavy-quark contraction\status{by hand}}
+\begin{align}\Pi_\mu&=i\,m_Q\int d^4x\,e^{iq\cdot x}\,\langle P(p)|\bar q_1(x)\,\Gamma_\mu\,S_Q(x,0)\,i\gamma_5\,q_2(0)|0\rangle,\\ S_Q(k)&=\frac{i(\slashed k+m_Q)}{k^2-m_Q^2}.\end{align}
+
+\section{Light-cone expansion of the meson matrix element\status{standard projector}}
+\begin{align}\langle P(p)|\bar q^i_{1\alpha}(x)q^j_{2\beta}(0)|0\rangle&=\frac{i\delta^{ij}f_P}{12}\int_0^1du\,e^{iup\cdot x}\Big\{\slashed p\gamma_5\,\varphi(u)-\mu_P\gamma_5\,\phi^p(u)\nonumber\\&\quad+\frac{\mu_P}6\gamma_5\sigma_{\rho\tau}p^\rho x^\tau\phi^\sigma(u)\Big\}_{\beta\alpha}+\dots,\\ \mu_P&=\frac{m_P^2}{m_{q_1}+m_{q_2}}.\end{align}Twist 2: $\varphi(u)=6u(1-u)\left[1+\sum_na_nC_n^{3/2}(2u-1)\right]$. Twist 3, asymptotic: $\phi^p=1$, $\phi^\sigma=6u(1-u)$.
+
+\section{Operator product expansion\status{standard result; checked}}
+With $\Delta=m_Q^2-(1-u)q^2-u(p+q)^2$ and $\Pi_\mu=F\,p_\mu+\tilde F\,q_\mu$,\begin{align}F&=m_Q^2f_P\int_0^1\!\frac{du}{\Delta}\left\{\varphi+\frac{\mu_P}{m_Q}\left[u\phi^p+\frac16\left(2+\frac{m_Q^2+q^2}{\Delta}\right)\phi^\sigma\right]\right\},\\ \tilde F&=m_Qf_P\mu_P\int_0^1\!\frac{du}{\Delta}\left\{\phi^p+\frac{\phi^\sigma}{6u}\left[1-\frac{m_Q^2-q^2}{\Delta}\right]\right\}.\end{align}The tensor current gives $F^T=m_Qf_P\int_0^1\frac{du}\Delta\left\{\varphi+\frac{m_Q\mu_P}{3\Delta}\phi^\sigma\right\}$.
+
+\section{Hadronic side, duality and Borel transform\status{assumption: duality}}
+\begin{equation}F=\frac{2f_Hm_H^2f_+(q^2)}{m_H^2-(p+q)^2}+\dots,\qquad\tilde F=\frac{f_Hm_H^2\,[f_+(q^2)+f_-(q^2)]}{m_H^2-(p+q)^2}+\dots\end{equation}The higher states are replaced by the OPE spectral density above $s_0$. This limits the integration to $u>u_0$, where $u_0$ solves $s(u_0)=s_0$ with\begin{equation}s(u)=\frac{m_Q^2-(1-u)q^2}{u}+(1-u)m_P^2.\end{equation}
+
+\section{Sum rules\status{by hand; checked against EOS}}
+\begin{align}f_+&=\frac{m_Q^2f_P}{2m_H^2f_H}\int_{u_0}^1\!du\,e^{\frac{m_H^2-s(u)}{M^2}}\bigg\{\frac{\varphi}u\nonumber\\&\quad+\frac{\mu_P}{m_Q}\left[\phi^p+\frac{\phi^\sigma}{3u}-\frac{m_Q^2+q^2}{6(m_Q^2-q^2)}\frac{d\phi^\sigma}{du}\right]\bigg\},\\ f_++f_-&=\frac{m_Qf_P\mu_P}{m_H^2f_H}\int_{u_0}^1\!du\,e^{\frac{m_H^2-s(u)}{M^2}}\left\{\frac{\phi^p}u+\frac1{6u}\frac{d\phi^\sigma}{du}\right\},\\ f_T&=\frac{(m_H+m_P)m_Qf_P}{2m_H^2f_H}\int_{u_0}^1\!du\,e^{\frac{m_H^2-s(u)}{M^2}}\left\{\frac\varphi u-\frac{m_Q\mu_P}{3(m_Q^2-q^2)}\frac{d\phi^\sigma}{du}\right\},\\ f_0&=f_++\frac{q^2}{m_H^2-m_P^2}\,f_-.\end{align}Not included: $O(\alpha_s)$ corrections, three-particle and twist-4 terms, and $m_P^2$ corrections beyond the exponent.
+
+\end{document}

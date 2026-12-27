@@ -1,55 +1,55 @@
 ---
-title: "QCD sum rules, step by step"
+title: "QCD sum rules: masses and decay constants"
 subtitle: "Module E"
-description: "Decay constants and masses of heavy-light mesons from QCD sum rules, with every step of the derivation shown and exported as LaTeX."
+description: "Two-point QCD sum rules at O(αₛ) for charmed and bottom mesons, charmonium and bottomonium, with every step of the derivation and a comparison with lattice QCD."
 css: ../assets/css/sumrules.css
 ---
 
 ::: {.status-row}
-[Prototype]{.chip .prototype} Leading order in $\alpha_s$. For checking derivations and learning the method, not yet for phenomenology.
+[Prototype]{.chip .prototype} $O(\alpha_s)$, dimension 6. For form factors, see the [light-cone sum rules](lcsr.qmd).
 :::
 
-Choose a current. The page shows the correlation function, the time-ordered product after Wick contraction, each term of the operator product expansion (OPE), and the resulting sum rule. Change the inputs to see how stable the result is.
+Choose a meson. The threshold $s_0$ is fixed by its measured mass, and the sum rule then predicts the decay constant. The page compares the prediction with lattice QCD and shows each step of the derivation, which you can export as LaTeX or continue in Mathematica or Python.
 
 ```{=html}
-<div class="widget" id="sumrules">
+<div class="widget srw" id="sumrules">
   <div class="grid">
     <form autocomplete="off" novalidate onsubmit="return false">
-      <label for="sr-rule">Sum rule</label>
-      <select id="sr-rule">
-        <optgroup label="Two-point, heavy-light meson">
-          <option value="P">Pseudoscalar, q̄ iγ₅ Q</option>
-          <option value="V">Vector, q̄ γ_μ Q</option>
-          <option value="S">Scalar, q̄ Q</option>
-          <option value="A">Axial vector, q̄ γ_μγ₅ Q</option>
-        </optgroup>
-        <optgroup label="Light-cone sum rule">
-          <option value="L">B → π form factor f₊, twist 2</option>
-        </optgroup>
-      </select>
-      <div id="sr-flavrow"><label for="sr-flav">Starting values</label>
-      <select id="sr-flav"><option value="b">Bottom</option><option value="c">Charm</option></select></div>
-      <div class="fields" id="sr-fields"></div>
-      <p class="hint">Starting values are illustrative, not fitted. <button type="button" id="sr-reset">Reset values</button></p>
+      <label for="sr-state">Meson (PDG)</label>
+      <select id="sr-state"></select>
+      <p class="pdg" id="sr-pdg"></p>
+      <p class="pending" id="sr-pending" hidden></p>
+      <div id="sr-calc">
+        <label for="sr-order">Perturbative order</label>
+        <select id="sr-order"><option value="1">O(αₛ)</option><option value="0">Leading order</option></select>
+        <label for="sr-s0mode">Threshold s₀</label>
+        <select id="sr-s0mode"><option value="fit">Fixed by the PDG mass</option><option value="hand">Set by hand</option></select>
+        <div class="fields" id="sr-fields"></div>
+        <p class="hint"><button type="button" id="sr-reset">Reset values</button></p>
+      </div>
     </form>
-    <div>
+    <div id="sr-out">
       <div class="results" id="sr-results" aria-live="polite"></div>
-      <div id="sr-ykindrow"><label for="sr-ykind">Plot against the Borel parameter</label>
-      <select id="sr-ykind"><option value="f">Decay constant</option><option value="M">Mass</option></select></div>
-      <div class="fig scan"><svg id="sr-plot" role="img" aria-label="Sum-rule result; the same numbers are in the table below"></svg><div class="tip" id="sr-tip" hidden></div></div>
+      <label for="sr-ykind">Plot against the Borel parameter</label>
+      <select id="sr-ykind"><option value="f">Decay constant</option><option value="M">Mass</option></select>
+      <div class="fig scan"><svg id="sr-plot" role="img" aria-label="Sum-rule result against the Borel parameter; the same numbers are in the table below"></svg><div class="tip" id="sr-tip" hidden></div></div>
       <p class="hint" id="sr-window"></p>
       <details class="scan-table"><summary>Plotted numbers as a table</summary><div id="sr-scan"></div></details>
+      <details class="scan-table"><summary>Where the uncertainty comes from</summary><div id="sr-budget"></div></details>
     </div>
   </div>
-
+  <div id="sr-dersec">
+  <div class="sr-bar"><h3>Comparison of decay constants</h3></div>
+  <div class="forest" id="sr-cmp"></div>
+  <p class="hint" id="sr-cmpnote"></p>
   <div class="sr-bar"><h3>Derivation</h3><button type="button" id="sr-all">Open all steps</button></div>
-  <div id="sr-steps"></div>
-
+  <div class="steps" id="sr-steps"></div>
   <div class="tools-row">
     <button type="button" id="sr-texcopy">Copy LaTeX</button>
     <button type="button" id="sr-tex">Download .tex</button>
-    <a class="btnlike" id="sr-pdf" href="../examples/derivation_P.pdf">Open PDF</a>
-    <button type="button" id="sr-wl">Download Mathematica .wl</button>
+    <a class="btnlike" id="sr-pdf" href="#">Open PDF</a>
+    <a class="btnlike" href="../examples/SumRuleLab.wl" download>Download SumRuleLab.wl</a>
+    <button type="button" id="sr-mma">Copy Mathematica input</button>
     <button type="button" id="sr-snipbtn" aria-expanded="false" aria-controls="sr-snippet">Show Python snippet</button>
     <button type="button" id="sr-link">Copy permalink</button>
     <span class="copied" id="sr-copied" aria-live="polite"></span>
@@ -57,42 +57,48 @@ Choose a current. The page shows the correlation function, the time-ordered prod
   <pre class="snippet" id="sr-snippet" hidden><code></code></pre>
   <div class="tools-row"><button type="button" id="sr-py">Re-derive in Python</button></div>
   <div class="engine" style="margin:.6rem 0 0"><span class="dot" id="sr-dot"></span><span id="sr-engine" aria-live="polite">Showing the derivation stored when the site was built. The button runs the same code live in your browser.</span></div>
+  </div>
 </div>
 <script src="../assets/js/sumrules-data.js"></script>
+<script src="../assets/js/srcore.js"></script>
+<script src="../assets/js/srui.js"></script>
 <script src="../assets/js/sumrules.js"></script>
 ```
 
-::: {.callout-note appearance="simple"}
-**Leading order is not enough for real predictions.** With the bottom starting values, raising $m_b$ from 4.18 to 4.47 GeV lowers $f_B$ from about 242 to 188 MeV. That ambiguity is only reduced by $O(\alpha_s)$ corrections. For the light-cone sum rule, twist 3 is of similar size to twist 2 and is missing here.
-:::
+## How to read the results
 
-## What is derived and what is assumed
+- **Error.** It combines the scale $\mu$, the Borel parameter, the quark masses, $\alpha_s$ and the condensates, with $s_0$ refitted each time. It does not include the duality approximation or $O(\alpha_s^2)$ terms, so it is a lower estimate of the full uncertainty.
+- **Charm.** At $O(\alpha_s)$, $f_D$ and $f_{D_s}$ come out about 10% below lattice QCD. Published analyses add $O(\alpha_s^2)$ terms, which this page does not have yet.
+- **P-wave states.** For $D_{s0}^*(2317)$ no threshold reproduces the measured mass. That mass is lower than a plain $c\bar s$ current gives, a well-known puzzle.
+- **Bottomonium.** Coulomb corrections $(\alpha_s/v)^n$ are large there and are not resummed.
 
-- **Derived by the engine:** the Dirac traces, the perturbative spectral density, and the $\langle\bar qq\rangle$, $\langle\bar qGq\rangle$ and $\langle G^2\rangle$ coefficients, starting from quark propagators in a background gluon field.
-- **Derived with a numerical limit:** the $\langle G^2\rangle$ coefficient as $m_q\to0$, after the $1/m_q$ term is absorbed into $\langle\bar qq\rangle$. The limit is identified as $\pm1/12$.
-- **By hand:** the twist-2 light-cone formula. The engine checks only its trace.
+## What is derived and what is quoted
+
+- **Derived by the engine:** Dirac traces, leading-order spectral densities with both quark masses, and the $\langle\bar qq\rangle$, $\langle\bar qGq\rangle$ and $\langle G^2\rangle$ terms.
+- **Computed numerically for this site:** the $O(\alpha_s)$ spectral density for strange quarks, $B_c$ and quarkonium with exact masses, from virtual and real-gluon diagrams. The code is in `_sumrules/verify/`.
+- **Quoted from the literature and checked:** the $O(\alpha_s)$ terms for a massless light quark and the four-quark term, from [arXiv:2011.11275](https://arxiv.org/abs/2011.11275).
 - **Assumed:** quark–hadron duality above $s_0$, and the values of the condensates.
 
 ## Validation
 
 ::: {.table-scroll}
-| Check | Expected | Status |
+| Check | Result | Status |
 |:--|:--|:--|
-| Spectral densities and $\langle\bar qGq\rangle$ terms, P and V | standard leading-order expressions | automated |
-| P ↔ S and V ↔ A | chirally odd terms change sign | automated |
-| Heavy-quark limit of P and V | equal (spin symmetry) | automated |
-| $\langle G^2\rangle$ coefficient | $\pm1/12$, agrees to 13 digits | run by hand |
-| $f_B$, $M_B$ against [EOS](https://eoshep.org/) at $\alpha_s\to0$ | equal, agrees to $10^{-7}$ | run by hand |
-| Twist-2 $f_+(q^2)$ against EOS, $q^2 = 0, 5, 10$ GeV² | equal up to $m_\pi^2$ terms, agrees to $6\times10^{-4}$ | run by hand |
+| Leading-order terms, chirality, heavy-quark spin symmetry | exact | automated |
+| $O(\alpha_s)$ spectral density, massless limits and heavy-quark limit | exact | run by hand |
+| Vector minus pseudoscalar $O(\alpha_s)$ term, from real and virtual diagrams | 6 digits | run by hand |
+| $O(\alpha_s)$ correction to $\langle\bar qq\rangle$, from one-loop diagrams | 13 digits | run by hand |
+| Arbitrary-mass $O(\alpha_s)$ code against known equal-mass functions | 8 digits | run by hand |
+| Quarkonium moments at $O(\alpha_s)$ and $\langle G^2\rangle$ moments | known values | run by hand |
+| $f_B$ against [EOS](https://eoshep.org/) with the same inputs | 0.4% | run by hand |
+| $f_D$, $f_{D^*}$, $f_B$, $f_{B^*}$ against arXiv:2011.11275 | within 1% with a similar $\langle\bar qq\rangle$ | run by hand |
 | Page numerics against the Python package | equal | automated |
 :::
 
-The EOS comparison switches off everything this prototype lacks: $\alpha_s$, higher twists, and the $q^2$-dependent rescaling of the Borel parameter.
+## Sources
+
+Masses: PDG 2026. Lattice averages: [FLAG Review 2024](https://arxiv.org/abs/2411.04268). Each entry in the comparison links to its source.
 
 ## Not included yet
 
-$O(\alpha_s)$ corrections, dimension-6 condensates, twist 3 and 4, other light-cone channels, baryons, and uncertainties.
-
-## Companion notes
-
-None yet.
+$O(\alpha_s^2)$ terms, light-quark mesons, baryons, spin-2 states and radial excitations.

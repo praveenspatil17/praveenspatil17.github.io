@@ -22,10 +22,13 @@ assets/css/               light.scss, dark.scss (colours, fonts), site.css (layo
 assets/py/zmap.py         physics of the prototype (seed of the future package)
 assets/js/zmap.js         widget: loads Pyodide, runs zmap.py, draws the SVG
 tests/test_zmap.py        analytic checks, run in CI before every deploy
-sumrulelab/               QCD sum-rule package behind tools/sumrules (see sumrulelab/README.md)
-_sumrules/build.py        writes assets/js/sumrules-data.js from the package
-assets/js/sumrules.js     widget: numerics, plot, steps; can re-derive live with Pyodide + SymPy
-examples/                 generated derivations (PDF, LaTeX) linked from the sum-rule page
+sumrulelab/               QCD sum-rule package behind tools/sumrules and tools/lcsr (see sumrulelab/README.md)
+_sumrules/build.py        writes assets/js/sumrules-data.js and examples/*.tex from the package and the JSON files
+_sumrules/lattice.json    lattice, FLAG and published sum-rule results: edit this to add or update a value
+_sumrules/pdg_states.py   writes states.json, the meson list with PDG masses (needs pip install pdg)
+_sumrules/verify/         independent checks of the O(alpha_s) terms
+assets/js/srcore.js       numerics in the browser; srui.js shared interface; sumrules.js and lcsr.js the two pages
+examples/                 generated derivations (PDF, LaTeX) and SumRuleLab.wl, the Mathematica file
 tests/test_sumrulelab.py  sum-rule checks, run in CI before every deploy
 .github/workflows/publish.yml   build + deploy to GitHub Pages
 ```
@@ -40,9 +43,9 @@ python -m pytest tests/   # physics checks
 
 The Pyodide widget needs the page to be served over http(s) (it fetches `assets/py/zmap.py`), so use `quarto preview` rather than opening the HTML file directly. Until Pyodide loads, or if it can't, the widget uses a JavaScript reference implementation of the same formulas. The status dot turns green once Python is computing.
 
-## Sum rules (module E, tools/sumrules)
+## Sum rules (modules E and F, tools/sumrules and tools/lcsr)
 
-The derivation steps and formulas on the page are generated from `sumrulelab/`. After editing the package, run `python _sumrules/build.py` (needs `sympy` and `mpmath`) and commit the updated `assets/js/sumrules-data.js`; a test fails if it is out of date.
+Everything on the pages is generated from `sumrulelab/` and the JSON files in `_sumrules/`. After editing any of them, run `python _sumrules/build.py` (needs `sympy` and `mpmath`) and commit the updated `assets/js/sumrules-data.js`; a test fails if it is out of date. To add a lattice result, add one line to `_sumrules/lattice.json` and rebuild.
 
 ## Flavour Lab (the game at /play/)
 
