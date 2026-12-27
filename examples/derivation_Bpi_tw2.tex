@@ -1,0 +1,19 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,slashed,booktabs,xcolor,geometry}
+\geometry{margin=2.4cm}\allowdisplaybreaks
+\newcommand{\qq}{\langle\bar qq\rangle}
+\newcommand{\GG}{\left\langle\tfrac{\alpha_s}{\pi}G^2\right\rangle}
+\newcommand{\qGq}{\langle\bar q g_s\sigma Gq\rangle}
+\newcommand{\status}[1]{\hfill{\normalfont\small\textcolor{gray}{[#1]}}}
+\begin{document}
+\begin{center}\Large\bfseries $B\to\pi$ light-cone sum rule at leading twist\end{center}
+\section{Correlation function\status{input}}
+\begin{equation}\Pi_\mu(p,q)=i\int d^4x\,e^{iq\cdot x}\langle\pi(p)|T\{\bar u(x)\gamma_\mu b(x),\,m_b\bar b(0)i\gamma_5d(0)\}|0\rangle.\end{equation}
+
+\section{Contraction and light-cone OPE\status{by hand; trace checked}}
+\begin{equation}\langle\pi(p)|\bar u^i_\alpha(x)d^j_\beta(0)|0\rangle=\frac{\delta^{ij}}3\,\frac{if_\pi}4(\slashed p\gamma_5)_{\beta\alpha}\int_0^1du\,e^{iup\cdot x}\varphi_\pi(u)+\text{(twist $\ge3$)}\end{equation}\begin{align}\Pi_\mu&=-m_b\int_0^1du\,\varphi_\pi(u)\,\mathrm{Tr}\!\left[\gamma_\mu(\slashed q+u\slashed p+m_b)i\gamma_5\,\tfrac{if_\pi}4\slashed p\gamma_5\right]\frac1{(q+up)^2-m_b^2}\\&=f_\pi m_b^2\,p_\mu\int_0^1\frac{du\,\varphi_\pi(u)}{m_b^2-(1-u)q^2-u(p+q)^2}.\end{align}
+
+\section{Sum rule\status{by hand; duality assumed}}
+\begin{equation}f_+(q^2)\big|_{\rm tw\,2}=\frac{f_\pi m_b^2}{2f_Bm_B^2}\,e^{m_B^2/M^2}\int_{u_0}^1\frac{du}u\,\varphi_\pi(u)\exp\!\left[-\frac{m_b^2-(1-u)q^2}{uM^2}\right],\qquad u_0=\frac{m_b^2-q^2}{s_0-q^2}.\end{equation}Not included: twist 3 (chirally enhanced, comparable in size to twist 2), twist 4 and $O(\alpha_s)$.
+
+\end{document}
