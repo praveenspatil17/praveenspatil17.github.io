@@ -4,6 +4,8 @@ project:
   resources:
     - assets/js/
     - assets/py/
+    - sumrulelab/
+    - examples/
     - play/
 
 website:

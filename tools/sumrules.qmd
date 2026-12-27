@@ -1,0 +1,98 @@
+---
+title: "QCD sum rules, step by step"
+subtitle: "Module E"
+description: "Decay constants and masses of heavy-light mesons from QCD sum rules, with every step of the derivation shown and exported as LaTeX."
+css: ../assets/css/sumrules.css
+---
+
+::: {.status-row}
+[Prototype]{.chip .prototype} Leading order in $\alpha_s$. For checking derivations and learning the method, not yet for phenomenology.
+:::
+
+Choose a current. The page shows the correlation function, the time-ordered product after Wick contraction, each term of the operator product expansion (OPE), and the resulting sum rule. Change the inputs to see how stable the result is.
+
+```{=html}
+<div class="widget" id="sumrules">
+  <div class="grid">
+    <form autocomplete="off" novalidate onsubmit="return false">
+      <label for="sr-rule">Sum rule</label>
+      <select id="sr-rule">
+        <optgroup label="Two-point, heavy-light meson">
+          <option value="P">Pseudoscalar, q̄ iγ₅ Q</option>
+          <option value="V">Vector, q̄ γ_μ Q</option>
+          <option value="S">Scalar, q̄ Q</option>
+          <option value="A">Axial vector, q̄ γ_μγ₅ Q</option>
+        </optgroup>
+        <optgroup label="Light-cone sum rule">
+          <option value="L">B → π form factor f₊, twist 2</option>
+        </optgroup>
+      </select>
+      <div id="sr-flavrow"><label for="sr-flav">Starting values</label>
+      <select id="sr-flav"><option value="b">Bottom</option><option value="c">Charm</option></select></div>
+      <div class="fields" id="sr-fields"></div>
+      <p class="hint">Starting values are illustrative, not fitted. <button type="button" id="sr-reset">Reset values</button></p>
+    </form>
+    <div>
+      <div class="results" id="sr-results" aria-live="polite"></div>
+      <div id="sr-ykindrow"><label for="sr-ykind">Plot against the Borel parameter</label>
+      <select id="sr-ykind"><option value="f">Decay constant</option><option value="M">Mass</option></select></div>
+      <div class="fig scan"><svg id="sr-plot" role="img" aria-label="Sum-rule result; the same numbers are in the table below"></svg><div class="tip" id="sr-tip" hidden></div></div>
+      <p class="hint" id="sr-window"></p>
+      <details class="scan-table"><summary>Plotted numbers as a table</summary><div id="sr-scan"></div></details>
+    </div>
+  </div>
+
+  <div class="sr-bar"><h3>Derivation</h3><button type="button" id="sr-all">Open all steps</button></div>
+  <div id="sr-steps"></div>
+
+  <div class="tools-row">
+    <button type="button" id="sr-texcopy">Copy LaTeX</button>
+    <button type="button" id="sr-tex">Download .tex</button>
+    <a class="btnlike" id="sr-pdf" href="../examples/derivation_P.pdf">Open PDF</a>
+    <button type="button" id="sr-wl">Download Mathematica .wl</button>
+    <button type="button" id="sr-snipbtn" aria-expanded="false" aria-controls="sr-snippet">Show Python snippet</button>
+    <button type="button" id="sr-link">Copy permalink</button>
+    <span class="copied" id="sr-copied" aria-live="polite"></span>
+  </div>
+  <pre class="snippet" id="sr-snippet" hidden><code></code></pre>
+  <div class="tools-row"><button type="button" id="sr-py">Re-derive in Python</button></div>
+  <div class="engine" style="margin:.6rem 0 0"><span class="dot" id="sr-dot"></span><span id="sr-engine" aria-live="polite">Showing the derivation stored when the site was built. The button runs the same code live in your browser.</span></div>
+</div>
+<script src="../assets/js/sumrules-data.js"></script>
+<script src="../assets/js/sumrules.js"></script>
+```
+
+::: {.callout-note appearance="simple"}
+**Leading order is not enough for real predictions.** With the bottom starting values, raising $m_b$ from 4.18 to 4.47 GeV lowers $f_B$ from about 242 to 188 MeV. That ambiguity is only reduced by $O(\alpha_s)$ corrections. For the light-cone sum rule, twist 3 is of similar size to twist 2 and is missing here.
+:::
+
+## What is derived and what is assumed
+
+- **Derived by the engine:** the Dirac traces, the perturbative spectral density, and the $\langle\bar qq\rangle$, $\langle\bar qGq\rangle$ and $\langle G^2\rangle$ coefficients, starting from quark propagators in a background gluon field.
+- **Derived with a numerical limit:** the $\langle G^2\rangle$ coefficient as $m_q\to0$, after the $1/m_q$ term is absorbed into $\langle\bar qq\rangle$. The limit is identified as $\pm1/12$.
+- **By hand:** the twist-2 light-cone formula. The engine checks only its trace.
+- **Assumed:** quark–hadron duality above $s_0$, and the values of the condensates.
+
+## Validation
+
+::: {.table-scroll}
+| Check | Expected | Status |
+|:--|:--|:--|
+| Spectral densities and $\langle\bar qGq\rangle$ terms, P and V | standard leading-order expressions | automated |
+| P ↔ S and V ↔ A | chirally odd terms change sign | automated |
+| Heavy-quark limit of P and V | equal (spin symmetry) | automated |
+| $\langle G^2\rangle$ coefficient | $\pm1/12$, agrees to 13 digits | run by hand |
+| $f_B$, $M_B$ against [EOS](https://eoshep.org/) at $\alpha_s\to0$ | equal, agrees to $10^{-7}$ | run by hand |
+| Twist-2 $f_+(q^2)$ against EOS, $q^2 = 0, 5, 10$ GeV² | equal up to $m_\pi^2$ terms, agrees to $6\times10^{-4}$ | run by hand |
+| Page numerics against the Python package | equal | automated |
+:::
+
+The EOS comparison switches off everything this prototype lacks: $\alpha_s$, higher twists, and the $q^2$-dependent rescaling of the Borel parameter.
+
+## Not included yet
+
+$O(\alpha_s)$ corrections, dimension-6 condensates, twist 3 and 4, other light-cone channels, baryons, and uncertainties.
+
+## Companion notes
+
+None yet.

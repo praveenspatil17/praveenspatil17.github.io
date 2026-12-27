@@ -1,0 +1,33 @@
+/* Sum-rule widget: additions to the shared .widget styles in site.css. */
+.widget [hidden] { display: none !important; }
+.widget .fig.scan { height: 320px; }
+.widget .fig.scan > svg { touch-action: pan-y; cursor: crosshair; }
+.widget .tip { position: absolute; top: 30px; pointer-events: none; background: var(--body-bg, #fff); border: 1px solid var(--line); border-radius: 6px; padding: .35rem .6rem; font: .82rem/1.45 "IBM Plex Sans", system-ui, sans-serif; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+.quarto-dark .widget .tip { background: #0c0f1a; }
+.widget .tip strong, .widget .tip span { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#sumrules .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 .6rem; align-items: end; }
+#sumrules .results th { font-weight: 500; }
+#sumrules details.scan-table { margin-top: .5rem; font-size: .88rem; }
+#sumrules details.scan-table > div { max-height: 260px; overflow: auto; }
+#sumrules button[disabled] { opacity: .55; cursor: progress; }
+#sumrules a.btnlike { min-height: 44px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--line); color: var(--ink); font: 500 .9rem/1.7 "IBM Plex Sans", system-ui, sans-serif; display: inline-flex; align-items: center; }
+#sumrules a.btnlike:hover { border-color: var(--accent); text-decoration: none; }
+.sr-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin: 1.4rem 0 .6rem; }
+.sr-bar h3 { margin: 0; font-size: 1.1rem; }
+#sr-steps details { border-top: 1px solid var(--line); margin: 0; padding: 0; }
+#sr-steps mjx-container[display="true"] { margin: .35rem 0; }
+#sr-steps details:last-child { border-bottom: 1px solid var(--line); }
+#sr-steps summary { display: flex; align-items: center; gap: .7rem; min-height: 48px; padding: .4rem .1rem; cursor: pointer; font: 600 .98rem "IBM Plex Sans", system-ui, sans-serif; list-style: none; color: var(--ink); margin: 0; }
+#sr-steps summary::-webkit-details-marker { display: none; }
+#sr-steps summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sr-steps summary .n { color: var(--muted); min-width: 1.1em; font-variant-numeric: tabular-nums; }
+#sr-steps summary .t { flex: 1; }
+#sr-steps summary .chip { white-space: normal; font-weight: 500; flex: 0 0 auto; max-width: 14rem; text-align: center; }
+#sumrules .dot { flex: 0 0 auto; }
+#sr-steps summary::after { content: "+"; color: var(--muted); font-size: 1.2rem; font-weight: 400; width: 1em; text-align: center; }
+#sr-steps details[open] summary::after { content: "−"; }
+#sr-steps .body { padding: 0 0 .8rem 1.8rem; }
+#sr-steps .body p { margin: .3rem 0 .6rem; }
+#sr-steps .eq { overflow-x: auto; overflow-y: hidden; padding: .1rem 0; }
+@media (max-width: 640px) { #sr-steps summary .chip { max-width: 6.2rem; line-height: 1.25; } #sr-steps .body { padding-left: 0; } .widget .fig.scan { height: 270px; } }
+#quarto-document-content .callout-icon-container { flex: 0 0 auto; } /* keep the icon clear of the text */
